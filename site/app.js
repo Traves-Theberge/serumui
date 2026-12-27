@@ -448,10 +448,38 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
         </div>
       </section>
 
+      <!-- ══════════════ 01 · FEATURED COMPONENTS ══════════════ -->
+      <section class="aw-featured-sec" id="featuredSection">
+        <div class="sec-kicker-row">
+          <span><b>(01)</b> Featured Components</span>
+          <span>07 live interactive components</span>
+        </div>
+
+        <div class="feat-top">
+          <h2>Featured <em>components</em></h2>
+          <a class="feat-all-link" href="#/components/featured">Open featured gallery →</a>
+        </div>
+
+        <div class="feat-grid">
+          ${FEATURED_SHOWCASE.map((item, i) => {
+            const c = S.components[item.slug];
+            if (!c) return "";
+            return `<article class="feat-card ${item.span}">
+              <div class="feat-hd"><span><b>${String(i + 1).padStart(2, "0")}</b> ${esc(c.category)}</span><span>${esc(c.title)}</span></div>
+              <div class="feat-stage">${featuredMountHTML(item.slug)}</div>
+              <div class="feat-foot">
+                <div><h3>${esc(c.title)}</h3><p class="feat-sub">${esc(item.sub)}</p></div>
+                <a href="#/components/${item.slug}">Open ↗</a>
+              </div>
+            </article>`;
+          }).join("")}
+        </div>
+      </section>
+
       <!-- ══════════════ 02 · INTERACTIVE ARTBOARD SPECIMEN ══════════════ -->
       <section class="aw-specimen-sec">
         <div class="sec-kicker-row">
-          <span><b>(01)</b> Interactive Specimen</span>
+          <span><b>(02)</b> Interactive Specimen</span>
           <span>Live pkg/ui simulator · click controls</span>
         </div>
 
@@ -520,34 +548,6 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
               <a id="abFullLink" href="#/components/${spComp}">Open docs ↗</a>
             </div>
           </aside>
-        </div>
-      </section>
-
-      <!-- ══════════════ 02 · FEATURED COMPONENTS ══════════════ -->
-      <section class="aw-featured-sec" id="featuredSection">
-        <div class="sec-kicker-row">
-          <span><b>(02)</b> Featured Components</span>
-          <span>07 live interactive components</span>
-        </div>
-
-        <div class="feat-top">
-          <h2>Featured <em>components</em></h2>
-          <a class="feat-all-link" href="#/components/featured">Open featured gallery →</a>
-        </div>
-
-        <div class="feat-grid">
-          ${FEATURED_SHOWCASE.map((item, i) => {
-            const c = S.components[item.slug];
-            if (!c) return "";
-            return `<article class="feat-card ${item.span}">
-              <div class="feat-hd"><span><b>${String(i + 1).padStart(2, "0")}</b> ${esc(c.category)}</span><span>${esc(c.title)}</span></div>
-              <div class="feat-stage">${featuredMountHTML(item.slug)}</div>
-              <div class="feat-foot">
-                <div><h3>${esc(c.title)}</h3><p class="feat-sub">${esc(item.sub)}</p></div>
-                <a href="#/components/${item.slug}">Open ↗</a>
-              </div>
-            </article>`;
-          }).join("")}
         </div>
       </section>
 
