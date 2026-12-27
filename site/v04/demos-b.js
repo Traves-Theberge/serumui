@@ -274,14 +274,24 @@
         }
 
         let px = -999, py = -999, pOn = 0, t = 10.0;
+        const ripples = [];
         const onMove = (e) => {
           const r = canvas.getBoundingClientRect();
           px = ((e.clientX - r.left) / r.width) * FW;
           py = ((e.clientY - r.top) / r.height) * FH;
           pOn = 1;
         };
+        const onClick = (e) => {
+          const r = canvas.getBoundingClientRect();
+          const rx = ((e.clientX - r.left) / r.width) * FW;
+          const ry = ((e.clientY - r.top) / r.height) * FH;
+          ripples.push({ x: rx, y: FH - ry, birth: t });
+          if (ripples.length > 3) ripples.shift();
+          out(`${pat} · ripple pulse emitted`);
+        };
         const onLeave = () => { pOn = 0; px = -999; py = -999; };
         canvas.addEventListener("pointermove", onMove);
+        canvas.addEventListener("pointerdown", onClick);
         canvas.addEventListener("pointerleave", onLeave);
 
         const setPat = (p) => {
@@ -358,6 +368,17 @@
                 const glow = Math.exp(-(dx * dx + dy * dy) / 5200);
                 v = Math.min(v + glow * (0.42 + 0.5 * v), 1);
               }
+              if (ripples.length) {
+                for (let ri = 0; ri < ripples.length; ri++) {
+                  const rp = ripples[ri];
+                  const age = t - rp.birth;
+                  if (age > 1.8) continue;
+                  const dist = Math.hypot((gx + 0.5) * CELL - rp.x, (gy + 0.5) * CELL - rp.y);
+                  const rad = age * 260;
+                  const ring = Math.exp(-Math.pow((dist - rad) / 26, 2)) * (1 - age / 1.8);
+                  v = Math.min(1, v + ring * 0.72);
+                }
+              }
               v = Math.max(v - 0.025, 0) / 0.975;
               const threshold = bayer[(gy % matrix) * matrix + (gx % matrix)];
               if (v > threshold) {
@@ -383,6 +404,7 @@
         const cleanup = () => {
           clearInterval(timer);
           canvas.removeEventListener("pointermove", onMove);
+          canvas.removeEventListener("pointerdown", onClick);
           canvas.removeEventListener("pointerleave", onLeave);
           patHandlers.forEach((f) => f());
           matHandlers.forEach((f) => f());

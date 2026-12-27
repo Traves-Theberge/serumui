@@ -34,14 +34,14 @@
 
   function gfFilePool(i) {
     const pool = [
-      { name: 'Lookbook 2024', meta: '38 images' },
-      { name: 'Invoices', meta: '12 PDFs' },
-      { name: 'Shoot — Lisbon', meta: 'RAW · 2.1 GB' },
-      { name: 'Brand board', meta: '18 assets' },
-      { name: 'Press kit', meta: '6 PDFs' },
-      { name: 'Color studies', meta: '24 sketches' },
-      { name: 'Type specimens', meta: '9 fonts' },
-      { name: 'Moodboard', meta: '52 pins' }
+      { name: 'Tokens.blood', meta: '17 roles' },
+      { name: 'Components', meta: '68 files' },
+      { name: 'Palette Lab', meta: '6 themes' },
+      { name: 'Motion Specs', meta: 'Spring kit' },
+      { name: 'Scene Tests', meta: '19 passing' },
+      { name: 'Release Notes', meta: 'Changelog' },
+      { name: 'Type Specimens', meta: 'Mono & Serif' },
+      { name: 'Registry Spec', meta: 'OpenAPI 3.1' }
     ];
     const f = pool[i % pool.length];
     return { name: f.name, meta: f.meta, ti: i % GF_THUMBS.length };
@@ -82,10 +82,10 @@
       prep(d);
       const items = Array.from(d.querySelectorAll('.rv-gf-item'));
       const FANS = {
-        1: [[0, -118, 0]],
-        2: [[-62, -110, -8], [62, -110, 8]],
-        3: [[-98, -102, -12], [0, -124, 0], [98, -102, 12]],
-        4: [[-124, -98, -15], [-41, -120, -5], [41, -120, 5], [124, -98, 15]]
+        1: [[0, -98, 0]],
+        2: [[-58, -92, -7], [58, -92, 7]],
+        3: [[-92, -88, -11], [0, -104, 0], [92, -88, 11]],
+        4: [[-116, -84, -14], [-38, -102, -5], [38, -102, 5], [116, -84, 14]]
       };
       const state = {
         folders: [
@@ -173,24 +173,40 @@
     html() {
       const links = [
         ['Dashboard', 'dashboard'],
-        ['Profile', 'profile'],
+        ['Components', 'profile'],
         ['Settings', 'settings'],
-        ['Logout', 'logout']
+        ['Registry', 'logout']
       ];
-      const skCard = (i) => `<div class="rv-aside-skel">
-        <div class="rv-aside-srow"><div class="rv-aside-scirc" style="width:18px;height:18px;animation-delay:${i * 0.2}s"></div><div class="rv-aside-sblk" style="width:44px;height:7px;animation-delay:${i * 0.2}s"></div></div>
-        <div class="rv-aside-sblk" style="width:68%;height:12px;border-radius:4px;animation-delay:${i * 0.25}s"></div>
+      const kpis = [
+        ['Components', '68', '+12'],
+        ['Palettes', '06', 'OKLCH'],
+        ['Tests', '19', 'pass'],
+        ['Deps', '00', 'zero']
+      ];
+      const skCard = (i) => `<div class="rv-aside-kpi">
+        <div class="rv-aside-kpi-top"><span>${kpis[i][0]}</span><b>${kpis[i][2]}</b></div>
+        <div class="rv-aside-kpi-val">${kpis[i][1]}</div>
       </div>`;
-      const bigCard = (i) => `<div class="rv-aside-skel">
-        <div class="rv-aside-srow"><div class="rv-aside-scirc" style="animation-delay:${i * 0.3}s"></div><div style="flex:1;display:flex;flex-direction:column;gap:5px"><div class="rv-aside-sblk" style="width:55%;height:8px"></div><div class="rv-aside-sblk" style="width:38%;height:7px"></div></div></div>
-        <div class="rv-aside-sbig" style="margin-top:10px;animation-delay:${0.2 + i * 0.3}s"></div>
-      </div>`;
+      const bigCard = (i) => i === 4
+        ? `<div class="rv-aside-kpi rv-aside-chart">
+            <div class="rv-aside-kpi-top"><span>Frame time</span><b>0.42ms</b></div>
+            <div class="rv-aside-bars">${[38, 52, 44, 68, 58, 82, 74, 92, 79, 88].map((h, b) => `<i style="height:${h}%;${b === 7 ? 'background:var(--accent)' : ''}"></i>`).join('')}</div>
+          </div>`
+        : `<div class="rv-aside-kpi rv-aside-feed">
+            <div class="rv-aside-kpi-top"><span>Recent activity</span><b>LIVE</b></div>
+            <div class="rv-aside-feed-row"><i></i><span>ascii_art rebuilt</span><small>now</small></div>
+            <div class="rv-aside-feed-row"><i></i><span>featured route added</span><small>2m</small></div>
+            <div class="rv-aside-feed-row"><i></i><span>og-image deployed</span><small>9m</small></div>
+          </div>`;
       return `<div class="stage-inner rv-aside-root rv-wide" id="d">
         <div class="rv-aside-shell">
           <div class="rv-aside-bar" id="rvAsBar">
             <div class="rv-aside-head">
               <button class="rv-aside-logo" type="button" data-act="logo" title="Pin / unpin sidebar">
-                <span class="rv-aside-mark"></span><span class="rv-aside-lbl rv-aside-word">Serum</span>
+                <svg class="rv-aside-svgmark" viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true">
+                  <path d="M16 3C16 3 6.5 13.8 6.5 20.1C6.5 25.1 10.3 29.1 15.1 29.5V15.3L24.5 19.6C23.6 13.8 16 3 16 3Z" fill="var(--accent)"/>
+                  <path d="M17.3 18.8V29.4C21.5 28.8 24.9 25.6 25.4 22.3L17.3 18.8Z" fill="currentColor"/>
+                </svg><span class="rv-aside-lbl rv-aside-word">SerumUI</span>
               </button>
               <button class="rv-aside-pin" type="button" data-act="pin" title="Pin sidebar open" aria-label="Pin sidebar">${AS_ICONS.pin}</button>
             </div>
@@ -200,7 +216,7 @@
               </button>`).join('')}
             </div>
             <button class="rv-aside-user" type="button" data-act="user">
-              <span class="rv-aside-avatar">AR</span><span class="rv-aside-lbl">Alex Rivera</span>
+              <span class="rv-aside-avatar">SU</span><span class="rv-aside-lbl">Rishabh</span>
             </button>
           </div>
           <div class="rv-aside-dash">
@@ -243,10 +259,10 @@
         ev.stopPropagation();
         pinned = !pinned;
         sync();
-        out(pinned ? 'Serum logo clicked · pinned open' : 'unpinned sidebar');
+        out(pinned ? 'SerumUI logo clicked · pinned open' : 'unpinned sidebar');
       });
       bar.querySelector('[data-act="user"]').addEventListener('click', () => {
-        out('navigate: Alex Rivera (profile)');
+        out('navigate: Rishabh (profile)');
       });
       bar.querySelectorAll('.rv-aside-link').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -483,19 +499,19 @@
           <div class="rv-gcal-wall">
             <svg viewBox="0 0 700 400" preserveAspectRatio="xMidYMid slice">
               <defs>
-                <linearGradient id="gcw-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset="0.5" stop-color="#7c3aed"/><stop offset="1" stop-color="#f43f5e"/></linearGradient>
-                <radialGradient id="gcw-b1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>
-                <radialGradient id="gcw-b2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#fb923c" stop-opacity="0"/></radialGradient>
-                <radialGradient id="gcw-b3" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient>
-                <radialGradient id="gcw-b4" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></radialGradient>
+                <linearGradient id="gcw-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090609"/><stop offset="0.52" stop-color="#3a0b16"/><stop offset="1" stop-color="#0c0810"/></linearGradient>
+                <radialGradient id="gcw-b1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e11d48"/><stop offset="1" stop-color="#e11d48" stop-opacity="0"/></radialGradient>
+                <radialGradient id="gcw-b2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+                <radialGradient id="gcw-b3" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#9f1239"/><stop offset="1" stop-color="#9f1239" stop-opacity="0"/></radialGradient>
+                <radialGradient id="gcw-b4" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#4c1d95" stop-opacity="0"/></radialGradient>
               </defs>
               <rect width="700" height="400" fill="url(#gcw-bg)"/>
-              <circle cx="140" cy="100" r="210" fill="url(#gcw-b1)"/>
-              <circle cx="580" cy="110" r="200" fill="url(#gcw-b2)"/>
-              <circle cx="530" cy="350" r="220" fill="url(#gcw-b3)"/>
-              <circle cx="120" cy="340" r="190" fill="url(#gcw-b4)"/>
-              <path d="M-40 260 C120 120 260 360 430 190 S660 80 760 210" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="42" stroke-linecap="round"/>
-              <path d="M-40 120 C150 240 300 30 480 140 S680 260 760 120" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="26" stroke-linecap="round"/>
+              <circle cx="150" cy="96" r="220" fill="url(#gcw-b1)" opacity="0.65"/>
+              <circle cx="570" cy="116" r="200" fill="url(#gcw-b2)" opacity="0.45"/>
+              <circle cx="510" cy="340" r="230" fill="url(#gcw-b3)" opacity="0.65"/>
+              <circle cx="120" cy="336" r="190" fill="url(#gcw-b4)" opacity="0.4"/>
+              <path d="M-40 260 C120 120 260 360 430 190 S660 80 760 210" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="38" stroke-linecap="round"/>
+              <path d="M-40 120 C150 240 300 30 480 140 S680 260 760 120" fill="none" stroke="rgba(253,164,175,0.14)" stroke-width="22" stroke-linecap="round"/>
             </svg>
           </div>
           <div class="rv-gcal-card">

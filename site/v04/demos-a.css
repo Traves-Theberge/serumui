@@ -511,7 +511,7 @@
   letter-spacing: -0.035em;
   line-height: 1.05;
   margin: 0 0 7px;
-  background: linear-gradient(95deg, #ffffff 10%, #fca5a5 35%, #c4b5fd 62%, #67e8f9 95%);
+  background: linear-gradient(95deg, #ffffff 12%, #fecdd3 52%, #e8605b 95%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -541,45 +541,52 @@
 }
 .rv-flip-line {
   margin: 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
   text-align: center;
-  font-size: clamp(26px, 4.4vw, 44px);
+  font-size: clamp(24px, 3.8vw, 40px);
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.3;
+  line-height: 1.15;
   color: var(--text);
 }
 .rv-flip-pill {
   position: relative;
-  display: inline-block;
-  vertical-align: baseline;
-  border: 0;
-  border-radius: 10px;
-  padding: 8px 15px 12px;
-  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, rgba(255,255,255,0.14));
+  border-radius: 6px;
+  padding: 6px 16px 9px;
+  margin: 0;
   text-align: center;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: clamp(30px, 5vw, 52px);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(30px, 4.6vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.015em;
   color: #ffffff;
-  background: linear-gradient(to bottom, #374151, #1f2937);
+  background: linear-gradient(180deg, #1d1516 0%, #0d0a0b 100%);
   box-shadow:
-    inset 0 -1px #10171e,
-    inset 0 0 0 1px rgba(56,189,248,0.14),
-    inset 0 1px 0 rgba(255,255,255,0.08),
-    0 4px 8px rgba(0,0,0,0.32);
-  transition: width 350ms cubic-bezier(.22,1,.36,1), box-shadow .25s ease;
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    0 8px 24px -10px rgba(224,36,36,0.38),
+    0 4px 12px rgba(0,0,0,0.45);
+  transition: width 350ms cubic-bezier(.22,1,.36,1), box-shadow .25s ease, border-color .25s ease;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
 }
 .rv-flip-pill:hover {
+  border-color: var(--accent);
   box-shadow:
-    inset 0 -1px #10171e,
-    inset 0 0 0 1px rgba(56,189,248,0.32),
-    inset 0 1px 0 rgba(255,255,255,0.12),
-    0 8px 22px rgba(0,0,0,0.45);
+    inset 0 1px 0 rgba(255,255,255,0.16),
+    0 12px 30px -10px rgba(224,36,36,0.55),
+    0 6px 16px rgba(0,0,0,0.55);
 }
 .rv-flip-word { display: inline-block; white-space: pre; }
 .rv-flip-letter {
@@ -588,8 +595,7 @@
   filter: blur(10px);
   animation: rvFlipLetter .7s ease-in-out forwards;
 }
-.rv-flip-pill { background-color: #1f2937; }
-.rv-flip-word { position: relative; z-index: 1; color: #ffffff; }
+.rv-flip-word { position: relative; z-index: 1; color: #f8f5f2; }
 @keyframes rvFlipLetter {
   from { opacity: 0; filter: blur(10px); }
   to { opacity: 1; filter: blur(0px); }

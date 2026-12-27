@@ -1002,40 +1002,41 @@
   var COMET_ART_SVG = (function () {
     return '<svg viewBox="0 0 300 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
       '<defs>' +
-        '<radialGradient id="cm-neb" cx="55%" cy="42%" r="65%">' +
-          '<stop offset="0%" stop-color="#6d28d9"/><stop offset="35%" stop-color="#3b1052"/>' +
-          '<stop offset="72%" stop-color="#190a24"/><stop offset="100%" stop-color="#09080f"/>' +
+        '<radialGradient id="cm-neb" cx="50%" cy="44%" r="68%">' +
+          '<stop offset="0%" stop-color="#4c0d16"/><stop offset="38%" stop-color="#1e090e"/>' +
+          '<stop offset="76%" stop-color="#0a080a"/><stop offset="100%" stop-color="#050506"/>' +
         '</radialGradient>' +
         '<linearGradient id="cm-chrome" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0%" stop-color="#ffffff"/><stop offset="22%" stop-color="#c4b5fd"/>' +
-          '<stop offset="46%" stop-color="#312e81"/><stop offset="58%" stop-color="#f43f5e"/>' +
-          '<stop offset="78%" stop-color="#fda4af"/><stop offset="100%" stop-color="#0ea5e9"/>' +
+          '<stop offset="0%" stop-color="#ffffff"/><stop offset="28%" stop-color="#fda4af"/>' +
+          '<stop offset="54%" stop-color="#e02424"/><stop offset="78%" stop-color="#f3f1ed"/>' +
+          '<stop offset="100%" stop-color="#3f3f46"/>' +
         '</linearGradient>' +
-        '<radialGradient id="cm-orb" cx="36%" cy="30%" r="70%">' +
-          '<stop offset="0%" stop-color="#fff7ed"/><stop offset="18%" stop-color="#fb7185"/>' +
-          '<stop offset="52%" stop-color="#7c3aed"/><stop offset="85%" stop-color="#1e1b4b"/>' +
-          '<stop offset="100%" stop-color="#090714"/>' +
+        '<radialGradient id="cm-orb" cx="35%" cy="29%" r="72%">' +
+          '<stop offset="0%" stop-color="#fff5f5"/><stop offset="22%" stop-color="#ff6b63"/>' +
+          '<stop offset="58%" stop-color="#b91c1c"/><stop offset="88%" stop-color="#2a070b"/>' +
+          '<stop offset="100%" stop-color="#080506"/>' +
         '</radialGradient>' +
       '</defs>' +
       '<rect width="300" height="360" fill="url(#cm-neb)"/>' +
-      '<g fill="none" stroke="#a78bfa" stroke-opacity=".22">' +
-        '<circle cx="150" cy="158" r="112"/><circle cx="150" cy="158" r="94" stroke-dasharray="3 5"/>' +
+      '<g fill="none" stroke="#f3f1ed" stroke-opacity=".14">' +
+        '<circle cx="150" cy="156" r="114"/><circle cx="150" cy="156" r="92" stroke-dasharray="2 6"/>' +
+        '<line x1="150" y1="30" x2="150" y2="282" stroke-opacity=".08"/>' +
+        '<line x1="24" y1="156" x2="276" y2="156" stroke-opacity=".08"/>' +
       '</g>' +
-      '<g transform="rotate(-24 150 158)">' +
-        '<ellipse cx="150" cy="158" rx="118" ry="40" fill="none" stroke="url(#cm-chrome)" stroke-width="9" opacity=".92"/>' +
-        '<ellipse cx="150" cy="158" rx="118" ry="40" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity=".7"/>' +
+      '<g transform="rotate(-22 150 156)">' +
+        '<ellipse cx="150" cy="156" rx="118" ry="38" fill="none" stroke="url(#cm-chrome)" stroke-width="8" opacity=".94"/>' +
+        '<ellipse cx="150" cy="156" rx="118" ry="38" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity=".75"/>' +
       '</g>' +
-      '<circle cx="150" cy="158" r="58" fill="url(#cm-orb)"/>' +
-      '<path d="M108 134 A48 48 0 0 1 172 112" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".55"/>' +
-      '<g transform="rotate(28 150 158)">' +
-        '<ellipse cx="150" cy="158" rx="126" ry="26" fill="none" stroke="url(#cm-chrome)" stroke-width="4" opacity=".65"/>' +
+      '<circle cx="150" cy="156" r="56" fill="url(#cm-orb)"/>' +
+      '<path d="M110 132 A46 46 0 0 1 174 112" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity=".62"/>' +
+      '<g transform="rotate(26 150 156)">' +
+        '<ellipse cx="150" cy="156" rx="126" ry="24" fill="none" stroke="url(#cm-chrome)" stroke-width="3.5" opacity=".72"/>' +
       '</g>' +
       '<g fill="#ffffff" opacity=".7">' +
-        '<circle cx="44" cy="90" r="1.3"/><circle cx="262" cy="76" r="1.1"/><circle cx="248" cy="240" r="1.4"/>' +
-        '<circle cx="52" cy="236" r="1"/><circle cx="86" cy="52" r="1"/><circle cx="226" cy="42" r="1.2"/>' +
+        '<circle cx="42" cy="84" r="1.2"/><circle cx="260" cy="74" r="1.1"/><circle cx="246" cy="238" r="1.3"/>' +
+        '<circle cx="52" cy="232" r="1"/><circle cx="88" cy="48" r="1"/><circle cx="222" cy="42" r="1.1"/>' +
       '</g>' +
-      '<rect x="0" y="0" width="300" height="360" fill="url(#cm-fade)" opacity="0"/>' +
-      '<path d="M0 276 Q150 236 300 276 L300 360 L0 360 Z" fill="#0a0912" opacity=".55"/>' +
+      '<path d="M0 278 Q150 238 300 278 L300 360 L0 360 Z" fill="#060607" opacity=".72"/>' +
     '</svg>';
   })();
 
@@ -1155,7 +1156,7 @@
   var container_text_flip = {
     html: function () {
       return '<div class="stage-inner rv-wide rv-flip-wrap" id="d">' +
-        '<p class="rv-flip-line">Make interfaces feel' +
+        '<p class="rv-flip-line">Build UI that feels' +
           '<button type="button" class="rv-flip-pill" data-pill aria-live="polite">' +
             '<span class="rv-flip-word" data-word></span>' +
             '<span class="rv-flip-sizer" data-sizer></span>' +
@@ -1164,7 +1165,7 @@
         '<div class="rv-flip-dots" data-dots>' +
           '<i class="rv-flip-dot rv-on"></i><i class="rv-flip-dot"></i><i class="rv-flip-dot"></i><i class="rv-flip-dot"></i>' +
         '</div>' +
-        '<div class="rv-out mono" data-out>Cycling ["better","modern","beautiful","awesome"] every 2700ms · click pill to advance</div>' +
+        '<div class="rv-out mono" data-out>Cycling ["native","typed","crafted","fearless"] every 2700ms · click pill to advance</div>' +
       '</div>';
     },
     mount: function (d, out) {
@@ -1173,7 +1174,7 @@
       var wordEl = d.querySelector("[data-word]");
       var sizer = d.querySelector("[data-sizer]");
       var dots = Array.prototype.slice.call(d.querySelectorAll(".rv-flip-dot"));
-      var words = ["better", "modern", "beautiful", "awesome"];
+      var words = ["native", "typed", "crafted", "fearless"];
       var idx = 0;
       var timer = null;
       var letterTimer = null;
@@ -1327,11 +1328,11 @@
       return '<div class="stage-inner rv-wide" id="d" style="gap:10px">' +
         '<div class="rv-drag-arena" data-arena>' +
           '<div class="rv-drag-hud">' +
-            '<span class="rv-drag-tagline">If its your first day at Fight Club, you have to fight.</span>' +
+            '<span class="rv-drag-tagline">Drag, fling, and stack. Inertia physics with bounds bounce.</span>' +
             '<button type="button" class="rv-pill-btn rv-drag-reset" data-reset>Reset</button>' +
           '</div>' +
         '</div>' +
-        '<div class="rv-out mono" data-out>Drag &amp; fling polaroids — velocity inertia + bounds bounce · hover for 3D tilt &amp; glare</div>' +
+        '<div class="rv-out mono" data-out>Drag &amp; fling polaroids. Velocity inertia + bounds bounce + 3D tilt &amp; glare.</div>' +
       '</div>';
     },
     mount: function (d, out) {
@@ -1385,11 +1386,11 @@
       });
 
       function initialPos(c) {
-        var maxX = Math.max(20, arenaW / 2 - 102);
-        var maxY = Math.max(20, arenaH / 2 - 122);
-        var ix = Math.max(-maxX, Math.min(maxX, c.def.nx * arenaW * 1.25));
-        var minY = -arenaH / 2 + 142; // keep top HUD tagline / Reset clear
-        var iy = Math.max(minY, Math.min(maxY, c.def.ny * arenaH * 1.55 + 14));
+        var maxX = Math.max(20, arenaW / 2 - 104);
+        var maxY = Math.max(12, arenaH / 2 - 142);
+        var ix = Math.max(-maxX, Math.min(maxX, c.def.nx * arenaW * 1.18));
+        var minY = -arenaH / 2 + 150; // keep top HUD tagline / Reset clear
+        var iy = Math.max(minY, Math.min(maxY, c.def.ny * arenaH * 0.95 + 16));
         return { x: ix, y: iy };
       }
 
