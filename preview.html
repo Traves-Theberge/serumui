@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serum — Blood component library · design preview</title>
+<style>
+  :root {
+    --bg:#080b0f; --sunken:#080b0f; --surface:#15191e; --raised:#1d2126;
+    --overlay:#1d2126; --selected:#232930; --border:#2b323b; --subtle:rgba(43,50,59,.4);
+    --text:#dee2e7; --muted:#9a9fa6; --faint:#73787f;
+    --accent:#e8605b; --accent-soft:rgba(232,96,91,.14);
+    --link:#93baed; --ok:#7ccd8e; --warn:#e0ae57; --danger:#fb9890;
+    --bw:1px; --r:8px;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--text); font:13px/1.55 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; transition:background .25s,color .25s }
+  .mono { font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-variant-numeric:tabular-nums }
+  header.top { position:sticky; top:0; z-index:20; background:var(--bg); border-bottom:var(--bw) solid var(--subtle); padding:16px 28px }
+  .row { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+  .grow { flex:1 }
+  .brand { display:flex; align-items:center; gap:10px }
+  .brand h1 { margin:0; font-size:20px; font-weight:600; letter-spacing:-.02em }
+  .logo { width:26px; height:26px; display:grid; place-items:center; border-radius:7px; background:var(--accent-soft); border:var(--bw) solid var(--accent) }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 28px 80px }
+  .ruler { height:22px; margin:14px 0 6px; display:flex; flex-direction:column; justify-content:space-between }
+  .ticks { display:flex; align-items:flex-end; justify-content:space-between; height:8px }
+  .tick { width:1px; background:var(--subtle) }
+  .tick.major { height:8px; background:var(--accent) }
+  .tick.active { background:var(--accent) }
+  .track { height:2px; background:var(--subtle); border-radius:99px; overflow:hidden }
+  .fill { height:100%; background:var(--accent); transition:width .35s cubic-bezier(.76,0,.24,1) }
+  .tabs { display:inline-flex; padding:3px; border-radius:9px; background:var(--bg); border:var(--bw) solid var(--border); gap:2px }
+  .tab { border:0; background:transparent; color:var(--muted); font:500 12px inherit; padding:6px 14px; border-radius:7px; cursor:pointer; transition:.2s }
+  .tab.on { background:var(--selected); color:var(--text); box-shadow:inset 0 -2px 0 var(--accent) }
+  .btn { border:var(--bw) solid transparent; border-radius:6px; font:500 13px inherit; height:32px; padding:0 14px; cursor:pointer; transition:filter .15s,transform .15s,background .15s }
+  .btn:active { transform:scale(.985) }
+  .btn.primary { background:var(--accent); color:#fff }
+  .btn.primary:hover { filter:brightness(1.12) }
+  .btn.secondary { background:var(--surface); color:var(--text); border-color:var(--subtle) }
+  .btn.secondary:hover { background:var(--selected) }
+  .btn.ghost { background:transparent; color:var(--text) }
+  .btn.ghost:hover { background:var(--selected) }
+  .btn.danger { background:var(--accent-soft); color:var(--danger); border-color:color-mix(in srgb,var(--danger) 35%,transparent) }
+  .btn.sm { height:26px; font-size:11.5px; padding:0 10px }
+  .btn.lg { height:40px; font-size:14px; padding:0 18px }
+  .shimmer { position:relative; overflow:hidden }
+  .shimmer::after { content:""; position:absolute; top:0; left:-30%; width:30%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent); animation:sweep 2.6s cubic-bezier(.76,0,.24,1) infinite }
+  @keyframes sweep { 0%{left:-30%} 60%,100%{left:130%} }
+  .badge { display:inline-flex; align-items:center; padding:3px 9px; border-radius:99px; font-size:11.5px; font-weight:500; border:var(--bw) solid var(--subtle) }
+  .kbd { padding:2px 7px; border-radius:4px; background:var(--sunken); border:var(--bw) solid var(--border); font-size:11px; color:var(--muted) }
+  .dot { width:7px; height:7px; border-radius:99px; display:inline-block }
+  .card { background:var(--surface); border:var(--bw) solid var(--subtle); border-radius:var(--r); padding:16px }
+  .card h3 { margin:0 0 2px; font-size:14px; font-weight:600 }
+  .card p.sub { margin:0 0 12px; font-size:11.5px; color:var(--muted) }
+  h2.sec { font-size:13px; font-weight:600; margin:26px 0 12px; letter-spacing:.01em }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px }
+  .label { font-size:11.5px; color:var(--muted); margin-bottom:6px }
+  .progress { height:3px; border-radius:99px; background:var(--subtle); overflow:hidden; width:220px }
+  .skeleton { height:12px; width:240px; border-radius:4px; background:var(--selected); opacity:.75; animation:pulse 1.8s ease-in-out infinite }
+  @keyframes pulse { 50%{opacity:.4} }
+  .eq { display:flex; align-items:flex-end; gap:3px; height:20px }
+  .eq i { width:3px; border-radius:99px; background:var(--accent); transition:height .3s cubic-bezier(.76,0,.24,1) }
+  .palette { display:flex; gap:6px; flex-wrap:wrap }
+  .sw { width:66px; border-radius:6px; overflow:hidden; border:var(--bw) solid var(--subtle); background:var(--surface) }
+  .sw .chip { height:32px }
+  .sw .name { font-size:10px; padding:4px 5px; color:var(--muted) }
+  .sw .hex { font-size:9px; padding:0 5px 5px; color:var(--faint) }
+  .table { width:100%; border-collapse:collapse; background:var(--surface); border:var(--bw) solid var(--border); border-radius:var(--r); overflow:hidden }
+  .table th { text-align:left; font-size:11px; color:var(--muted); background:var(--sunken); padding:9px 14px; font-weight:600 }
+  .table td { padding:9px 14px; font-size:12px; border-top:var(--bw) solid var(--subtle) }
+  .table tr { cursor:pointer }
+  .table tr.sel { background:var(--selected); box-shadow:inset 3px 0 0 var(--accent) }
+  .palette-box { background:var(--raised); border:var(--bw) solid var(--border); border-radius:12px; padding:14px; max-width:520px; box-shadow:0 18px 50px rgba(0,0,0,.45) }
+  .search { display:flex; align-items:center; gap:10px; background:var(--sunken); border:var(--bw) solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:8px }
+  .cmd-item { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:6px; font-size:13px }
+  .cmd-item.sel { background:var(--selected); box-shadow:inset 3px 0 0 var(--accent) }
+  .stepper { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+  .step { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--muted) }
+  .step .num { width:22px; height:22px; border-radius:99px; display:grid; place-items:center; font-size:11px; background:var(--sunken); border:var(--bw) solid var(--border) }
+  .step.done { color:var(--text) }
+  .step.done .num { background:var(--accent); border-color:var(--accent); color:var(--bg); font-weight:600 }
+  .conn { flex:1; min-width:24px; height:1px; background:var(--subtle) }
+  .conn.done { background:color-mix(in srgb,var(--accent) 55%,transparent) }
+  .toast { display:flex; align-items:center; gap:10px; background:var(--raised); border:var(--bw) solid var(--border); border-radius:10px; padding:10px 12px; box-shadow:0 8px 26px rgba(0,0,0,.32) }
+  .spark { display:flex; align-items:flex-end; gap:3px; height:56px; width:260px }
+  .spark i { flex:1; background:color-mix(in srgb,var(--accent) 55%,transparent); border-radius:1px }
+  .spark i:last-child { background:var(--accent) }
+  .stat { background:var(--surface); border:var(--bw) solid var(--border); border-radius:8px; padding:16px }
+  .stat .val { font-size:24px; font-weight:600; line-height:1.25 }
+  .delta { display:inline-block; margin-top:6px; padding:2px 7px; border-radius:6px; font-size:11.5px; font-weight:600; background:color-mix(in srgb,var(--ok) 14%,transparent); color:var(--ok) }
+  .scrim { position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; align-items:flex-end; justify-content:center; padding:0 20px 40px; z-index:50 }
+  .scrim.open { display:flex }
+  .sheet { width:min(680px,100%); background:var(--raised); border:var(--bw) solid var(--border); border-radius:12px; padding:18px; box-shadow:0 -6px 40px rgba(0,0,0,.42) }
+  .note { font-size:11.5px; color:var(--faint); margin-top:10px }
+  select { background:var(--surface); color:var(--text); border:var(--bw) solid var(--border); border-radius:6px; height:32px; padding:0 10px; font:500 12px inherit }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div class="brand">
+      <span class="logo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 2.5S4.5 11 4.5 15.3a7.5 7.5 0 0 0 15 0C19.5 11 12 2.5 12 2.5Z" fill="var(--accent)"/><path d="M9 15.5a3 3 0 0 0 3 3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      <h1>Serum</h1>
+      <span class="badge">for Blood v0.0.23</span>
+    </div>
+    <span class="grow"></span>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-t="0">Primitives</button>
+      <button class="tab" data-t="1">Composites</button>
+      <button class="tab" data-t="2">Data & tokens</button>
+    </div>
+    <select id="pack"></select>
+    <button class="btn secondary sm" id="mode">Light mode</button>
+  </div>
+</header>
+<div class="wrap">
+  <div class="ruler"><div class="ticks" id="ticks"></div><div class="track"><div class="fill" id="rfill" style="width:64%"></div></div></div>
+
+  <div id="p0">
+    <h2 class="sec">Buttons & actions</h2>
+    <div class="row">
+      <button class="btn primary">Primary</button>
+      <button class="btn secondary">Secondary</button>
+      <button class="btn ghost">Ghost</button>
+      <button class="btn danger">Danger</button>
+      <button class="btn primary shimmer">Shimmer</button>
+      <button class="btn danger" id="confirm">Confirm action</button>
+      <button class="btn secondary sm">Sm</button><button class="btn primary lg">Lg</button>
+    </div>
+    <h2 class="sec">Badges, status & keys</h2>
+    <div class="row">
+      <span class="badge" style="background:var(--accent-soft);color:var(--accent)">Accent</span>
+      <span class="badge" style="background:var(--selected);color:var(--muted)">Neutral</span>
+      <span class="badge" style="background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)">Ok</span>
+      <span class="badge" style="background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)">Warn</span>
+      <span class="badge" style="background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger)">Danger</span>
+      <span class="badge" style="background:color-mix(in srgb,var(--link) 14%,transparent);color:var(--link)">Link</span>
+      <span class="row" style="gap:6px;margin-left:8px"><i class="dot" style="background:var(--ok)"></i>Live</span>
+      <span class="row" style="gap:6px"><i class="dot" style="background:var(--warn)"></i>Pending</span>
+      <span class="kbd mono">⌘ K</span><span class="kbd mono">Esc</span>
+    </div>
+    <h2 class="sec">Progress, motion & surfaces</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Clinical surfaces</h3><p class="sub">Hairline borders, measured springs</p>
+        <div class="row" style="gap:14px">
+          <div><div class="label">Progress</div><div class="progress"><div class="fill" id="pbar" style="width:64%"></div></div></div>
+          <div><div class="label">Equaliser</div><div class="eq" id="eq"><i style="height:6px"></i><i style="height:14px"></i><i style="height:9px"></i><i style="height:17px"></i><i style="height:8px"></i></div></div>
+        </div>
+        <div style="margin-top:14px"><div class="label">Skeleton</div><div class="skeleton"></div></div>
+        <div class="row" style="gap:8px;margin-top:14px"><span class="badge" style="background:var(--accent-soft);color:var(--accent)">Copy-paste</span><span class="label" style="margin:0">10 primitives in Blood</span></div>
+      </div>
+      <div class="card">
+        <h3>Awwwards references translated</h3><p class="sub">2D only · pkg/motion springs · no WebGL</p>
+        <div style="font-size:12px;color:var(--muted);line-height:1.9">
+          <div><b style="color:var(--text)">Ruler Navigation</b> → tick ruler + progress fill</div>
+          <div><b style="color:var(--text)">Slide Up Viewer</b> → overlay sheet</div>
+          <div><b style="color:var(--text)">Sound Equaliser</b> → 5-bar spring meter</div>
+          <div><b style="color:var(--text)">Motion DNA</b> → cubic-bezier(.76,0,.24,1) ≈ motion.SETTLE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="p1" style="display:none">
+    <h2 class="sec">Command palette (⌘K)</h2>
+    <div class="palette-box">
+      <div class="search"><span class="kbd mono">⌘K</span><span id="qtext" style="color:var(--muted)">Type a theme pack...</span></div>
+      <div id="cmds"></div>
+      <div style="border-top:var(--bw) solid var(--subtle);margin-top:8px;padding-top:8px;font-size:11px;color:var(--faint)">↑↓ navigate · ↵ select · esc close</div>
+    </div>
+    <h2 class="sec">Feedback & flow</h2>
+    <div class="grid2">
+      <div class="toast"><i class="dot" style="background:var(--ok)"></i><div class="grow"><div style="font-weight:600;font-size:13px">Serum ready</div><div style="font-size:11.5px;color:var(--muted)">6 theme packs, 20 components</div></div><button class="btn secondary sm" id="open">Inspect</button></div>
+      <div class="stepper" id="stepper"></div>
+    </div>
+  </div>
+
+  <div id="p2" style="display:none">
+    <h2 class="sec">Dashboard primitives</h2>
+    <div class="grid3">
+      <div class="stat"><div class="label">Components</div><div class="val mono">20</div><span class="delta">+6</span></div>
+      <div class="stat"><div class="label">Theme packs</div><div class="val mono">6</div><span class="delta">Blood native</span></div>
+      <div class="stat"><div class="label">Dependencies</div><div class="val mono">2</div><span class="delta">ui + motion</span></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="label">Sparkline (48-bar cap in Blood)</div><div class="spark" id="spark"></div></div>
+    <h2 class="sec">Data table</h2>
+    <table class="table"><thead><tr><th>Component</th><th>Origin</th><th>Status</th></tr></thead><tbody id="tbody"></tbody></table>
+    <h2 class="sec">Blood theme tokens</h2>
+    <div class="palette" id="swatches"></div>
+    <p class="note">Design preview only — the real library is implemented in <code>.blood</code> source files under <code>src/</code> and <code>gallery/src/main.blood</code>.</p>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"><div class="sheet">
+  <div class="row"><h3 style="margin:0;font-size:16px">Theme packs</h3><span class="grow"></span><button class="btn secondary sm" id="close">×</button></div>
+  <p class="sub" style="color:var(--muted);font-size:11.5px;margin:6px 0 14px">Choose a Blood-family pack</p>
+  <div class="row" id="packbtns"></div>
+  <div class="note">Escape closes the sheet</div>
+</div></div>
+
+<script>
+const PACKS = {
+  CrimsonNocturne:{name:"Crimson Nocturne",bg:"#080b0f",sunken:"#080b0f",surface:"#15191e",raised:"#1d2126",selected:"#232930",border:"#2b323b",text:"#dee2e7",muted:"#9a9fa6",faint:"#73787f",accent:"#e8605b",link:"#93baed",ok:"#7ccd8e",warn:"#e0ae57",danger:"#fb9890",bw:1},
+  ArterialLight:{name:"Arterial Light",bg:"#ffffff",sunken:"#f4f7fb",surface:"#ebeff4",raised:"#e2e7ed",selected:"#d4dbe5",border:"#c3ccd8",text:"#1e2227",muted:"#4e5359",faint:"#73787f",accent:"#c52b30",link:"#215da5",ok:"#206b38",warn:"#7e4f04",danger:"#8e3e3a",bw:1},
+  SlateLab:{name:"Slate Lab",bg:"#0a0d12",sunken:"#0a0d12",surface:"#141a22",raised:"#1b222c",selected:"#252c36",border:"#323b47",text:"#e2e8f0",muted:"#9aa7b8",faint:"#6b7889",accent:"#e8605b",link:"#93baed",ok:"#7ccd8e",warn:"#e0ae57",danger:"#fb9890",bw:1},
+  Ember:{name:"Ember",bg:"#100c0b",sunken:"#100c0b",surface:"#1c1513",raised:"#231a17",selected:"#2b211d",border:"#3a2c26",text:"#f0e6e0",muted:"#b5a39a",faint:"#827168",accent:"#f0663e",link:"#9ec0e8",ok:"#82c98f",warn:"#e8b35a",danger:"#f28f82",bw:1},
+  HighContrast:{name:"High Contrast",bg:"#000000",sunken:"#000000",surface:"#0d0d0d",raised:"#141414",selected:"#1a1a1a",border:"#c8c8c8",text:"#ffffff",muted:"#d6d6d6",faint:"#a8a8a8",accent:"#ff6b63",link:"#9ecbff",ok:"#80ffa0",warn:"#ffd166",danger:"#ff9992",bw:2},
+  PlasmaNord:{name:"Plasma Nord",bg:"#0e1218",sunken:"#0e1218",surface:"#19202a",raised:"#202834",selected:"#28303c",border:"#374252",text:"#e4e9f0",muted:"#a0adbd",faint:"#718096",accent:"#d96b8a",link:"#88c0d0",ok:"#a3be8c",warn:"#ebcb8b",danger:"#bf616a",bw:1}
+};
+let pack = "CrimsonNocturne", tab = 0, selected = 0, armed = false;
+function apply(){
+  const p = PACKS[pack], r = document.documentElement.style;
+  for (const k of ["bg","sunken","surface","raised","selected","border","text","muted","faint","accent","link","ok","warn","danger"]) r.setProperty("--"+k,p[k]);
+  r.setProperty("--bw",p.bw+"px");
+  r.setProperty("--subtle",p.border+"66");
+  r.setProperty("--accent-soft",p.accent+"24");
+  document.getElementById("pack").value = pack;
+  const sw = document.getElementById("swatches");
+  sw.innerHTML = ["bg","surface","raised","selected","text","muted","accent","ok","warn","danger"].map(k =>
+    `<div class="sw"><div class="chip" style="background:${p[k]}"></div><div class="name">${k}</div><div class="hex mono">${p[k]}</div></div>`).join("");
+}
+const sel = document.getElementById("pack");
+for (const k in PACKS){ const o=document.createElement("option"); o.value=k; o.textContent=PACKS[k].name; sel.appendChild(o); }
+sel.onchange = e => { pack=e.target.value; apply(); };
+document.getElementById("mode").onclick = () => { pack = pack==="ArterialLight" ? "CrimsonNocturne" : "ArterialLight"; apply(); };
+document.getElementById("tabs").onclick = e => { const b=e.target.closest(".tab"); if(!b)return; tab=+b.dataset.t;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+  [0,1,2].forEach(i=>document.getElementById("p"+i).style.display = i===tab ? "" : "none"); };
+const ticks = document.getElementById("ticks");
+for(let i=0;i<24;i++){ const d=document.createElement("div"); d.className="tick"+(i%5===0?" major":"")+(i<=15?" active":""); d.style.height=(i%5===0?8:4)+"px"; ticks.appendChild(d); }
+document.getElementById("confirm").onclick = e => { armed=!armed; e.target.textContent = armed ? "Confirm delete" : "Confirm action"; };
+document.getElementById("open").onclick = () => document.getElementById("scrim").classList.add("open");
+document.getElementById("close").onclick = () => document.getElementById("scrim").classList.remove("open");
+document.getElementById("scrim").onclick = e => { if(e.target.id==="scrim") e.target.classList.remove("open"); };
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("scrim").classList.remove("open");});
+const names = Object.keys(PACKS);
+function renderCmds(q=""){
+  const list = names.filter(n=>n.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById("qtext").textContent = q || "Type a theme pack...";
+  document.getElementById("qtext").style.color = q ? "var(--text)" : "var(--muted)";
+  document.getElementById("cmds").innerHTML = list.length ? list.map((n,i)=>
+    `<div class="cmd-item ${i===Math.min(selected,list.length-1)?"sel":""}" data-n="${n}"><span style="color:var(--accent)">◆</span><span>${PACKS[n].name}</span><span class="grow"></span><span class="kbd mono">${i+1}</span></div>`).join("")
+    : `<div style="padding:12px;color:var(--muted);font-size:12px">No matching commands</div>`;
+}
+document.getElementById("cmds").onclick = e => { const it=e.target.closest(".cmd-item"); if(it){pack=it.dataset.n;apply();renderCmds();} };
+const rows = [["Button","shadcn / Untitled UI","Ready"],["Ruler","Awwwards","Ready"],["Shimmer Button","Magic UI","Ready"],["Command Palette","ObsidianUI","Ready"]];
+function renderTable(){ document.getElementById("tbody").innerHTML = rows.map((r,i)=>
+  `<tr class="${i===selected?"sel":""}" data-i="${i}">${r.map((c,j)=>`<td style="${j===0?"font-weight:600":"color:var(--muted)"}">${c}</td>`).join("")}</tr>`).join(""); }
+document.getElementById("tbody").onclick = e => { const tr=e.target.closest("tr"); if(tr){selected=+tr.dataset.i;renderTable();} };
+document.getElementById("stepper").innerHTML = ["Tokens","Primitives","Composites","Registry"].map((s,i)=>
+  `<div class="step ${i<=1?"done":""}"><span class="num mono">${i+1}</span><span>${s}</span></div>${i<3?`<div class="conn ${i<1?"done":""}"></div>`:""}`).join("");
+document.getElementById("spark").innerHTML = [.20,.45,.38,.62,.71,.58,.86,.52,.78,.94,.66,.82].map(v=>`<i style="height:${Math.round(v*100)}%"></i>`).join("");
+document.getElementById("packbtns").innerHTML = names.map((n,i)=>`<button class="btn ${i===0?"primary":"secondary"} sm" data-n="${n}">${PACKS[n].name}</button>`).join("");
+document.getElementById("packbtns").onclick = e => { const b=e.target.closest("button"); if(b){pack=b.dataset.n;apply();document.getElementById("scrim").classList.remove("open");} };
+apply(); renderCmds(); renderTable();
+</script>
+</body>
+</html>
