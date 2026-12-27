@@ -1,0 +1,19 @@
+/// Monospace keycap chip with a subtle hairline border and bottom-edge shadow feel.
+namespace serum.components
+
+pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, label: str, p: serum.Palette) {
+    let st = v.style(ui.Style {
+        bg: .Some(p.sunken)
+        border_w: p.border_w
+        border: .Some(p.border.with_alpha(0.55))
+        radius: 4.0
+        pad: ui.Insets.xy(6.0, 2.0)
+    })
+    v.row(key, ui.Box { w: .Hug, h: .Hug, align: .Center, style: st }, |mut v| {
+        let text_st = v.style(ui.Style {
+            font: ui.Font.sized(11.0, ui.FACE_TABULAR_MONO)
+            color: .Some(p.muted)
+        })
+        v.text("label", label, text_st)
+    })
+}
