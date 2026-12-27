@@ -804,13 +804,13 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
   }
 
   const FEATURED_SHOWCASE = [
+    { slug: "collapsible_sidebar", span: "fc-6", sub: "Hover-to-expand navigation rail (60px to 300px) with pin toggle." },
+    { slug: "calendar_grid", span: "fc-6", sub: "Glassmorphic horizontal date strip with gliding active pill and events." },
     { slug: "container_text_flip", span: "fc-5", sub: "Morphing pill container with timed and click-to-advance word flips." },
     { slug: "dither_grid", span: "fc-7", sub: "Real-time Bayer ordered dither canvas with Horizon, Glow, and Aurora modes." },
     { slug: "comet_card", span: "fc-5", sub: "3D spring-tilt card with radial glare and depth translation." },
     { slug: "glass_folder_cards", span: "fc-7", sub: "Frosted SVG folders with fan-out files and interactive file creation." },
-    { slug: "draggable_card", span: "fc-12", sub: "Draggable Polaroid photo stack with inertia, bounds bounce, and 3D tilt." },
-    { slug: "collapsible_sidebar", span: "fc-6", sub: "Hover-to-expand navigation rail (60px to 300px) with pin toggle." },
-    { slug: "calendar_grid", span: "fc-6", sub: "Glassmorphic horizontal date strip with gliding active pill and events." }
+    { slug: "draggable_card", span: "fc-12", sub: "Draggable Polaroid photo stack with inertia, bounds bounce, and 3D tilt." }
   ];
 
   function featuredMountHTML(slug) {
