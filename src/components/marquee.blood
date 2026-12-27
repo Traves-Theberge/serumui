@@ -1,0 +1,40 @@
+/// Horizontal marquee shifted by a clamped phase via a leading layout spacer.
+namespace serum.components
+
+pub fn marquee<Msg>(mut v: ui.View<Msg>, key: str, items: [str], phase: f32, width: f32, p: serum.Palette) {
+    if items.len() == 0u64 { return }
+    let w: f32 = if std.f32.is_finite(width) { std.num.max<f32>(4.0, width) } else { 4.0 }
+    let raw: f32 = if std.f32.is_finite(phase) { phase } else { 0.0 }
+    let ph: f32 = std.num.clamp<f32>(raw, 0.0, 1.0)
+    let shift: f32 = std.num.max<f32>(0.0, ph * w)
+    let shell_st = v.style(ui.Style {
+        bg: .Some(p.sunken)
+        border: .Some(p.subtle.with_alpha(0.22))
+        border_w: p.border_w
+        radius: 6.0
+        clip_children: true
+    })
+    let track_st = v.style(ui.Style {
+        animate: true
+        pad: ui.Insets.zero()
+    })
+    v.row(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: 30.0 }, style: shell_st }) { mut v =>
+        v.row("track", ui.Box { w: .Hug, h: .Fill, align: .Center, style: track_st }) { mut v =>
+            v.spacer("lead", .Fixed { pt: shift }, .Fill)
+            v.spring_size()
+            for i in 0..items.len() {
+                let item_st = v.style(ui.Style {
+                    font: ui.Font.sized(12.0, ui.FACE_MEDIUM)
+                    color: .Some(p.text)
+                })
+                v.text("item_${i}", items[i], item_st)
+                let sep_st = v.style(ui.Style {
+                    font: ui.Font.sized(12.0, ui.FACE_REGULAR)
+                    color: .Some(p.faint)
+                })
+                v.text("sep_${i}", "•", sep_st)
+                v.decorative()
+            }
+        }
+    }
+}

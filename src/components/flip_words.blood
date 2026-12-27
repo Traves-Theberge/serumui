@@ -1,0 +1,31 @@
+/// Prefix plus a fading selected word with a blinking crimson caret.
+namespace serum.components
+
+pub fn flip_words<Msg>(mut v: ui.View<Msg>, key: str, prefix: str, words: [str], index: u64, p: serum.Palette) {
+    if words.len() == 0u64 { return }
+    let sel: u64 = index % words.len()
+    let caret_alpha: f32 = if sel % 2u64 == 0u64 { 0.9 } else { 0.25 }
+    let prefix_st = v.style(ui.Style {
+        font: ui.Font.sized(22.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.text)
+    })
+    let word_st = v.style(ui.Style {
+        font: ui.Font.sized(22.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.accent)
+        fade_enter: true
+        animate: true
+    })
+    let caret_st = v.style(ui.Style {
+        bg: .Some(p.accent.with_alpha(caret_alpha))
+        radius: 1.0
+        animate: true
+    })
+    v.row(key, ui.Box { w: .Hug, h: .Hug, align: .Center, gap: 3.0 }) { mut v =>
+        if prefix != "" {
+            v.text("prefix", prefix, prefix_st)
+        }
+        v.text("word", words[sel], word_st)
+        v.rect("caret", ui.Box { w: .Fixed { pt: 2.0 }, h: .Fixed { pt: 22.0 }, style: caret_st })
+        v.decorative()
+    }
+}

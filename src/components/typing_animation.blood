@@ -1,0 +1,23 @@
+// Monospaced prefix reveal with a blinking crimson caret.
+namespace serum.components
+
+pub fn typing_animation<Msg>(mut v: ui.View<Msg>, key: str, text: str, chars: u64, p: serum.Palette) {
+    let n = text.floor_char_boundary(std.num.min(chars, text.len()))
+    let shown = text[0..n]
+    let caret_alpha: f32 = if chars % 2u64 == 0u64 { 0.9 } else { 0.25 }
+    let txt_sid = v.style(ui.Style {
+        font: ui.Font.sized(16.0, ui.FACE_TABULAR_MONO)
+        color: .Some(p.text)
+    })
+    let caret_sid = v.style(ui.Style {
+        bg: .Some(p.accent.with_alpha(caret_alpha))
+        radius: 1.0
+        animate: true
+    })
+
+    v.row(key, ui.Box { w: .Hug, h: .Hug, align: .Center, gap: 2.0 }) { mut v =>
+        v.text("typed", shown, txt_sid)
+        v.rect("caret", ui.Box { w: .Fixed { pt: 2.0 }, h: .Fixed { pt: 18.0 }, style: caret_sid })
+        v.decorative()
+    }
+}

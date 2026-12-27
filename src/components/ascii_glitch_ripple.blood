@@ -1,0 +1,36 @@
+// Character-slice text with a deterministic ASCII scramble wave driven by tick when active.
+namespace serum.components
+
+pub fn ascii_glitch_ripple<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, active: bool, p: serum.Palette) {
+    if text.is_empty() { return }
+    let glyphs = "#%&@*=+:.?!"
+    let wave = tick % text.len()
+    let wave_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.0, ui.FACE_TABULAR_MONO)
+        color: .Some(p.accent)
+        animate: true
+    })
+    let calm_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.0, ui.FACE_TABULAR_MONO)
+        color: .Some(p.muted)
+    })
+
+    v.row(key, ui.Box { w: .Hug, h: .Hug, gap: 0.0 }) { mut v =>
+        for i in 0..text.len() {
+            if text.is_char_boundary(i) {
+                let lead = text.byte(i)
+                let clen: u64 = if lead < 0x80u8 { 1u64 } else if lead < 0xE0u8 { 2u64 } else if lead < 0xF0u8 { 3u64 } else { 4u64 }
+                let a = text.floor_char_boundary(i)
+                let b = text.floor_char_boundary(i + clen)
+                if b > a {
+                    let dist: u64 = if i >= wave { i - wave } else { wave - i }
+                    let hit = active && dist < 3u64
+                    let glyph_idx = (lead.to_u64() + tick + i) % glyphs.len()
+                    let ch = if hit { glyphs[glyph_idx..glyph_idx + 1u64] } else { text[a..b] }
+                    v.text("c${i}", ch, if hit { wave_sid } else { calm_sid })
+                }
+            }
+        }
+        v.decorative()
+    }
+}

@@ -1,0 +1,65 @@
+/// Monospaced code surface with a language pill, hairline chrome and a copy action.
+namespace serum.components
+
+pub fn code_block<Msg>(
+    mut v: ui.View<Msg>, key: str, lang: str, lines: [str], p: serum.Palette, move copy: Msg
+) {
+    let count = std.num.min(lines.len(), 24u64)
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(p.bg)
+        border: .Some(p.subtle.with_alpha(0.22))
+        border_w: p.border_w
+        radius: 8.0
+    })
+    let header_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        pad: ui.Insets.xy(10.0, 6.0)
+    })
+    let pill_sid = v.style(ui.Style {
+        bg: .Some(p.selected)
+        corners: .Capsule
+        pad: ui.Insets.xy(8.0, 3.0)
+        font: ui.Font.sized(10.5, ui.FACE_MEDIUM)
+        color: .Some(p.muted)
+    })
+    let copy_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        hover_bg: .Some(p.selected)
+        border: .Some(p.border.with_alpha(0.45))
+        border_w: p.border_w
+        radius: 5.0
+        pad: ui.Insets.xy(8.0, 3.0)
+        font: ui.Font.sized(11.0, ui.FACE_MEDIUM)
+        color: .Some(p.muted)
+    })
+    let hair_sid = v.style(ui.Style {
+        bg: .Some(p.subtle.with_alpha(0.22))
+    })
+    let num_sid = v.style(ui.Style {
+        font: ui.Font.aligned(11.5, ui.FACE_TABULAR_MONO, .Right)
+        color: .Some(p.faint)
+    })
+    let code_sid = v.style(ui.Style {
+        font: ui.Font.sized(11.5, ui.FACE_TABULAR_MONO)
+        color: .Some(p.text)
+    })
+    let shown_lang = if lang.is_empty() { "text" } else { lang }
+
+    v.col(key, ui.Box { style: shell_sid, w: .Fill, h: .Hug }) { mut v =>
+        v.row("header", ui.Box { style: header_sid, w: .Fill, h: .Fixed { pt: 34.0 }, align: .Center, gap: 8.0 }) { mut v =>
+            v.text("lang", shown_lang, pill_sid)
+            v.spacer("flex", .Fill, .Fill)
+            v.button_box("copy", "Copy", .Hug, .Fixed { pt: 24.0 }, copy_sid, move copy)
+        }
+        v.rect("rule", ui.Box { w: .Fill, h: .Fixed { pt: p.border_w }, style: hair_sid })
+        v.decorative()
+        v.col("lines", ui.Box { w: .Fill, h: .Hug, gap: 2.0, pad: ui.Insets.xy(10.0, 10.0) }) { mut v =>
+            for i in 0..count {
+                v.row_ix(i, ui.Box { w: .Fill, h: .Hug, gap: 12.0, align: .Start }, |mut v| {
+                    v.text_box("num", "${i + 1}", .Fixed { pt: 22.0 }, .Hug, num_sid)
+                    v.text("code", lines[i], code_sid)
+                })
+            }
+        }
+    }
+}

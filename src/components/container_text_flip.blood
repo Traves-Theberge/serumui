@@ -1,0 +1,106 @@
+// Aceternity ContainerTextFlip native model: inline dark slate pill with animated
+// crossfade, per-letter blur-in stagger, and spring width across cycling words.
+// progress (0..1) is treated as one full cycle phase over the 4-word sequence.
+namespace serum.components
+
+priv fn ctf_letter_row<Msg>(mut v: ui.View<Msg>, key: str, word: str, t: f32, base_col: ui.Color) {
+    let limit = std.num.min(word.len(), 96u64)
+    v.row(key, ui.Box { w: .Hug, h: .Hug, gap: 0.0, justify: .Center }) { mut v =>
+        v.decorative()
+        let col: u64 = 0u64
+        for b in 0..limit {
+            if col < 24u64 && word.is_char_boundary(b) {
+                let lead = word.byte(b)
+                let clen: u64 = if lead < 0x80u8 { 1u64 } else if lead < 0xE0u8 { 2u64 } else if lead < 0xF0u8 { 3u64 } else { 4u64 }
+                let a = word.floor_char_boundary(b)
+                let e = word.floor_char_boundary(std.num.min(b + clen, word.len()))
+                if e > a {
+                    // Stagger each glyph's fade/scale by its index (delay = i * 0.02s / 0.7s)
+                    let delay = col.to_f32() * 0.03
+                    let local = std.num.clamp<f32>((t - delay) / 0.55, 0.0, 1.0)
+                    let op = 0.05 + local * 0.95
+                    let sc = 0.82 + local * 0.18
+                    let lsid = v.style(ui.Style {
+                        font: ui.Font.aligned(28.0, ui.FACE_BOLD, .Center)
+                        color: .Some(base_col)
+                        opacity: op
+                        scale: sc
+                        animate: true
+                    })
+                    v.text("l${col}", word[a..e], lsid)
+                    col += 1u64
+                }
+            }
+        }
+    }
+}
+
+pub fn container_text_flip<Msg>(
+    mut v: ui.View<Msg>, key: str, front: str, back: str, progress: f32, p: serum.Palette
+) {
+    let raw: f32 = if std.f32.is_finite(progress) { progress } else { 0.0 }
+    let t: f32 = std.num.clamp<f32>(raw, 0.0, 1.0)
+
+    let w0 = if front != "" { front } else { "better" }
+    let w1 = if back != "" { back } else { "modern" }
+    let w2 = "beautiful"
+    let w3 = "awesome"
+
+    // Map phase 0..1 across the 4 words; frac is position within the active word slot
+    let pos = t * 4.0
+    let cur_idx: u64 = if pos < 1.0 { 0u64 } else if pos < 2.0 { 1u64 } else if pos < 3.0 { 2u64 } else { 3u64 }
+    let slot_start: f32 = cur_idx.to_f32()
+    let frac: f32 = std.num.clamp<f32>(pos - slot_start, 0.0, 1.0)
+
+    let cur_word = (if cur_idx == 0u64 { w0 } else if cur_idx == 1u64 { w1 } else if cur_idx == 2u64 { w2 } else { w3 }).clone()
+    let prev_word = (if cur_idx == 0u64 { w3 } else if cur_idx == 1u64 { w0 } else if cur_idx == 2u64 { w1 } else { w2 }).clone()
+
+    // Letter stagger animation occupies the first ~45% of each slot
+    let anim_t = std.num.clamp<f32>(frac / 0.45, 0.0, 1.0)
+    let out_op: f32 = if frac < 0.22 { (1.0 - frac / 0.22) * 0.6 } else { 0.0 }
+
+    // Estimate pill width from UTF-8 byte length (upper bound on glyph count), spring animated
+    let est_w = std.num.clamp<f32>(cur_word.len().to_f32() * 15.0 + 38.0, 108.0, 260.0)
+    let white_col = ui.Color.from_rgb(0xffffffu32, 1.0)
+
+    let pill_bg = ui.Color.mix_srgb(ui.Color.from_rgb(0x374151u32, 1.0), ui.Color.from_rgb(0x1f2937u32, 1.0), 0.4)
+    let pill_sid = v.style(ui.Style {
+        bg: .Some(pill_bg)
+        border: .Some(ui.Color.from_rgb(0x38bdf8u32, 0.22))
+        border_w: 1.0
+        radius: 10.0
+        pad: ui.Insets.xy(16.0, 12.0)
+        shadow_blur: 10.0
+        shadow_dy: 4.0
+        shadow_alpha: 0.36
+        animate: true
+    })
+    let prev_sid = v.style(ui.Style {
+        font: ui.Font.aligned(28.0, ui.FACE_BOLD, .Center)
+        color: .Some(white_col.with_alpha(0.4))
+        opacity: out_op
+        scale: 1.0 + (1.0 - out_op) * 0.1
+        blocks_input: false
+        animate: true
+    })
+    let lead_sid = v.style(ui.Style {
+        font: ui.Font.sized(18.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.muted)
+    })
+
+    v.row(key, ui.Box { w: .Hug, h: .Fixed { pt: 72.0 }, gap: 12.0, align: .Center }) { mut v =>
+        v.text("lead", "Make interfaces feel", lead_sid)
+        v.col("pill", ui.Box { w: .Fixed { pt: est_w }, h: .Hug, align: .Center, justify: .Center, style: pill_sid }) { mut v =>
+            v.spring_size()
+            v.stack("flip", ui.Box { w: .Fill, h: .Fixed { pt: 38.0 }, align: .Center, justify: .Center }) { mut v =>
+                if out_op > 0.01 && prev_word != "" {
+                    v.text("prev", prev_word, prev_sid)
+                }
+                v.col("cur_wrap", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center }) { mut v =>
+                    v.decorative()
+                    ctf_letter_row(mut v, "cur", cur_word, anim_t, white_col)
+                }
+            }
+        }
+    }
+}

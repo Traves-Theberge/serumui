@@ -1,0 +1,26 @@
+/// Tabular monospace numeric readout with a muted label and crimson accent bar.
+namespace serum.components
+
+pub fn number_ticker<Msg>(mut v: ui.View<Msg>, key: str, value: u64, label: str, p: serum.Palette) {
+    let label_st = v.style(ui.Style {
+        font: ui.Font.sized(11.0, ui.FACE_MEDIUM)
+        color: .Some(p.muted)
+    })
+    let val_st = v.style(ui.Style {
+        font: ui.Font.sized(24.0, ui.FACE_TABULAR_MONO)
+        color: .Some(p.text)
+        animate: true
+    })
+    let bar_st = v.style(ui.Style {
+        bg: .Some(p.accent)
+        radius: 1.0
+    })
+    v.col(key, ui.Box { w: .Hug, h: .Hug, gap: 4.0 }) { mut v =>
+        if label != "" {
+            v.text("label", label, label_st)
+        }
+        v.text("value", "${value}", val_st)
+        v.rect("bar", ui.Box { w: .Fixed { pt: 24.0 }, h: .Fixed { pt: 2.0 }, style: bar_st })
+        v.decorative()
+    }
+}

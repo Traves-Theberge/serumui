@@ -1,0 +1,44 @@
+// Semibold headline with three orbiting accent sparkles driven by tick % 4.
+namespace serum.components
+
+pub fn sparkles_text<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, p: serum.Palette) {
+    let text_sid = v.style(ui.Style {
+        font: ui.Font.sized(22.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.text)
+    })
+    let beat = tick % 4u64
+
+    v.row(key, ui.Box { w: .Hug, h: .Hug, align: .Center, gap: 2.0 }) { mut v =>
+        if text != "" {
+            v.text("text", text, text_sid)
+        }
+        v.stack("sparkles", ui.Box { w: .Fixed { pt: 28.0 }, h: .Fixed { pt: 28.0 } }) { mut v =>
+            v.decorative()
+            for i in 0..3u64 {
+                let phase = (tick + i) % 4u64
+                let dx = 2.0 + i.to_f32() * 8.0
+                let dy = if phase == 0u64 { 1.0 } else if phase == 1u64 { 6.0 } else if phase == 2u64 { 11.0 } else { 5.0 }
+                let lit = phase == beat
+                let sz: f32 = if lit { 5.0 } else { 3.0 }
+                let op: f32 = if lit { 0.95 } else { 0.42 }
+                let sp_sid = v.style(ui.Style {
+                    bg: .Some(p.accent.with_alpha(op))
+                    radius: 1.5
+                    opacity: op
+                    animate: true
+                    blocks_input: false
+                })
+                v.row("sparkle_row${i}", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+                    v.decorative()
+                    v.spacer("dx", .Fixed { pt: dx }, .Fill)
+                    v.col("sparkle_col${i}", ui.Box { w: .Hug, h: .Fill }) { mut v =>
+                        v.decorative()
+                        v.spacer("dy", .Fill, .Fixed { pt: dy })
+                        v.rect("dot", ui.Box { style: sp_sid, w: .Fixed { pt: sz }, h: .Fixed { pt: sz } })
+                        v.decorative()
+                    }
+                }
+            }
+        }
+    }
+}

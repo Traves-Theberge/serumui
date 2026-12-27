@@ -1,0 +1,97 @@
+// GitHub-style diff card: file header with computed +/− badges, dual line-number gutters, ok/danger rows.
+namespace serum.components
+
+pub fn code_diff<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette) {
+    let count = std.num.min(lines.len(), 24u64)
+    let ok_soft = ui.Color.over_srgb(p.surface, p.ok, 0.14)
+    let danger_soft = ui.Color.over_srgb(p.surface, p.danger, 0.12)
+    let hunk_bg = ui.Color.over_srgb(p.surface, p.link, 0.11)
+
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        border: .Some(p.border.with_alpha(0.65))
+        border_w: p.border_w
+        radius: 12.0
+        clip_children: true
+        shadow_blur: 14.0
+        shadow_dy: 6.0
+        shadow_alpha: 0.2
+    })
+    let head_sid = v.style(ui.Style {
+        bg: .Some(p.raised)
+        border: .Some(p.border.with_alpha(0.6))
+        border_w: 1.0
+        pad: ui.Insets.xy(12.0, 0.0)
+    })
+    let file_sid = v.style(ui.Style {
+        font: ui.Font.sized(12.0, ui.FACE_TABULAR_MONO)
+        color: .Some(p.text)
+    })
+    let add_badge = v.style(ui.Style {
+        bg: .Some(ui.Color.over_srgb(p.raised, p.ok, 0.15))
+        font: ui.Font.sized(11.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.ok)
+        radius: 5.0
+        pad: ui.Insets.xy(6.0, 2.0)
+    })
+    let del_badge = v.style(ui.Style {
+        bg: .Some(ui.Color.over_srgb(p.raised, p.danger, 0.15))
+        font: ui.Font.sized(11.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.danger)
+        radius: 5.0
+        pad: ui.Insets.xy(6.0, 2.0)
+    })
+    let num_sid = v.style(ui.Style {
+        font: ui.Font.aligned(11.0, ui.FACE_TABULAR_MONO, .Right)
+        color: .Some(p.faint)
+    })
+
+    // Precompute addition/deletion totals in one bounded pass (let bindings are reassignable)
+    let adds = 0u64
+    let dels = 0u64
+    for i in 0..count {
+        if lines[i].starts_with("+") { adds += 1u64 }
+        if lines[i].starts_with("-") { dels += 1u64 }
+    }
+
+    v.col(key, ui.Box { style: shell_sid, w: .Fixed { pt: 620.0 }, h: .Hug }) { mut v =>
+        v.row("header", ui.Box { style: head_sid, w: .Fill, h: .Fixed { pt: 38.0 }, align: .Center, gap: 8.0 }) { mut v =>
+            v.rect("fico", ui.Box { w: .Fixed { pt: 12.0 }, h: .Fixed { pt: 14.0 }, style: v.style(ui.Style { bg: .Some(p.faint), radius: 2.0 }) })
+            v.text("filename", "src/theme.blood", file_sid)
+            v.spacer("hsp", .Fill, .Fill)
+            v.text("adds", "+${adds}", add_badge)
+            v.text("dels", "−${dels}", del_badge)
+        }
+        v.col("rows", ui.Box { w: .Fill, h: .Hug, pad: ui.Insets.xy(0.0, 6.0) }) { mut v =>
+            if count == 0u64 {
+                v.text("empty", "No changes", v.style(ui.Style { font: ui.Font.sized(11.5, ui.FACE_TABULAR_MONO), color: .Some(p.muted) }))
+            }
+            let old_n = 12u64
+            let new_n = 12u64
+            for i in 0..count {
+                let is_add = lines[i].starts_with("+")
+                let is_del = lines[i].starts_with("-")
+                let is_hunk = lines[i].starts_with("@@")
+                let old_s: str = if is_hunk { "" } else { "${old_n}" }
+                let new_s: str = if is_hunk { "" } else { "${new_n}" }
+                if !is_hunk {
+                    if !is_add { old_n += 1u64 }
+                    if !is_del { new_n += 1u64 }
+                }
+                let row_sid = v.style(ui.Style {
+                    bg: .Some(if is_hunk { hunk_bg } else if is_add { ok_soft } else if is_del { danger_soft } else { ui.Color.clear() })
+                    pad: ui.Insets.xy(8.0, 0.0)
+                })
+                let txt_sid = v.style(ui.Style {
+                    font: ui.Font.sized(11.5, ui.FACE_TABULAR_MONO)
+                    color: .Some(if is_hunk { p.link } else if is_add { p.ok } else if is_del { p.danger } else { p.text })
+                })
+                v.row_ix(i, ui.Box { w: .Fill, h: .Fixed { pt: 22.0 }, gap: 8.0, style: row_sid, align: .Center }) { mut v =>
+                    v.text_box("old", old_s, .Fixed { pt: 28.0 }, .Fill, num_sid)
+                    v.text_box("new", new_s, .Fixed { pt: 28.0 }, .Fill, num_sid)
+                    v.text("code", lines[i], txt_sid)
+                }
+            }
+        }
+    }
+}
