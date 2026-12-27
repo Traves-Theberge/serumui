@@ -55,7 +55,7 @@
 </svg>`;
   }
 
-  // ── 2. Dither math (Bayer 4x4 / 8x8 + reference GLSL fields) ──
+  // ── 2. Dither math (Bayer 4x4 / 8x8 + procedural field functions) ──
   const LAT = new Float32Array(256 * 256);
   (function seedLattice() {
     let s = 0x9e3779b9;
@@ -321,7 +321,7 @@
               vals[gy * CW + gx] = fieldValue(pat, uvX, uvY, pxField, pyField, FW, FH, t);
             }
           }
-          // Separable box blur (radius 3 cells) for the reference bloom/halo term.
+          // Separable box blur (radius 3 cells) for the bloom/halo term.
           for (let y = 0; y < CH; y++) {
             for (let x = 0; x < CW; x++) {
               let s = 0, c = 0;
@@ -541,7 +541,7 @@
                 <div class="rv-mc-content">
                   <div class="rv-mc-icon">${layers}</div>
                   <h3 class="rv-mc-title">Pointer-tracked glow</h3>
-                  <p class="rv-mc-desc">Two Magic UI modes: masked gradient border or a spring-trailing orange-to-violet orb behind content.</p>
+                  <p class="rv-mc-desc">Two lighting modes: masked gradient border or a spring-trailing orange-to-violet orb behind content.</p>
                   <button type="button" class="rv-mc-link" data-mc-explore>Explore <span>→</span></button>
                 </div>
               </div>

@@ -20,7 +20,6 @@ window.SERUM = {
   components: {
     button: {
       title: "Button", file: "src/components/button.blood", category: "Buttons", fit: "D",
-      inspiredBy: ["shadcn/ui", "Untitled UI React", "ui.kit"],
       description: "Four tonal variants and three size metrics with hover/press pairs, focus rings, disabled state, and crimson accent fill.",
       signature: "pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, spec: ButtonSpec, p: serum.Palette, move msg: Msg)",
       props: [
@@ -34,7 +33,6 @@ window.SERUM = {
     },
     shimmer_button: {
       title: "Shimmer button", file: "src/components/button.blood", category: "Buttons", fit: "A",
-      inspiredBy: ["Magic UI", "Aceternity UI"],
       description: "Primary CTA with a bounded animated light sweep. Uses animate: true and layout layers instead of CSS keyframes or shaders.",
       signature: "pub fn shimmer_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, active: bool, p: serum.Palette, move msg: Msg)",
       props: [
@@ -48,7 +46,6 @@ window.SERUM = {
     },
     confirm_button: {
       title: "Confirm button", file: "src/components/button.blood", category: "Buttons", fit: "D",
-      inspiredBy: ["Kokonut UI", "shadcn/ui"],
       description: "Two-stage destructive action: first click arms, second click confirms. Prevents accidental deletion without a modal dialog.",
       signature: "pub fn confirm_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, armed: bool, p: serum.Palette, move arm: Msg, move confirm: Msg)",
       props: [
@@ -60,7 +57,6 @@ window.SERUM = {
     },
     icon_button: {
       title: "Icon button", file: "src/components/button.blood", category: "Buttons", fit: "D",
-      inspiredBy: ["Untitled UI React", "Radix UI"],
       description: "Compact square action button with an accessible label and symbol glyph, using the same ButtonSpec metrics.",
       signature: "pub fn icon_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: str, spec: ButtonSpec, p: serum.Palette, move msg: Msg)",
       props: [
@@ -72,7 +68,6 @@ window.SERUM = {
     },
     badge: {
       title: "Badge", file: "src/components/badge.blood", category: "Display", fit: "D",
-      inspiredBy: ["shadcn/ui", "Mantine"],
       description: "Capsule status label in six semantic tones: Accent, Neutral, Ok, Warn, Danger, Link.",
       signature: "pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serum.Palette)",
       props: [
@@ -83,7 +78,6 @@ window.SERUM = {
     },
     status_dot: {
       title: "Status dot", file: "src/components/badge.blood", category: "Display", fit: "D",
-      inspiredBy: ["Vercel Geist", "Untitled UI React"],
       description: "Low-noise live status indicator — a tone-colored dot paired with a short label, ideal for toolbars and status bars.",
       signature: "pub fn status_dot<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serum.Palette)",
       props: [
@@ -94,7 +88,6 @@ window.SERUM = {
     },
     kbd: {
       title: "Kbd", file: "src/components/kbd.blood", category: "Display", fit: "D",
-      inspiredBy: ["shadcn/ui", "ObsidianUI"],
       description: "Keycap rendered in tabular monospace with a subtle bottom-edge border feel for shortcut hints.",
       signature: "pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, label: str, p: serum.Palette)",
       props: [["label", "str", "Key label, e.g. \"⌘ K\""]],
@@ -102,8 +95,7 @@ window.SERUM = {
     },
     ruler: {
       title: "Ruler", file: "src/components/ruler.blood", category: "Display", fit: "A",
-      inspiredBy: ["Awwwards — Ruler Navigation", "Nesils Lucid Dreams"],
-      description: "Awwwards Ruler Navigation translated to native layout: a 1pt hairline track with clamped tick marks and crimson progress fill.",
+      description: "Precision hairline track with clamped tick marks and a crimson progress fill.",
       signature: "pub fn ruler<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, ticks: u64, p: serum.Palette)",
       props: [
         ["progress", "f32", "Clamped to 0.0–1.0"],
@@ -113,7 +105,6 @@ window.SERUM = {
     },
     equaliser: {
       title: "Equaliser", file: "src/components/equaliser.blood", category: "Display", fit: "A",
-      inspiredBy: ["Awwwards — Sound Toggle with Equaliser"],
       description: "Five animated crimson bars from a fixed [f32; 5] level array, using v.spring_size() for smooth height transitions.",
       signature: "pub fn equaliser<Msg>(mut v: ui.View<Msg>, key: str, levels: [f32; 5], p: serum.Palette)",
       props: [["levels", "[f32; 5]", "Normalized bar heights"]],
@@ -121,7 +112,6 @@ window.SERUM = {
     },
     progress_bar: {
       title: "Progress bar", file: "src/components/progress.blood", category: "Display", fit: "D",
-      inspiredBy: ["shadcn/ui", "Tremor"],
       description: "Hairline capsule track with a spring-sized accent fill and optional caption.",
       signature: "pub fn progress_bar<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, label: str, p: serum.Palette)",
       props: [
@@ -132,7 +122,6 @@ window.SERUM = {
     },
     skeleton: {
       title: "Skeleton", file: "src/components/progress.blood", category: "Display", fit: "D",
-      inspiredBy: ["shadcn/ui", "Mantine"],
       description: "Pulsing placeholder rect using selected-surface tone and animate: true while content loads.",
       signature: "pub fn skeleton<Msg>(mut v: ui.View<Msg>, key: str, w: f32, h: f32, p: serum.Palette)",
       props: [["w, h", "f32", "Width and height in points, clamped positive"]],
@@ -140,7 +129,6 @@ window.SERUM = {
     },
     card: {
       title: "Card", file: "src/components/card.blood", category: "Surfaces", fit: "D",
-      inspiredBy: ["shadcn/ui", "Untitled UI React", "ui.kit"],
       description: "Hairline-bordered surface with optional title/subtitle header and a closure-drawn body.",
       signature: "pub fn card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, p: serum.Palette, body: |mut ui.View<Msg>| -> ())",
       props: [
@@ -152,7 +140,6 @@ window.SERUM = {
     },
     tabs: {
       title: "Tabs", file: "src/components/tabs.blood", category: "Navigation", fit: "D",
-      inspiredBy: ["ObsidianUI", "Animate UI", "ui.kit.segments_choice"],
       description: "Segmented tab strip with a moving choice plate built from v.stack + v.spacer; selected state advertised via ui.SELECTED.",
       signature: "pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], selected: u64, width: f32, p: serum.Palette, pick: |u64| -> Msg)",
       props: [
@@ -165,7 +152,6 @@ window.SERUM = {
     },
     stepper: {
       title: "Stepper", file: "src/components/stepper.blood", category: "Navigation", fit: "D",
-      inspiredBy: ["Ant Design", "Mantine"],
       description: "Horizontal progress steps with crimson completed circles, hairline connectors, and tabular step numbers.",
       signature: "pub fn stepper<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], current: u64, p: serum.Palette)",
       props: [
@@ -176,7 +162,6 @@ window.SERUM = {
     },
     command_palette: {
       title: "Command palette", file: "src/components/command.blood", category: "Navigation", fit: "A",
-      inspiredBy: ["ObsidianUI", "shadcn/ui", "cmdk"],
       description: "⌘K overlay with dimmed scrim, elevated panel, query area, selected-row accent bar, empty state, and Escape dismissal.",
       signature: "pub fn command_palette<Msg>(mut v: ui.View<Msg>, key: str, query: str, items: [str], selected: u64, p: serum.Palette, pick: |u64| -> Msg, move close: Msg)",
       props: [
@@ -190,7 +175,6 @@ window.SERUM = {
     },
     toast: {
       title: "Toast", file: "src/components/toast.blood", category: "Feedback", fit: "D",
-      inspiredBy: ["Sonner", "shadcn/ui"],
       description: "Compact feedback card with tone dot, title, detail line, and optional action button for undo flows.",
       signature: "pub fn toast<Msg>(mut v: ui.View<Msg>, key: str, title: str, detail: str, tone: BadgeTone, p: serum.Palette, move action: Msg, action_label: str)",
       props: [
@@ -203,7 +187,6 @@ window.SERUM = {
     },
     sheet: {
       title: "Sheet", file: "src/components/sheet.blood", category: "Feedback", fit: "A",
-      inspiredBy: ["Awwwards — Slide Up Case Study Viewer", "shadcn/ui"],
       description: "Overlay sheet with click-to-dismiss scrim, elevated panel, title bar, and closure-drawn body.",
       signature: "pub fn sheet<Msg>(mut v: ui.View<Msg>, key: str, title: str, p: serum.Palette, body: |mut ui.View<Msg>| -> (), move close: Msg)",
       props: [
@@ -215,7 +198,6 @@ window.SERUM = {
     },
     data_table: {
       title: "Data table", file: "src/components/datatable.blood", category: "Data", fit: "D",
-      inspiredBy: ["shadcn/ui", "Mantine", "Tremor"],
       description: "Hairline header and clickable rows over Vec<Vec<str>>, with crimson left accent on selection and bounds clamping.",
       signature: "pub fn data_table<Msg>(mut v: ui.View<Msg>, key: str, headers: [str], rows: Vec<Vec<str>>, selected: u64, p: serum.Palette, pick: |u64| -> Msg)",
       props: [
@@ -228,7 +210,6 @@ window.SERUM = {
     },
     stat_card: {
       title: "Stat card", file: "src/components/statcard.blood", category: "Data", fit: "D",
-      inspiredBy: ["Tremor", "Untitled UI React"],
       description: "KPI surface with muted 11.5pt label, 24pt tabular value, and an ok/danger delta pill.",
       signature: "pub fn stat_card<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: str, delta: str, positive: bool, p: serum.Palette)",
       props: [
@@ -241,7 +222,6 @@ window.SERUM = {
     },
     sparkline: {
       title: "Sparkline", file: "src/components/sparkline.blood", category: "Data", fit: "A",
-      inspiredBy: ["Tremor", "Vercel Analytics"],
       description: "Compact bounded bar sparkline (max 48 bars) normalized from [f32]; future upgrade path is v.canvas.",
       signature: "pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, values: [f32], w: f32, h: f32, p: serum.Palette)",
       props: [
@@ -252,7 +232,6 @@ window.SERUM = {
     },
     magnetic_button: {
       title: "Magnetic button", file: "src/components/magnetic_button.blood", category: "Buttons", fit: "A",
-      inspiredBy: ["Aceternity UI", "ObsidianUI"],
       description: "Hover-magnetic crimson CTA with animated scale and a spacer-driven arrow that slides on hover.",
       signature: "pub fn magnetic_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, hovered: bool, p: serum.Palette, move msg: Msg)",
       props: [["hovered", "bool", "Drives the 1.045 scale spring"], ["msg", "Msg", "Message emitted on activation"]],
@@ -260,7 +239,6 @@ window.SERUM = {
     },
     marquee: {
       title: "Marquee", file: "src/components/marquee.blood", category: "Display", fit: "A",
-      inspiredBy: ["Magic UI", "Aceternity UI"],
       description: "Phase-driven horizontal strip with decorative separators and animated offset — the caller ticks phase on a timer.",
       signature: "pub fn marquee<Msg>(mut v: ui.View<Msg>, key: str, items: [str], phase: f32, width: f32, p: serum.Palette)",
       props: [["items", "[str]", "Marquee labels"], ["phase", "f32", "Clamped 0.0–1.0 scroll offset"], ["width", "f32", "Clamped positive viewport width"]],
@@ -268,7 +246,6 @@ window.SERUM = {
     },
     number_ticker: {
       title: "Number ticker", file: "src/components/number_ticker.blood", category: "Display", fit: "A",
-      inspiredBy: ["Magic UI", "Tremor"],
       description: "Animated tabular-monospace counter with crimson accent bar and muted caption — pair with cmds.after for count-up.",
       signature: "pub fn number_ticker<Msg>(mut v: ui.View<Msg>, key: str, value: u64, label: str, p: serum.Palette)",
       props: [["value", "u64", "Current numeric value"], ["label", "str", "Caption above the number"]],
@@ -276,7 +253,6 @@ window.SERUM = {
     },
     flip_words: {
       title: "Flip words", file: "src/components/flip_words.blood", category: "Display", fit: "A",
-      inspiredBy: ["Aceternity UI"],
       description: "Rotating headline word with fade-enter transition and a crimson caret; caller advances index on a tick.",
       signature: "pub fn flip_words<Msg>(mut v: ui.View<Msg>, key: str, prefix: str, words: [str], index: u64, p: serum.Palette)",
       props: [["prefix", "str", "Static leading text"], ["words", "[str]", "Words to cycle"], ["index", "u64", "Active word, wrapped modulo length"]],
@@ -284,7 +260,6 @@ window.SERUM = {
     },
     code_block: {
       title: "Code block", file: "src/components/code_block.blood", category: "Display", fit: "D",
-      inspiredBy: ["shadcn/ui", "ObsidianUI"],
       description: "Monospaced code surface with language pill, faint line numbers, and a copy action message.",
       signature: "pub fn code_block<Msg>(mut v: ui.View<Msg>, key: str, lang: str, lines: [str], p: serum.Palette, move copy: Msg)",
       props: [["lang", "str", "Language pill"], ["lines", "[str]", "Up to 24 source lines"], ["copy", "Msg", "Emitted by the copy button"]],
@@ -292,15 +267,13 @@ window.SERUM = {
     },
     spotlight_card: {
       title: "Spotlight card", file: "src/components/spotlight_card.blood", category: "Surfaces", fit: "A",
-      inspiredBy: ["Aceternity UI", "Magic UI"],
-      description: "Layered surface with a conditional accent wash and fade-enter glow, inspired by Awwwards spotlight cards.",
+      description: "Layered surface with a conditional accent wash, fade-enter glow and a soft spotlight.",
       signature: "pub fn spotlight_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, lit: bool, p: serum.Palette, body: |mut ui.View<Msg>| -> ())",
       props: [["lit", "bool", "Activates the crimson glow layer"], ["body", "closure", "Nested draw closure"]],
       usage: "serum.components.spotlight_card(\n    mut v, \"sp\", \"Spotlight\", \"Hover to illuminate\",\n    true, p, |mut v| { ... }\n)"
     },
     glow_border: {
       title: "Glow border", file: "src/components/glow_border.blood", category: "Surfaces", fit: "A",
-      inspiredBy: ["Magic UI"],
       description: "Accent hairline border with an animated light capsule sweeping along the top edge.",
       signature: "pub fn glow_border<Msg>(mut v: ui.View<Msg>, key: str, title: str, p: serum.Palette, body: |mut ui.View<Msg>| -> ())",
       props: [["title", "str", "Card heading"], ["body", "closure", "Nested draw closure"]],
@@ -308,23 +281,20 @@ window.SERUM = {
     },
     floating_dock: {
       title: "Floating dock", file: "src/components/floating_dock.blood", category: "Navigation", fit: "A",
-      inspiredBy: ["Vengeance UI", "ObsidianUI"],
-      description: "Elevated capsule dock with spring-magnified active item and a crimson indicator dot — Vengeance Glass Dock translated to Blood.",
+      description: "Elevated capsule dock with a spring-magnified active item and a crimson indicator dot.",
       signature: "pub fn floating_dock<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["labels", "[str]", "Dock item names"], ["active", "u64", "Clamped active index, scaled to 1.12"], ["pick", "closure", "Maps clicked item to Msg"]],
       usage: "serum.components.floating_dock(\n    mut v, \"dock\", [\"Home\", \"Search\", \"Inbox\", \"Settings\"],\n    s.dock, p, .Dock\n)"
     },
     spotlight_navbar: {
       title: "Spotlight navbar", file: "src/components/spotlight_navbar.blood", category: "Navigation", fit: "A",
-      inspiredBy: ["Vengeance UI", "ObsidianUI"],
-      description: "Top navigation bar with a sliding choice plate and crimson underline, adapted from ui.kit.segments_shell.",
+      description: "Top navigation bar with a sliding choice plate and crimson underline, built on layered layout primitives.",
       signature: "pub fn spotlight_navbar<Msg>(mut v: ui.View<Msg>, key: str, brand: str, labels: [str], active: u64, width: f32, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["brand", "str", "Left brand text"], ["labels", "[str]", "Nav items"], ["width", "f32", "Clamped positive width"], ["active", "u64", "Clamped active index"]],
       usage: "serum.components.spotlight_navbar(\n    mut v, \"nav\", \"Serum\", [\"Docs\", \"Components\", \"Registry\"],\n    s.nav, 520.0, p, .Nav\n)"
     },
     animated_accordion: {
       title: "Animated accordion", file: "src/components/animated_accordion.blood", category: "Navigation", fit: "A",
-      inspiredBy: ["shadcn/ui", "Radix UI"],
       description: "Clickable disclosure rows with +/− markers and a fade-enter detail panel in the active accent tone.",
       signature: "pub fn animated_accordion<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], details: [str], expanded: u64, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["titles", "[str]", "Row headings"], ["details", "[str]", "Expanded body text"], ["expanded", "u64", "Currently open row"]],
@@ -332,7 +302,6 @@ window.SERUM = {
     },
     file_tree: {
       title: "File tree", file: "src/components/file_tree.blood", category: "Navigation", fit: "D",
-      inspiredBy: ["shadcn/ui", "Untitled UI React"],
       description: "Indented path tree with depth-based markers and a crimson selection bar for native file/explorer panes.",
       signature: "pub fn file_tree<Msg>(mut v: ui.View<Msg>, key: str, paths: [str], selected: u64, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["paths", "[str]", "Slash-separated paths"], ["selected", "u64", "Clamped active row"], ["pick", "closure", "Maps clicked row to Msg"]],
@@ -340,15 +309,13 @@ window.SERUM = {
     },
     kinetic_loader: {
       title: "Kinetic loader", file: "src/components/kinetic_loader.blood", category: "Feedback", fit: "A",
-      inspiredBy: ["Vengeance UI"],
-      description: "Three staggered bars whose opacity and height step with tick — Vengeance's Kinetic Text Loader in native layout.",
+      description: "Three staggered bars whose opacity and height step with tick.",
       signature: "pub fn kinetic_loader<Msg>(mut v: ui.View<Msg>, key: str, label: str, tick: u64, p: serum.Palette)",
       props: [["label", "str", "Loading caption"], ["tick", "u64", "Frame counter driving the stagger"]],
       usage: "serum.components.kinetic_loader(\n    mut v, \"load\", \"Compiling Blood\", s.tick, p\n)"
     },
     switch_toggle: {
       title: "Switch toggle", file: "src/components/switch_toggle.blood", category: "Inputs & AI", fit: "D",
-      inspiredBy: ["shadcn/ui", "ui.kit.switch"],
       description: "Spring-translated knob in a crimson/selected capsule track with an accessible label.",
       signature: "pub fn switch_toggle<Msg>(mut v: ui.View<Msg>, key: str, label: str, on: bool, p: serum.Palette, move msg: Msg)",
       props: [["label", "str", "Caption beside the switch"], ["on", "bool", "Knob position and track tone"], ["msg", "Msg", "Emitted on click"]],
@@ -356,7 +323,6 @@ window.SERUM = {
     },
     ai_composer: {
       title: "AI composer", file: "src/components/ai_composer.blood", category: "Inputs & AI", fit: "A",
-      inspiredBy: ["Kokonut UI"],
       description: "Prompt composer surface with placeholder, model pill, and a ready-gated crimson send button — 2026's fastest-growing UI pattern.",
       signature: "pub fn ai_composer<Msg>(mut v: ui.View<Msg>, key: str, placeholder: str, model: str, ready: bool, p: serum.Palette, move send: Msg)",
       props: [["placeholder", "str", "Prompt hint"], ["model", "str", "Model chip label"], ["ready", "bool", "Enables the send action"], ["send", "Msg", "Emitted on send"]],
@@ -364,15 +330,13 @@ window.SERUM = {
     },
     liquid_button: {
       title: "Liquid button", file: "src/components/liquid_button.blood", category: "Buttons", fit: "A",
-      inspiredBy: ["Vengeance UI — Liquid Button"],
-      description: "Organic ink-blob layers that shift with phase and recoil on press — Vengeance's signature liquid interaction translated to native layout.",
+      description: "Organic ink-blob layers that shift with phase and recoil on press.",
       signature: "pub fn liquid_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, phase: u64, pressed: bool, p: serum.Palette, move msg: Msg)",
       props: [["phase", "u64", "Drives organic ink-blob displacement"], ["pressed", "bool", "Scale recoil on press"], ["msg", "Msg", "Emitted on activation"]],
       usage: "serum.components.liquid_button(\n    mut v, \"liquid\", \"Create\",\n    s.tick, s.pressed, p, .Create\n)"
     },
     ascii_glitch_ripple: {
       title: "ASCII glitch ripple", file: "src/components/ascii_glitch_ripple.blood", category: "Display", fit: "A",
-      inspiredBy: ["Vengeance UI — ASCII Glitch Ripple"],
       description: "Deterministic character-scramble wave that ripples across text when active, with crimson wave characters.",
       signature: "pub fn ascii_glitch_ripple<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, active: bool, p: serum.Palette)",
       props: [["text", "str", "Source headline"], ["tick", "u64", "Wave position"], ["active", "bool", "Enables scramble"]],
@@ -380,7 +344,6 @@ window.SERUM = {
     },
     highlight_grid: {
       title: "Highlight grid", file: "src/components/highlight_grid.blood", category: "Navigation", fit: "A",
-      inspiredBy: ["Vengeance UI — Highlight Grid"],
       description: "Grid of cells with a crimson highlight plate that glides behind the active cell via v.stack + v.spacer.",
       signature: "pub fn highlight_grid<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["labels", "[str]", "Cell captions"], ["active", "u64", "Clamped highlighted cell"], ["pick", "closure", "Maps clicked cell to Msg"]],
@@ -388,7 +351,6 @@ window.SERUM = {
     },
     animated_beam: {
       title: "Animated beam", file: "src/components/animated_beam.blood", category: "Display", fit: "A",
-      inspiredBy: ["Magic UI — Animated Beam"],
       description: "Connects two labeled endpoints with a hairline track and a traveling crimson light dot driven by phase.",
       signature: "pub fn animated_beam<Msg>(mut v: ui.View<Msg>, key: str, from: str, to: str, phase: f32, p: serum.Palette)",
       props: [["from, to", "str", "Endpoint labels"], ["phase", "f32", "Clamped 0..1 beam position"]],
@@ -396,7 +358,6 @@ window.SERUM = {
     },
     typing_animation: {
       title: "Typing animation", file: "src/components/typing_animation.blood", category: "Display", fit: "A",
-      inspiredBy: ["Magic UI — Typing Animation"],
       description: "UTF-8 safe character-by-character reveal of text with a blinking crimson caret.",
       signature: "pub fn typing_animation<Msg>(mut v: ui.View<Msg>, key: str, text: str, chars: u64, p: serum.Palette)",
       props: [["text", "str", "Full phrase"], ["chars", "u64", "Visible character count, boundary-clamped"]],
@@ -404,7 +365,6 @@ window.SERUM = {
     },
     animated_list: {
       title: "Animated list", file: "src/components/animated_list.blood", category: "Display", fit: "A",
-      inspiredBy: ["Magic UI — Animated List"],
       description: "Event feed where each row staggers in with fade-enter and a crimson index dot as reveal grows.",
       signature: "pub fn animated_list<Msg>(mut v: ui.View<Msg>, key: str, items: [str], reveal: u64, p: serum.Palette)",
       props: [["items", "[str]", "Feed entries"], ["reveal", "u64", "Number of visible rows"]],
@@ -412,7 +372,6 @@ window.SERUM = {
     },
     sparkles_text: {
       title: "Sparkles text", file: "src/components/sparkles_text.blood", category: "Display", fit: "A",
-      inspiredBy: ["Magic UI — Sparkles Text"],
       description: "Semibold headline with three orbiting crimson sparkle rects whose offsets step with tick.",
       signature: "pub fn sparkles_text<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, p: serum.Palette)",
       props: [["text", "str", "Headline"], ["tick", "u64", "Sparkle animation phase"]],
@@ -420,7 +379,6 @@ window.SERUM = {
     },
     slide_to_confirm: {
       title: "Slide to confirm", file: "src/components/slide_to_confirm.blood", category: "Inputs & AI", fit: "A",
-      inspiredBy: ["Kokonut UI", "iOS"],
       description: "Drag-to-confirm knob with a crimson fill track and a confirm message — high-confidence destructive actions.",
       signature: "pub fn slide_to_confirm<Msg>(mut v: ui.View<Msg>, key: str, label: str, progress: f32, p: serum.Palette, move confirm: Msg)",
       props: [["progress", "f32", "Clamped 0..1 knob travel"], ["confirm", "Msg", "Emitted by the knob"]],
@@ -428,7 +386,6 @@ window.SERUM = {
     },
     bento_grid: {
       title: "Bento grid", file: "src/components/bento_grid.blood", category: "Surfaces", fit: "A",
-      inspiredBy: ["Aceternity UI — Bento Grid"],
       description: "Two-column staggered feature cells with optional spotlight-washed accented panels.",
       signature: "pub fn bento_grid<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], subtitles: [str], accented: [bool], p: serum.Palette, pick: |u64| -> Msg)",
       props: [["titles, subtitles", "[str]", "Parallel cell copy"], ["accented", "[bool]", "Spotlight highlight flags"], ["pick", "closure", "Maps clicked cell to Msg"]],
@@ -436,7 +393,6 @@ window.SERUM = {
     },
     hover_reveal_list: {
       title: "Hover reveal list", file: "src/components/hover_reveal_list.blood", category: "Navigation", fit: "A",
-      inspiredBy: ["ObsidianUI — Hover Image"],
       description: "Clickable row list paired with an elevated fade-enter preview panel for the active item.",
       signature: "pub fn hover_reveal_list<Msg>(mut v: ui.View<Msg>, key: str, items: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["items", "[str]", "Row labels"], ["active", "u64", "Clamped previewed row"], ["pick", "closure", "Maps clicked row to Msg"]],
@@ -444,7 +400,6 @@ window.SERUM = {
     },
     toast_stack: {
       title: "Toast stack", file: "src/components/toast_stack.blood", category: "Feedback", fit: "A",
-      inspiredBy: ["Sonner", "shadcn/ui"],
       description: "Up to three layered notification cards with depth scale, opacity falloff, and crimson tone dots.",
       signature: "pub fn toast_stack<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], p: serum.Palette)",
       props: [["titles", "[str]", "Up to 3 stacked messages"]],
@@ -452,7 +407,6 @@ window.SERUM = {
     },
     pulse_rings: {
       title: "Pulse rings", file: "src/components/pulse_rings.blood", category: "Feedback", fit: "A",
-      inspiredBy: ["Magic UI — Ripple", "Aceternity UI"],
       description: "Concentric accent rings expanding from a center dot on a tick counter using scale and opacity.",
       signature: "pub fn pulse_rings<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, p: serum.Palette)",
       props: [["tick", "u64", "Drives the 3-phase expansion"]],
@@ -460,159 +414,139 @@ window.SERUM = {
     },
     tilt_card: {
       title: "Tilt card", file: "src/components/tilt_card.blood", category: "Surfaces", fit: "A",
-      inspiredBy: ["Aceternity UI — 3D Card Effect"],
-      description: "Aceternity 3D Card Effect: perspective card where title, artwork and buttons lift on separate depth layers with spring tilt and glare.",
+      description: "Perspective depth card: perspective card where title, artwork and buttons lift on separate depth layers with spring tilt and glare.",
       signature: "pub fn tilt_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, tilt: u64, p: serum.Palette, body: |mut ui.View<Msg>| -> ())",
       props: [["tilt", "u64", "Direction phase (mod 4)"], ["body", "closure", "Nested draw content"]],
       usage: "serum.components.tilt_card(mut v, \"tilt\", \"Native 3D\", \"Hover me\", s.tilt, p, |mut v| { ... })"
     },
     ascii_art: {
       title: "ASCII art", file: "src/components/ascii_art.blood", category: "Display", fit: "A",
-      inspiredBy: ["Aceternity UI — ASCII Art"],
-      description: "Aceternity ASCII Art: image-luminance character art with standard/blocks/binary charsets and fade, typewriter or matrix reveal.",
+      description: "Luminance-sampled character art: image-luminance character art with standard/blocks/binary charsets and fade, typewriter or matrix reveal.",
       signature: "pub fn ascii_art<Msg>(mut v: ui.View<Msg>, key: str, rows: [str], tick: u64, p: serum.Palette)",
       props: [["rows", "[str]", "ASCII lines"], ["tick", "u64", "Wave phase"]],
       usage: "serum.components.ascii_art(mut v, \"art\", rows, s.tick, p)"
     },
     cards_block: {
       title: "Cards block", file: "src/components/cards_block.blood", category: "Surfaces", fit: "D",
-      inspiredBy: ["Aceternity UI — Cards Block"],
-      description: "Aceternity Cards blocks: rich media cards (Content Card and Background Overlay Card) with author meta, scenic backdrop and hover darken/swap.",
+      description: "Scenic media cards: rich media cards (Content Card and Background Overlay Card) with author meta, scenic backdrop and hover darken/swap.",
       signature: "pub fn cards_block<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], bodies: [str], p: serum.Palette)",
       props: [["titles, bodies", "[str]", "Parallel card copy (up to 3)"]],
       usage: "serum.components.cards_block(mut v, \"features\", titles, bodies, p)"
     },
     text_hover_effect: {
       title: "Text hover effect", file: "src/components/text_hover_effect.blood", category: "Display", fit: "A",
-      inspiredBy: ["Aceternity UI — Text Hover Effect"],
-      description: "Aceternity Text Hover Effect: large outlined display text with draw-in stroke and a cursor-following rainbow gradient reveal mask.",
+      description: "Outlined display text: large outlined display text with draw-in stroke and a cursor-following rainbow gradient reveal mask.",
       signature: "pub fn text_hover_effect<Msg>(mut v: ui.View<Msg>, key: str, text: str, hover_index: u64, p: serum.Palette)",
       props: [["text", "str", "Headline"], ["hover_index", "u64", "Wave center character"]],
       usage: "serum.components.text_hover_effect(mut v, \"hover\", \"SERUM\", s.hover, p)"
     },
     comet_card: {
       title: "Comet card", file: "src/components/comet_card.blood", category: "Surfaces", fit: "A",
-      inspiredBy: ["Aceternity UI — Comet Card"],
-      description: "Aceternity Comet Card: spring-physics pointer tilt, 20px depth translation, scale lift and radial glare with deep layered shadows.",
+      description: "Spring-tilt glare card: spring-physics pointer tilt, 20px depth translation, scale lift and radial glare with deep layered shadows.",
       signature: "pub fn comet_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, tick: u64, p: serum.Palette, body: |mut ui.View<Msg>| -> ())",
       props: [["tick", "u64", "Streak phase"], ["body", "closure", "Nested draw content"]],
       usage: "serum.components.comet_card(mut v, \"comet\", \"Release\", s.tick, p, |mut v| { ... })"
     },
     container_text_flip: {
       title: "Container text flip", file: "src/components/container_text_flip.blood", category: "Display", fit: "A",
-      inspiredBy: ["Aceternity UI — Container Text Flip"],
-      description: "Aceternity Container Text Flip: pill container whose width springs to fit cycling words with staggered per-letter blur-in transitions.",
+      description: "Width-spring word pill: pill container whose width springs to fit cycling words with staggered per-letter blur-in transitions.",
       signature: "pub fn container_text_flip<Msg>(mut v: ui.View<Msg>, key: str, front: str, back: str, progress: f32, p: serum.Palette)",
       props: [["front, back", "str", "Two faces"], ["progress", "f32", "Clamped 0..1 flip"]],
       usage: "serum.components.container_text_flip(mut v, \"flip\", \"Blood\", \"Native\", s.flip, p)"
     },
     draggable_card: {
       title: "Draggable card", file: "src/components/draggable_card.blood", category: "Surfaces", fit: "A",
-      inspiredBy: ["Aceternity UI — Draggable Card"],
-      description: "Aceternity Draggable Card: tiltable polaroid cards with pointer 3D lean, drag velocity fling, spring settle, bounds bounce and glare.",
+      description: "Tiltable polaroid cards: tiltable polaroid cards with pointer 3D lean, drag velocity fling, spring settle, bounds bounce and glare.",
       signature: "pub fn draggable_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, dx: f32, dy: f32, p: serum.Palette)",
       props: [["dx, dy", "f32", "Clamped pointer offsets in points"]],
       usage: "serum.components.draggable_card(mut v, \"drag\", \"Move me\", s.dx, s.dy, p)"
     },
     footer_four_grids: {
       title: "Footer four grids", file: "src/components/footer_four_grids.blood", category: "Blocks", fit: "D",
-      inspiredBy: ["Aceternity UI — Simple Footer with Four Grids"],
-      description: "Aceternity Simple Footer With Four Grids: logo and tagline beside four link columns, horizontal divider and copyright bar.",
+      description: "Four-column footer: logo and tagline beside four link columns, horizontal divider and copyright bar.",
       signature: "pub fn footer_four_grids<Msg>(mut v: ui.View<Msg>, key: str, brand: str, groups: [str], links: [str], p: serum.Palette)",
       props: [["brand", "str", "Brand wordmark"], ["groups, links", "[str]", "Up to 3 groups x 3 links"]],
       usage: "serum.components.footer_four_grids(mut v, \"footer\", \"Serum\", groups, links, p)"
     },
     backlight: {
       title: "Backlight", file: "src/components/backlight.blood", category: "Display", fit: "A",
-      inspiredBy: ["Magic UI — Backlight"],
-      description: "Magic UI Backlight: ambient bias lighting — a blurred, saturated glow cast behind media, with adjustable blur and intensity.",
+      description: "Ambient media backlight: ambient bias lighting — a blurred, saturated glow cast behind media, with adjustable blur and intensity.",
       signature: "pub fn backlight<Msg>(mut v: ui.View<Msg>, key: str, label: str, intensity: f32, p: serum.Palette)",
       props: [["label", "str", "Centered content"], ["intensity", "f32", "Clamped 0..1 glow strength"]],
       usage: "serum.components.backlight(mut v, \"glow\", \"Blood Native\", 0.8, p)"
     },
     dither_grid: {
       title: "Dither grid", file: "src/components/dither_grid.blood", category: "Display", fit: "A",
-      inspiredBy: ["Magic UI — Dither"],
-      description: "Magic UI Dither: Bayer-matrix ordered dither of an evolving field (horizon, glow, aurora) with pointer illumination.",
+      description: "Ordered-dither field: Bayer-matrix ordered dither of an evolving field (horizon, glow, aurora) with pointer illumination.",
       signature: "pub fn dither_grid<Msg>(mut v: ui.View<Msg>, key: str, cols: u64, rows: u64, tick: u64, p: serum.Palette)",
       props: [["cols, rows", "u64", "Clamped so cols*rows <= 144"], ["tick", "u64", "Pattern phase"]],
       usage: "serum.components.dither_grid(mut v, \"dither\", 16, 9, s.tick, p)"
     },
     particle_field: {
       title: "Particle field", file: "src/components/particle_field.blood", category: "Display", fit: "A",
-      inspiredBy: ["Magic UI — Floating 3D Particles"],
-      description: "Magic UI Floating 3D Particles: polar-orbiting particles with upward drift and 3D perspective FOV scaling.",
+      description: "Depth-projected particle field: polar-orbiting particles with upward drift and 3D perspective FOV scaling.",
       signature: "pub fn particle_field<Msg>(mut v: ui.View<Msg>, key: str, count: u64, tick: u64, p: serum.Palette)",
       props: [["count", "u64", "Clamped <= 48"], ["tick", "u64", "Drift phase"]],
       usage: "serum.components.particle_field(mut v, \"particles\", 36, s.tick, p)"
     },
     magic_card: {
       title: "Magic card", file: "src/components/magic_card.blood", category: "Surfaces", fit: "A",
-      inspiredBy: ["Magic UI — Magic Card"],
-      description: "Magic UI Magic Card: cursor-following radial gradient border and interior spotlight wash, plus blurred trailing orb mode.",
+      description: "Spotlight-border card: cursor-following radial gradient border and interior spotlight wash, plus blurred trailing orb mode.",
       signature: "pub fn magic_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, glow_x: f32, glow_y: f32, p: serum.Palette, body: |mut ui.View<Msg>| -> ())",
       props: [["glow_x, glow_y", "f32", "Clamped 0..1 pointer position"], ["body", "closure", "Nested draw content"]],
       usage: "serum.components.magic_card(mut v, \"magic\", \"Border glow\", s.gx, s.gy, p, |mut v| { ... })"
     },
     glass_folder_cards: {
       title: "Glass folder cards", file: "src/components/glass_folder_cards.blood", category: "Surfaces", fit: "A",
-      inspiredBy: ["21st.dev — Glass Folder Cards"],
-      description: "21st.dev Glass Folder Cards: frosted-glass folders that lean toward the pointer, fan out clickable files when opened and accept drop-in additions.",
+      description: "Frosted glass folder cards: frosted-glass folders that lean toward the pointer, fan out clickable files when opened and accept drop-in additions.",
       signature: "pub fn glass_folder_cards<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["labels", "[str]", "Up to 4 tab names"], ["active", "u64", "Clamped active tab"]],
       usage: "serum.components.glass_folder_cards(mut v, \"folders\", labels, s.active, p, .Pick)"
     },
     collapsible_sidebar: {
       title: "Collapsible sidebar", file: "src/components/collapsible_sidebar.blood", category: "Blocks", fit: "A",
-      inspiredBy: ["21st.dev — Sidebar"],
-      description: "Aceternity / 21st.dev Sidebar: expands from a 60px icon rail to a 300px labeled sidebar on hover beside a dashboard shell.",
+      description: "Collapsible dashboard sidebar: expands from a 60px icon rail to a 300px labeled sidebar on hover beside a dashboard shell.",
       signature: "pub fn collapsible_sidebar<Msg>(mut v: ui.View<Msg>, key: str, items: [str], active: u64, expanded: bool, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["items", "[str]", "Nav entries"], ["expanded", "bool", "Show label column"], ["active", "u64", "Clamped active row"]],
       usage: "serum.components.collapsible_sidebar(mut v, \"side\", items, s.active, s.expanded, p, .Pick)"
     },
     widget_grid: {
       title: "Widget grid", file: "src/components/widget_grid.blood", category: "Blocks", fit: "A",
-      inspiredBy: ["21st.dev — Draggable Widget Grid"],
-      description: "21st.dev Draggable Widget Grid: metric dashboard bento with sm/wide widgets and drag-to-rearrange with automatic spring layout reflow.",
+      description: "Metric dashboard bento with sm/wide widgets, drag-to-rearrange and automatic spring layout reflow.",
       signature: "pub fn widget_grid<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], dragged: u64, dx: f32, dy: f32, p: serum.Palette)",
       props: [["labels", "[str]", "Up to 4 widget titles"], ["dragged", "u64", "Lifted tile index"], ["dx, dy", "f32", "Clamped offsets"]],
       usage: "serum.components.widget_grid(mut v, \"widgets\", labels, s.dragged, s.dx, s.dy, p)"
     },
     calendar_grid: {
       title: "Calendar grid", file: "src/components/calendar_grid.blood", category: "Blocks", fit: "A",
-      inspiredBy: ["21st.dev — Glass Calendar"],
-      description: "21st.dev Glass Calendar: frosted glass panel over vivid wallpaper with a horizontally scrolling day strip and gliding selection pill.",
+      description: "Frosted glass day strip: frosted glass panel over vivid wallpaper with a horizontally scrolling day strip and gliding selection pill.",
       signature: "pub fn calendar_grid<Msg>(mut v: ui.View<Msg>, key: str, month: str, days: u64, selected: u64, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["month", "str", "Header label"], ["days", "u64", "Clamped <= 31"], ["selected", "u64", "1-based selected day"]],
       usage: "serum.components.calendar_grid(mut v, \"cal\", \"December 2026\", 31, s.day, p, .Day)"
     },
     folder_stack: {
       title: "Folder stack", file: "src/components/folder_stack.blood", category: "Surfaces", fit: "A",
-      inspiredBy: ["21st.dev — 3D Folder"],
-      description: "21st.dev 3D Folder: manila back, tab and shine-coated front panel that opens in 3D on hover to fan out project cards.",
+      description: "Layered 3D folder: manila back, tab and shine-coated front panel that opens in 3D on hover to fan out project cards.",
       signature: "pub fn folder_stack<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["labels", "[str]", "Up to 4 folder names"], ["active", "u64", "Clamped active tab"]],
       usage: "serum.components.folder_stack(mut v, \"stack\", labels, s.active, p, .Pick)"
     },
     border_beam: {
       title: "Border beam", file: "src/components/border_beam.blood", category: "Surfaces", fit: "A",
-      inspiredBy: ["21st.dev — Border Beam"],
-      description: "21st.dev Border Beam: traveling, hue-shifting colorful glow around the border of a card or chat composer, with mono/colorful modes.",
+      description: "Traveling border beam: traveling, hue-shifting colorful glow around the border of a card or chat composer, with mono/colorful modes.",
       signature: "pub fn border_beam<Msg>(mut v: ui.View<Msg>, key: str, title: str, phase: f32, p: serum.Palette, body: |mut ui.View<Msg>| -> ())",
       props: [["phase", "f32", "Clamped 0..1 perimeter position"], ["body", "closure", "Nested draw content"]],
       usage: "serum.components.border_beam(mut v, \"beam\", \"Deploy\", s.phase, p, |mut v| { ... })"
     },
     circle_menu: {
       title: "Circle menu", file: "src/components/circle_menu.blood", category: "Navigation", fit: "A",
-      inspiredBy: ["21st.dev — Circle Menu"],
-      description: "21st.dev Circle Menu: central +/× trigger that spring-expands circular icon items around a 360° orbit with staggered motion and hover labels.",
+      description: "Circular icon menu: central +/× trigger that spring-expands circular icon items around a 360° orbit with staggered motion and hover labels.",
       signature: "pub fn circle_menu<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)",
       props: [["labels", "[str]", "Up to 8 satellite labels"], ["active", "u64", "Clamped active item"]],
       usage: "serum.components.circle_menu(mut v, \"radial\", labels, s.active, p, .Pick)"
     },
     terminal_window: {
       title: "Terminal window", file: "src/components/terminal_window.blood", category: "Blocks", fit: "D",
-      inspiredBy: ["Magic UI — Terminal"],
       description: "macOS-style terminal window with traffic-light chrome, typewriter command entry, colored output and blinking cursor.",
       signature: "pub fn terminal_window<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette)",
       props: [["lines", "[str]", "Up to 24 terminal lines"]],
@@ -620,7 +554,6 @@ window.SERUM = {
     },
     code_diff: {
       title: "Code diff", file: "src/components/code_diff.blood", category: "Display", fit: "D",
-      inspiredBy: ["Magic UI — Code Comparison"],
       description: "GitHub-style code diff with dual line-number gutters, green/red line bands, syntax tinting and collapsible hunks.",
       signature: "pub fn code_diff<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette)",
       props: [["lines", "[str]", "Up to 24 diff lines"]],
@@ -628,7 +561,6 @@ window.SERUM = {
     },
     empty_state: {
       title: "Empty state", file: "src/components/empty_state.blood", category: "Feedback", fit: "D",
-      inspiredBy: ["shadcn/ui", "Untitled UI React"],
       description: "Empty state card with accent icon tile, supporting copy, primary/secondary actions and an animated empty-to-populated transition.",
       signature: "pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, title: str, detail: str, p: serum.Palette, move action: Msg, action_label: str)",
       props: [["title, detail", "str", "Empty-state copy"], ["action_label", "str", "Empty hides the button"]],

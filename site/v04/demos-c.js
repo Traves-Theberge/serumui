@@ -200,7 +200,7 @@
               </button>`).join('')}
             </div>
             <button class="rv-aside-user" type="button" data-act="user">
-              <span class="rv-aside-avatar">MA</span><span class="rv-aside-lbl">Manu Arora</span>
+              <span class="rv-aside-avatar">AR</span><span class="rv-aside-lbl">Alex Rivera</span>
             </button>
           </div>
           <div class="rv-aside-dash">
@@ -246,7 +246,7 @@
         out(pinned ? 'Serum logo clicked · pinned open' : 'unpinned sidebar');
       });
       bar.querySelector('[data-act="user"]').addEventListener('click', () => {
-        out('navigate: Manu Arora (profile)');
+        out('navigate: Alex Rivera (profile)');
       });
       bar.querySelectorAll('.rv-aside-link').forEach((btn) => {
         btn.addEventListener('click', () => {

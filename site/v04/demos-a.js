@@ -1,4 +1,4 @@
-/* Group A — Aceternity faithful web demos (tilt_card, ascii_art, cards_block,
+/* Group A — faithful web demos (tilt_card, ascii_art, cards_block,
    text_hover_effect, comet_card, container_text_flip, draggable_card, footer_four_grids) */
 (function () {
   "use strict";
@@ -43,7 +43,7 @@
   }
 
   /* ─────────────────────────────────────────────────────────────────────────
-     1. tilt_card — Aceternity 3D Card Effect (.refs/3d-card.tsx)
+     1. tilt_card — 3D Card Effect 
   ───────────────────────────────────────────────────────────────────────── */
   var TILT_ART_SVG = (function () {
     return '' +
@@ -145,7 +145,7 @@
   };
 
   /* ─────────────────────────────────────────────────────────────────────────
-     2. ascii_art — Aceternity ASCII Art (.refs/ascii-art.tsx)
+     2. ascii_art — ASCII Art 
   ───────────────────────────────────────────────────────────────────────── */
   var ASCII_CHARSETS = {
     standard: " .,:;i1tfLCG08@",
@@ -832,7 +832,7 @@
   };
 
   /* ─────────────────────────────────────────────────────────────────────────
-     4. text_hover_effect — Aceternity TextHoverEffect (.refs/text-hover-effect.tsx)
+     4. text_hover_effect — TextHoverEffect 
   ───────────────────────────────────────────────────────────────────────── */
   var text_hover_effect = {
     html: function () {
@@ -941,7 +941,7 @@
   };
 
   /* ─────────────────────────────────────────────────────────────────────────
-     5. comet_card — Aceternity CometCard (.refs/comet-card.tsx)
+     5. comet_card — CometCard 
         rotateDepth = 17.5, translateDepth = 20, spring tilt + translate + glare
   ───────────────────────────────────────────────────────────────────────── */
   var COMET_ART_SVG = (function () {
@@ -991,7 +991,7 @@
           '<div class="rv-comet" data-comet>' +
             '<div class="rv-comet-inner">' +
               '<div class="rv-comet-art">' + COMET_ART_SVG + '</div>' +
-              '<div class="rv-comet-top"><span>ACETERNITY</span><span class="rv-comet-tag-r">№ 05 / 17.5°</span></div>' +
+              '<div class="rv-comet-top"><span>SERUM</span><span class="rv-comet-tag-r">№ 05 / 17.5°</span></div>' +
               '<div class="rv-comet-bottom">' +
                 '<h3 class="rv-comet-title">Comet Card</h3>' +
                 '<div class="rv-comet-sub">17.5° spring rotation · radial glare</div>' +
@@ -1095,7 +1095,7 @@
   };
 
   /* ─────────────────────────────────────────────────────────────────────────
-     6. container_text_flip — Aceternity ContainerTextFlip
+     6. container_text_flip — ContainerTextFlip
   ───────────────────────────────────────────────────────────────────────── */
   var container_text_flip = {
     html: function () {
@@ -1191,7 +1191,7 @@
   };
 
   /* ─────────────────────────────────────────────────────────────────────────
-     7. draggable_card — Aceternity DraggableCard (Polaroid collection)
+     7. draggable_card — DraggableCard (Polaroid collection)
   ───────────────────────────────────────────────────────────────────────── */
   var POLA_SCENES = {
     iceland: (function () {
