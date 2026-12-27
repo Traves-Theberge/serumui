@@ -165,6 +165,14 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       const pill = $(".sp-active", b);
       if (pill) pill.classList.toggle("hidden", !active);
     });
+    $$(".pal-card").forEach((card) => {
+      const active = card.dataset.packCard === name;
+      card.classList.toggle("is-active", active);
+      const badge = $(".pal-active-tag", card);
+      if (badge) badge.classList.toggle("hidden", !active);
+      const btn = $(".pal-apply-btn", card);
+      if (btn) btn.textContent = active ? "Active" : "Apply";
+    });
     const abCode = $("#abCodeText");
     if (typeof window.__serumUpdateSpecimen === "function") window.__serumUpdateSpecimen();
     if (slugFromHash()) refreshDemos();
@@ -402,7 +410,6 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
   function homeHTML() {
     const total = flatNames().length;
     const catCount = S.categories.length;
-    const installCmd = "python registry/add.py --registry . --out src button tabs ruler";
     const tapeItems = `<span>ZERO CSS</span><i>◆</i><span>BUILT FOR <em>blood</em></span><i>◆</i><span>${total} COMPONENTS</span><i>◆</i><span>SPRING <em>motion</em></span><i>◆</i><span>6 PALETTES</span><i>◆</i><span>NATIVE UI</span><i>◆</i>`;
 
     return `
@@ -417,20 +424,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
           <div class="hero-guides"><i></i><i></i><i></i></div>
         </div>
 
-        <div class="hero-corners" aria-hidden="true">
-          <span>01 / Index</span>
-          <span>SerumUI / Blood native UI</span>
-          <span>v0.1.0 · MMXXVI</span>
-        </div>
-
         <div class="hero-center">
-          <div class="hc-eyebrow">
-            <span class="hc-live-dot"></span>
-            <span>Blood-native component library</span>
-            <span class="hc-eyebrow-sep"></span>
-            <span class="hc-eyebrow-tag">v0.1</span>
-          </div>
-
           <h1 class="hc-title">
             <span class="hc-line"><span class="hc-word">Precision</span> <span class="hc-word">components,</span></span>
             <span class="hc-line"><span class="hc-word">crafted</span> <span class="hc-word">in</span> <span class="hc-em-wrap"><em>Blood</em><svg class="hc-swash" viewBox="0 0 220 24" fill="none" aria-hidden="true" preserveAspectRatio="none"><path d="M6 17C46 6 118 3 214 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" pathLength="1"/></svg></span><span class="hc-stop">.</span></span>
@@ -450,12 +444,6 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
               <span>View palettes</span>
             </a>
           </div>
-
-          <button class="hc-install" id="heroInstall" type="button" data-cmd="${esc(installCmd)}" title="Copy install command" aria-label="Copy install command">
-            <span class="hc-install-pr">$</span>
-            <code>${esc(installCmd)}</code>
-            <span class="hc-install-copy" id="heroInstallCopy">Copy</span>
-          </button>
         </div>
 
         <!-- Symmetrical Widescreen 5-Card Arc Showcase -->
@@ -517,11 +505,6 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
 
       <!-- ══════════════ 01 · FEATURED COMPONENTS ══════════════ -->
       <section class="aw-featured-sec" id="featuredSection">
-        <div class="sec-kicker-row">
-          <span><b>(01)</b> Featured Components</span>
-          <span>${String(FEATURED_SHOWCASE.length).padStart(2, "0")} live interactive components</span>
-        </div>
-
         <div class="feat-top">
           <h2>Featured <em>components</em></h2>
           <a class="feat-all-link" href="#/components/featured">Open featured gallery →</a>
@@ -626,7 +609,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
         </div>
 
         <p class="mf-text">
-          Sixty-eight native components built with <em>typed effects</em>, compile-time ownership, and Blood’s <em>OKLCH palette</em>. Copy the source straight into your repo.
+          Sixty-nine native components built with <em>typed effects</em>, compile-time ownership, and Blood’s <em>OKLCH palette</em>. Copy the source straight into your repo.
         </p>
 
         <div class="mf-stats">
@@ -1009,43 +992,6 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
         arcTimer = setInterval(() => { if (!paused) setActive(activeIdx + 1); }, 4200);
       }
       cleanups.push(() => { if (arcTimer) clearInterval(arcTimer); });
-    }
-
-    const installBtn = $("#heroInstall", view);
-    if (installBtn) {
-      const cmd = installBtn.dataset.cmd || "";
-      const copyLbl = $("#heroInstallCopy", installBtn);
-      let copyTimer = null;
-      const onCopyCmd = async () => {
-        let ok = false;
-        try {
-          await navigator.clipboard.writeText(cmd);
-          ok = true;
-        } catch (_) {
-          try {
-            const ta = document.createElement("textarea");
-            ta.value = cmd;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            ok = document.execCommand("copy");
-            ta.remove();
-          } catch (_e) { /* clipboard unavailable */ }
-        }
-        installBtn.classList.add("copied");
-        if (copyLbl) copyLbl.textContent = ok ? "Copied" : "Select";
-        if (copyTimer) clearTimeout(copyTimer);
-        copyTimer = setTimeout(() => {
-          installBtn.classList.remove("copied");
-          if (copyLbl) copyLbl.textContent = "Copy";
-        }, 1700);
-      };
-      installBtn.addEventListener("click", onCopyCmd);
-      cleanups.push(() => {
-        installBtn.removeEventListener("click", onCopyCmd);
-        if (copyTimer) clearTimeout(copyTimer);
-      });
     }
 
     const heroScroll = $("#heroScroll", view);
@@ -1705,7 +1651,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       const draw = () => { $("#cmenu", d).innerHTML = `<div class="cm-wrap">${labels.map((l,i)=>`<button class="cm-item ${i===active?"on":""}" data-i="${i}" style="--a:${i}">${l}</button>`).join("")}<div class="cm-core">◈</div></div>`; $$(".cm-item", d).forEach((b) => b.addEventListener("click", () => { active = +b.dataset.i; draw(); out("picked: " + labels[active]); })); };
       draw();
     } else if (slug === "terminal_window") {
-      const lines = ["$ blood pkg lock","ok: locked 8 dependencies","$ blood check","ok: check (68 components)","$ blood lint","ok: 0 errors, 1 advice"];
+      const lines = ["$ blood pkg lock","ok: locked 8 dependencies","$ blood check","ok: check (69 components)","$ blood lint","ok: 0 errors, 1 advice"];
       $("#termBody", d).innerHTML = lines.map((l) => `<div class="${l.startsWith("$") ? "pr" : ""}">${esc(l)}</div>`).join("");
     } else if (slug === "code_diff") {
       const lines = ["  pub fn palette(theme, pack)","-   let accent = 0xe8605b","+   let accent = ui.tokens.ink(.Accent)","    let border = p.border","-   border_w: 1.0","+   border_w: p.border_w"];
@@ -1795,8 +1741,33 @@ blood test</pre></div>
       <p class="lead">Six Blood-family palettes, each exposing the same 17 semantic color roles through one <span class="mono">serum.Palette</span> struct.</p>
       <h2 id="theme-packs">Use the header switcher</h2>
       <p class="muted">The accent dot in the top bar switches this entire site live. Every demo above is styled with the exact hex values from <span class="mono">src/tokens.blood</span>.</p>
-      <div class="grid2" style="margin-top:18px">
-        ${Object.entries(S.packs).map(([key, p]) => `<div class="card"><div class="top" style="display:flex;align-items:center;justify-content:space-between"><h3>${p.label}</h3><button class="btn secondary sm" data-pack="${key}">Apply</button></div><div class="swatches" style="margin-top:12px">${["bg", "surface", "raised", "accent", "text", "ok", "warn", "danger"].map((k) => `<div class="sw"><div class="chip" style="background:${p.colors[k]}"></div><div class="nm">${k}</div><div class="hx">${p.colors[k]}</div></div>`).join("")}</div></div>`).join("")}
+      <div class="pal-grid" style="margin-top:20px">
+        ${Object.entries(S.packs).map(([key, p]) => {
+          const isAct = key === pack;
+          return `<div class="pal-card ${isAct ? "is-active" : ""}" data-pack-card="${key}">
+            <div class="pal-head">
+              <div class="pal-title-row">
+                <i class="pal-dot" style="background:${p.colors.accent}"></i>
+                <h3>${p.label}</h3>
+                <span class="pal-mode">${p.dark ? "DARK" : "LIGHT"}</span>
+                <span class="pal-active-tag ${isAct ? "" : "hidden"}">Active</span>
+              </div>
+              <button class="btn secondary sm pal-apply-btn" data-pack="${key}">${isAct ? "Active" : "Apply"}</button>
+            </div>
+            <div class="pal-swatches">
+              ${["bg", "surface", "raised", "accent", "text", "ok", "warn", "danger"].map((k) => {
+                const hex = p.colors[k];
+                return `<button type="button" class="pal-sw" data-copy-hex="${hex}" title="Copy ${k}: ${hex}">
+                  <span class="pal-chip" style="background:${hex}"></span>
+                  <span class="pal-meta">
+                    <span class="pal-nm">${k}</span>
+                    <span class="pal-hx">${hex}</span>
+                  </span>
+                </button>`;
+              }).join("")}
+            </div>
+          </div>`;
+        }).join("")}
       </div>
       <h2 id="blood-code">In your Blood code</h2>
       <div class="code-wrap"><div class="code-head"><span>Blood · serum.palette</span><span class="grow"></span><button class="copy-btn" data-copy="let p = serum.palette(ui.tokens.Theme.Dark, serum.Pack.CrimsonNocturne)">Copy</button></div><pre class="code-lines">${highlight(`let p = serum.palette(ui.tokens.Theme.Dark, serum.Pack.CrimsonNocturne)\n// Pack.CrimsonNocturne in Light mode resolves to ArterialLight\n// Other packs always return their own ladder\n\nserum.components.button(mut v, "cta", "Deploy",\n    ButtonSpec { kind: .Primary }, p, .Deploy)`)}</pre></div>
@@ -1896,6 +1867,19 @@ ${flatNames().join(" · ")}</pre></div>
     }
 
     $$("[data-pack]", view).forEach((b) => b.addEventListener("click", () => applyPack(b.dataset.pack)));
+    $$("[data-copy-hex]", view).forEach((b) => b.addEventListener("click", () => {
+      const hex = b.dataset.copyHex;
+      const hxEl = $(".pal-hx", b);
+      if (navigator.clipboard) navigator.clipboard.writeText(hex).catch(() => {});
+      if (hxEl) {
+        hxEl.textContent = "copied";
+        b.classList.add("is-copied");
+        setTimeout(() => {
+          hxEl.textContent = hex;
+          b.classList.remove("is-copied");
+        }, 1200);
+      }
+    }));
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
