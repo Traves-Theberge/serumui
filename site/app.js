@@ -523,10 +523,111 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
         </div>
       </section>
 
+      <!-- ══════════════ 02B · FEATURED COMPONENTS ══════════════ -->
+      <section class="aw-featured-sec" id="featuredSection">
+        <div class="sec-kicker-row">
+          <span><b>(02)</b> Featured Components</span>
+          <span>07 interactive primitives &amp; blocks</span>
+        </div>
+
+        <div class="feat-top">
+          <h2>Featured <em>components</em></h2>
+          <a class="feat-all-link" href="#/components/button">Browse all ${total} →</a>
+        </div>
+
+        <div class="feat-grid">
+          <article class="feat-card fc-5">
+            <div class="feat-hd"><span><b>01</b> Display</span><span>Container Text Flip</span></div>
+            <div class="feat-stage">
+              <div class="fc-cflip" id="fcFlip" role="button" tabindex="0"><span id="fcFlipTxt">Blood native</span></div>
+              <button class="fc-pill-btn" id="fcFlipBtn" type="button">Flip container ↻</button>
+            </div>
+            <div class="feat-foot">
+              <div><h3>Container Text Flip</h3><p class="feat-sub">Smoothly morphing container widths &amp; labels.</p></div>
+              <a href="#/components/container_text_flip">Open ↗</a>
+            </div>
+          </article>
+
+          <article class="feat-card fc-7">
+            <div class="feat-hd"><span><b>02</b> Display</span><span>Dither Grid</span></div>
+            <div class="feat-stage">
+              <div class="fc-dither" id="fcDither"></div>
+            </div>
+            <div class="feat-foot">
+              <div><h3>Dither Grid</h3><p class="feat-sub">4×4 Bayer halftone matrix rendered without GLSL.</p></div>
+              <a href="#/components/dither_grid">Open ↗</a>
+            </div>
+          </article>
+
+          <article class="feat-card fc-4">
+            <div class="feat-hd"><span><b>03</b> Surfaces</span><span>Comet Card</span></div>
+            <div class="feat-stage">
+              <div class="cometc fc-comet" id="fcComet">
+                <i></i><i></i><i></i>
+                <div class="k">SERUMUI · COMET</div>
+                <h4 style="font-size:15px;margin:6px 0 4px">Signal in motion</h4>
+                <p class="muted" style="font-size:12px;margin:0">Animated crimson streaks across a surface.</p>
+              </div>
+            </div>
+            <div class="feat-foot">
+              <div><h3>Comet Card</h3><p class="feat-sub">Diagonal arterial light trails.</p></div>
+              <a href="#/components/comet_card">Open ↗</a>
+            </div>
+          </article>
+
+          <article class="feat-card fc-4">
+            <div class="feat-hd"><span><b>04</b> Surfaces</span><span>Draggable Card</span></div>
+            <div class="feat-stage">
+              <div class="dragframe fc-dragframe" id="fcDragFrame">
+                <div class="dragcard" id="fcDragCard"><span>⠿</span> Drag me</div>
+              </div>
+              <span class="mono faint" id="fcDragOut" style="font-size:10.5px">dx 0 · dy 0</span>
+            </div>
+            <div class="feat-foot">
+              <div><h3>Draggable Card</h3><p class="feat-sub">Bounded pointer-captured surface.</p></div>
+              <a href="#/components/draggable_card">Open ↗</a>
+            </div>
+          </article>
+
+          <article class="feat-card fc-4">
+            <div class="feat-hd"><span><b>05</b> Surfaces</span><span>Glass Folder Cards</span></div>
+            <div class="feat-stage">
+              <div class="gfcards fc-gfcards" id="fcGlassFolders"></div>
+            </div>
+            <div class="feat-foot">
+              <div><h3>Glass Folder Cards</h3><p class="feat-sub">Layered translucent tab stack.</p></div>
+              <a href="#/components/glass_folder_cards">Open ↗</a>
+            </div>
+          </article>
+
+          <article class="feat-card fc-6">
+            <div class="feat-hd"><span><b>06</b> Blocks</span><span>Collapsible Sidebar</span></div>
+            <div class="feat-stage">
+              <div class="cside fc-cside" id="fcSidebar"></div>
+            </div>
+            <div class="feat-foot">
+              <div><h3>Collapsible Sidebar</h3><p class="feat-sub">Expandable navigation rail with active state.</p></div>
+              <a href="#/components/collapsible_sidebar">Open ↗</a>
+            </div>
+          </article>
+
+          <article class="feat-card fc-6">
+            <div class="feat-hd"><span><b>07</b> Blocks</span><span>Calendar Grid</span></div>
+            <div class="feat-stage">
+              <div class="cal fc-cal" id="fcCal"></div>
+            </div>
+            <div class="feat-foot">
+              <div><h3>Calendar Grid</h3><p class="feat-sub">Interactive date matrix with day selection.</p></div>
+              <a href="#/components/calendar_grid">Open ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <!-- ══════════════ 03 · SIGNAL-A MANIFESTO ══════════════ -->
       <section class="aw-manifesto">
         <div class="sec-kicker-row">
-          <span><b>(02)</b> Philosophy</span>
+          <span><b>(03)</b> Philosophy</span>
           <span>Native typed layout</span>
         </div>
 
@@ -545,7 +646,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       <!-- ══════════════ 04 · SELECTED INDEX LEDGER ══════════════ -->
       <section class="aw-ledger-sec">
         <div class="sec-kicker-row">
-          <span><b>(03)</b> Component Index</span>
+          <span><b>(04)</b> Component Index</span>
           <span>Hover rows for live preview</span>
         </div>
 
@@ -655,7 +756,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       <!-- ══════════════ 06 · 6-COLUMN PALETTE SPECTRUM ══════════════ -->
       <section class="aw-spectrum-sec">
         <div class="sec-kicker-row">
-          <span><b>(04)</b> Palette Spectrum</span>
+          <span><b>(05)</b> Palette Spectrum</span>
           <span>Click any column to re-theme site live</span>
         </div>
 
@@ -1043,6 +1144,116 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
           cell.classList.toggle("warm", d >= 1.35 && d < 2.8);
         });
       });
+    }
+
+    // 6. Featured Components Section (7 live interactive widgets)
+    const fcFlip = $("#fcFlip", view), fcFlipTxt = $("#fcFlipTxt", view), fcFlipBtn = $("#fcFlipBtn", view);
+    if (fcFlip && fcFlipTxt) {
+      const words = ["Blood native", "pkg/ui", "Zero CSS", "Typed UI"];
+      let fi = 0;
+      const doFlip = () => {
+        fi = (fi + 1) % words.length;
+        fcFlip.classList.add("flip");
+        setTimeout(() => {
+          fcFlipTxt.textContent = words[fi];
+          fcFlip.classList.remove("flip");
+        }, 175);
+      };
+      fcFlip.addEventListener("click", doFlip);
+      fcFlipBtn?.addEventListener("click", doFlip);
+      timers.push(setInterval(doFlip, 2600));
+    }
+
+    const fcDither = $("#fcDither", view);
+    if (fcDither) {
+      const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+      const cols = 16, rows = 8;
+      let tick = 0, mx = -1, my = -1;
+      fcDither.innerHTML = Array.from({ length: cols * rows }, () => "<i></i>").join("");
+      const cells = $$("i", fcDither);
+      const drawDither = () => {
+        cells.forEach((cell, i) => {
+          const r = Math.floor(i / cols), c = i % cols;
+          const near = mx >= 0 && Math.hypot(c - mx, r - my) < 2.4;
+          const on = near || ((bayer[r % 4][c % 4] + tick) % 16 < 5);
+          cell.classList.toggle("on", on);
+        });
+        tick++;
+      };
+      fcDither.addEventListener("pointermove", (e) => {
+        const rect = fcDither.getBoundingClientRect();
+        mx = ((e.clientX - rect.left) / rect.width) * cols;
+        my = ((e.clientY - rect.top) / rect.height) * rows;
+      });
+      fcDither.addEventListener("pointerleave", () => { mx = -1; my = -1; });
+      drawDither();
+      timers.push(setInterval(drawDither, 180));
+    }
+
+    const fcComet = $("#fcComet", view);
+    if (fcComet) {
+      let ct = 0;
+      timers.push(setInterval(() => {
+        ct++;
+        $$("i", fcComet).forEach((s, i) => s.style.setProperty("--p", String((ct + i * 2) % 8)));
+      }, 150));
+    }
+
+    const fcDragCard = $("#fcDragCard", view), fcDragFrame = $("#fcDragFrame", view), fcDragOut = $("#fcDragOut", view);
+    if (fcDragCard && fcDragFrame) {
+      let dragging = false, sx = 0, sy = 0, dx = 0, dy = 0;
+      fcDragCard.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        fcDragCard.setPointerCapture(e.pointerId);
+        sx = e.clientX - dx;
+        sy = e.clientY - dy;
+      });
+      fcDragCard.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const r = fcDragFrame.getBoundingClientRect();
+        dx = Math.max(-r.width / 2 + 56, Math.min(r.width / 2 - 56, e.clientX - sx));
+        dy = Math.max(-r.height / 2 + 24, Math.min(r.height / 2 - 24, e.clientY - sy));
+        fcDragCard.style.transform = `translate(${dx}px,${dy}px)`;
+        if (fcDragOut) fcDragOut.textContent = `dx ${Math.round(dx)} · dy ${Math.round(dy)}`;
+      });
+      fcDragCard.addEventListener("pointerup", () => { dragging = false; });
+    }
+
+    const fcGlass = $("#fcGlassFolders", view);
+    if (fcGlass) {
+      const labels = ["Tokens", "Components", "Gallery", "Registry"];
+      let active = 1;
+      const drawGlass = () => {
+        fcGlass.innerHTML = labels.map((l, i) => `<button class="gf-tab ${i === active ? "on" : ""}" data-i="${i}" style="--i:${i}" type="button">${l}</button>`).join("") + `<div class="gf-body">${labels[active]}.blood</div>`;
+        $$(".gf-tab", fcGlass).forEach((b) => b.addEventListener("click", () => { active = +b.dataset.i; drawGlass(); }));
+      };
+      drawGlass();
+    }
+
+    const fcSide = $("#fcSidebar", view);
+    if (fcSide) {
+      const items = ["Overview", "Components", "Themes", "Registry", "Settings"];
+      const sym = ["◈", "▤", "◐", "⌘", "⚙"];
+      let active = 1, expanded = true;
+      const drawSide = () => {
+        fcSide.classList.toggle("collapsed", !expanded);
+        fcSide.innerHTML = `<div class="cs-top"><b>◈</b>${expanded ? "<span>SerumUI</span>" : ""}<button id="fcSideToggle" type="button" title="Toggle">${expanded ? "«" : "»"}</button></div>` +
+          items.map((l, i) => `<button class="cs-row ${i === active ? "on" : ""}" data-i="${i}" type="button"><span>${sym[i]}</span>${expanded ? `<b>${l}</b>` : ""}</button>`).join("");
+        $("#fcSideToggle", fcSide)?.addEventListener("click", () => { expanded = !expanded; drawSide(); });
+        $$(".cs-row", fcSide).forEach((b) => b.addEventListener("click", () => { active = +b.dataset.i; drawSide(); }));
+      };
+      drawSide();
+    }
+
+    const fcCal = $("#fcCal", view);
+    if (fcCal) {
+      const wd = ["M", "T", "W", "T", "F", "S", "S"];
+      let sel = 17;
+      const drawCal = () => {
+        fcCal.innerHTML = `<div class="cal-hd"><b>December 2026</b><span>‹ ›</span></div><div class="cal-wd">${wd.map((x) => `<span>${x}</span>`).join("")}</div><div class="cal-days">${Array.from({ length: 31 }, (_, i) => `<button class="${i + 1 === sel ? "on" : ""}" data-d="${i + 1}" type="button">${i + 1}</button>`).join("")}</div>`;
+        $$(".cal-days button", fcCal).forEach((b) => b.addEventListener("click", () => { sel = +b.dataset.d; drawCal(); }));
+      };
+      drawCal();
     }
 
     homeCleanup = () => {
