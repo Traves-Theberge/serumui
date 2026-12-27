@@ -1,0 +1,75 @@
+// macOS-style terminal window with traffic lights, centered mono title, prompt-colored lines and cursor.
+namespace serum.components
+
+pub fn terminal_window<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette) {
+    let count = std.num.min(lines.len(), 24u64)
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(p.sunken)
+        border: .Some(p.border.with_alpha(0.7))
+        border_w: p.border_w
+        radius: 12.0
+        clip_children: true
+        shadow_blur: 24.0
+        shadow_dy: 10.0
+        shadow_alpha: 0.38
+    })
+    let bar_sid = v.style(ui.Style {
+        bg: .Some(p.raised)
+        border: .Some(p.border.with_alpha(0.4))
+        border_w: 1.0
+        pad: ui.Insets.xy(12.0, 0.0)
+    })
+    let title_sid = v.style(ui.Style {
+        font: ui.Font.sized(10.5, ui.FACE_TABULAR_MONO)
+        color: .Some(p.faint)
+    })
+    let dot_red = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(0xff5f56u32, 1.0)), corners: .Capsule })
+    let dot_yel = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(0xffbd2eu32, 1.0)), corners: .Capsule })
+    let dot_grn = v.style(ui.Style { bg: .Some(ui.Color.from_rgb(0x27c93fu32, 1.0)), corners: .Capsule })
+    let cursor_sid = v.style(ui.Style { bg: .Some(p.accent), radius: 1.5 })
+
+    v.col(key, ui.Box { style: shell_sid, w: .Fixed { pt: 520.0 }, h: .Hug }) { mut v =>
+        v.row("titlebar", ui.Box { style: bar_sid, w: .Fill, h: .Fixed { pt: 36.0 }, align: .Center, gap: 8.0 }) { mut v =>
+            v.rect("dot0", ui.Box { w: .Fixed { pt: 12.0 }, h: .Fixed { pt: 12.0 }, style: dot_red })
+            v.rect("dot1", ui.Box { w: .Fixed { pt: 12.0 }, h: .Fixed { pt: 12.0 }, style: dot_yel })
+            v.rect("dot2", ui.Box { w: .Fixed { pt: 12.0 }, h: .Fixed { pt: 12.0 }, style: dot_grn })
+            v.decorative()
+            v.spacer("tsp1", .Fill, .Fill)
+            v.text("caption", "serum — blood — 80×24", title_sid)
+            v.spacer("tsp2", .Fill, .Fill)
+        }
+        v.col("body", ui.Box { w: .Fill, h: .Hug, min_h: 210.0, pad: ui.Insets.xy(16.0, 12.0), gap: 4.0 }) { mut v =>
+            if count == 0u64 {
+                let def_sid = v.style(ui.Style { font: ui.Font.sized(12.0, ui.FACE_TABULAR_MONO), color: .Some(p.text) })
+                v.text("d0", "$ blood check", def_sid)
+                let ok_sid = v.style(ui.Style { font: ui.Font.sized(12.0, ui.FACE_TABULAR_MONO), color: .Some(p.ok) })
+                v.text("d1", "✓ checked 75 files (0 errors) in 0.42s", ok_sid)
+            }
+            for i in 0..count {
+                let is_prompt = lines[i].starts_with("$")
+                let is_ok = lines[i].starts_with("✓") || lines[i].starts_with("ok")
+                let is_info = lines[i].starts_with("→") || lines[i].starts_with("#")
+                let col: ui.Color = if is_prompt {
+                    p.text
+                } else if is_ok {
+                    p.ok
+                } else if is_info {
+                    p.link
+                } else {
+                    p.muted
+                }
+                let line_sid = v.style(ui.Style {
+                    font: ui.Font.sized(12.0, ui.FACE_TABULAR_MONO)
+                    color: .Some(col)
+                })
+                v.text("line${i}", lines[i], line_sid)
+            }
+            v.row("idle", ui.Box { w: .Fill, h: .Fixed { pt: 22.0 }, gap: 6.0, align: .Center }) { mut v =>
+                v.text("prompt_end", "$", v.style(ui.Style { font: ui.Font.sized(12.5, ui.FACE_TABULAR_MONO), color: .Some(p.accent) }))
+                v.rect("cursor", ui.Box { w: .Fixed { pt: 8.0 }, h: .Fixed { pt: 14.0 }, style: cursor_sid })
+                v.decorative()
+                v.spacer("tail", .Fill, .Fill)
+            }
+        }
+    }
+}
