@@ -576,7 +576,7 @@ window.SERUM = {
         ["theme", "KeyboardTheme", "Classic, Crimson, Dolch, or Scarlet colorway"],
         ["on_key", "|str| -> Msg", "Callback emitted on key press"]
       ],
-      usage: "serum.components.mechanical_keyboard(mut v, \"kb\", s.active_key, .Classic, p, .KeyPress)"
+      usage: "serum.components.mechanical_keyboard(mut v, \"kb\", s.active_key, .Crimson, p, .KeyPress)"
     }
   },
   docs: {

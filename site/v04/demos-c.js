@@ -1053,7 +1053,7 @@
 
   const mechanical_keyboard = {
     html() {
-      const themeBtns = [['classic', 'Classic'], ['crimson', 'Crimson'], ['dolch', 'Dolch'], ['scarlet', 'Scarlet']]
+      const themeBtns = [['crimson', 'Crimson'], ['classic', 'Classic'], ['dolch', 'Dolch'], ['scarlet', 'Scarlet']]
         .map(([k, l], i) => `<button type="button" class="rv-kb-pill${i === 0 ? ' is-on' : ''}" data-kb-theme="${k}">${l}</button>`).join('');
       const rowsHTML = KB_ROWS.map((row) =>
         `<div class="rv-kb-row">${row.map(([code, w, top, bot]) => {
@@ -1083,7 +1083,7 @@
             </div>
           </div>
         </div>
-        <div class="rv-out" data-out>75% sculpted Keychron-style layout · classic colorway · physical key sync</div>
+        <div class="rv-out" data-out>75% sculpted Keychron-style layout · crimson colorway · physical key sync</div>
       </div>`;
     },
     mount(d, out) {
@@ -1094,7 +1094,7 @@
       const soundBtn = d.querySelector('[data-kb-sound]');
       const btns = Array.from(d.querySelectorAll('.rv-kb-btn'));
       const btnMap = new Map(btns.map((b) => [b.dataset.kc, b]));
-      let themeName = 'classic';
+      let themeName = 'crimson';
       let soundOn = true;
       let audioCtx = null;
 
@@ -1107,7 +1107,7 @@
 
       function applyTheme(name) {
         themeName = name;
-        const th = KB_THEMES[name] || KB_THEMES.classic;
+        const th = KB_THEMES[name] || KB_THEMES.crimson;
         btns.forEach((b) => {
           const kc = b.dataset.kc;
           const slot = th.accentKeys.has(kc) ? 'accent' : (th.darkKeys.has(kc) ? 'dark' : 'light');
@@ -1182,7 +1182,7 @@
         soundBtn.textContent = `Sound: ${soundOn ? 'On' : 'Off'}`;
       });
 
-      applyTheme('classic');
+      applyTheme('crimson');
       requestAnimationFrame(fitScale);
       setTimeout(fitScale, 120);
 
