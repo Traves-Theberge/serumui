@@ -641,3 +641,76 @@
 @keyframes rvEsBar { from { width: 12%; } to { width: 100%; } }
 .rv-es-reset { background: none; border: 0; color: var(--muted); font: 500 11.5px var(--mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; padding: 4px; margin-top: 6px; }
 .rv-es-reset:hover { color: var(--text); }
+
+/* ───────────────────── 9. Mechanical Keyboard (75% Velokey) ───────────────────── */
+.rv-kb-root { width: 100%; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.rv-kb-bar {
+  width: 100%; max-width: 860px; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.rv-kb-themes, .rv-kb-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rv-kb-read {
+  font: 500 10.5px var(--mono); letter-spacing: 0.05em; color: var(--faint);
+  padding: 0 6px; white-space: nowrap;
+}
+.rv-kb-pill {
+  appearance: none; background: transparent; border: 1px solid var(--border);
+  color: var(--muted); padding: 4px 10px; font: 500 10px var(--mono);
+  letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.rv-kb-pill:hover { color: var(--text); border-color: var(--rule-strong, var(--border)); }
+.rv-kb-pill.is-on { color: #fff; background: var(--accent); border-color: var(--accent); }
+.rv-kb-stage {
+  width: 100%; display: flex; align-items: center; justify-content: center;
+  overflow: hidden; position: relative; min-height: 150px;
+}
+.rv-kb-scaler { transform-origin: center center; flex-shrink: 0; will-change: transform; }
+.rv-kb-chassis {
+  width: fit-content; border-radius: 14px; padding: 10px;
+  background: #3f3f46; border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 28px 60px -24px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.rv-kb-plate {
+  width: 808px; height: 308px; overflow: hidden; border-radius: 8px;
+  background: #17171a; padding: 4px; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 0;
+}
+.rv-kb-row { display: flex; align-items: flex-end; height: 50px; }
+.rv-kb-btn {
+  appearance: none; border: 0; background: transparent; padding: 0;
+  height: 50px; display: flex; align-items: flex-end; justify-content: center;
+  cursor: pointer; touch-action: none; flex-shrink: 0;
+  --kbg: #F5F5F5; --kfg: rgba(0,0,0,0.75);
+}
+.rv-kb-btn:focus { outline: none; }
+.rv-kb-shell {
+  position: relative; display: flex; height: 50px; align-items: flex-start;
+  justify-content: center; overflow: hidden;
+  border-radius: 12px 12px 4px 4px;
+  border: 1px solid rgba(0,0,0,0.42);
+  background: color-mix(in srgb, var(--kbg) 80%, #000 12%);
+  transition: height 95ms ease, background 150ms ease;
+  box-sizing: border-box;
+}
+.rv-kb-btn.is-pressed .rv-kb-shell { height: 45px; }
+.rv-kb-face {
+  position: relative; z-index: 2; height: 37px;
+  border-radius: 0 0 6px 6px;
+  border: 1px solid rgba(0,0,0,0.4); border-top: 0;
+  background: var(--kbg); color: var(--kfg);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  gap: 2px; padding: 4px 2px; box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  font-size: 9px; font-weight: 500; line-height: 1; white-space: nowrap; user-select: none;
+  transition: background 150ms ease, color 150ms ease;
+}
+.rv-kb-face svg { display: block; flex-shrink: 0; }
+.rv-kb-r, .rv-kb-l {
+  position: absolute; bottom: 0; z-index: 0; height: 1px; width: 32px;
+  background: rgba(0,0,0,0.32); pointer-events: none; transition: transform 95ms ease;
+}
+.rv-kb-r { right: 0; transform: translateX(14px) rotate(70deg); }
+.rv-kb-l { left: 0; transform: translateX(-14px) rotate(-70deg); }
+.rv-kb-btn.is-pressed .rv-kb-r { transform: translateX(14px) rotate(60deg); }
+.rv-kb-btn.is-pressed .rv-kb-l { transform: translateX(-14px) rotate(-60deg); }

@@ -957,6 +957,20 @@
       ],
       "bloodFit": "D",
       "description": "Empty state card with accent icon tile, supporting copy, primary/secondary actions and an animated empty-to-populated transition."
+    },
+    {
+      "name": "mechanical_keyboard",
+      "namespace": "serum.components",
+      "category": "keyboard",
+      "files": [
+        "src/components/mechanical_keyboard.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "bloodFit": "A",
+      "description": "Interactive 75% sculpted mechanical keyboard with tapered keycaps, Classic/Crimson/Dolch/Scarlet colorways, physical key sync, and Web Audio switch clicks."
     }
   ]
 }

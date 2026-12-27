@@ -452,7 +452,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       <section class="aw-featured-sec" id="featuredSection">
         <div class="sec-kicker-row">
           <span><b>(01)</b> Featured Components</span>
-          <span>07 live interactive components</span>
+          <span>${String(FEATURED_SHOWCASE.length).padStart(2, "0")} live interactive components</span>
         </div>
 
         <div class="feat-top">
@@ -804,6 +804,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
   }
 
   const FEATURED_SHOWCASE = [
+    { slug: "mechanical_keyboard", span: "fc-12", sub: "Interactive 75% sculpted mechanical keyboard with Classic/Crimson/Dolch/Scarlet keycaps, physical typing sync, and switch audio." },
     { slug: "collapsible_sidebar", span: "fc-6", sub: "Hover-to-expand navigation rail (60px to 300px) with pin toggle." },
     { slug: "calendar_grid", span: "fc-6", sub: "Glassmorphic horizontal date strip with gliding active pill and events." },
     { slug: "container_text_flip", span: "fc-5", sub: "Morphing pill container with timed and click-to-advance word flips." },
@@ -836,9 +837,9 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
     return `
       <div class="crumb"><span>Components</span><span>/</span><span class="on">Featured</span></div>
       <h1 class="page">Featured components</h1>
-      <p class="lead">Seven interactive components from the SerumUI library running live below. Pick any card to inspect its source, signature, and install command, or browse all ${totalCount} components from the sidebar.</p>
+      <p class="lead">${FEATURED_SHOWCASE.length} interactive components from the SerumUI library running live below. Pick any card to inspect its source, signature, and install command, or browse all ${totalCount} components from the sidebar.</p>
       <div class="badges">
-        <span class="pill accent">07 Featured</span>
+        <span class="pill accent">${String(FEATURED_SHOWCASE.length).padStart(2, "0")} Featured</span>
         <span class="pill">${totalCount} Total</span>
         <span class="pill">${S.packs[pack].label} · ${S.packs[pack].dark ? "Dark" : "Light"}</span>
       </div>

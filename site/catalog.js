@@ -15,7 +15,8 @@ window.SERUM = {
     { id: "feedback", label: "Feedback",     items: ["toast","sheet","kinetic_loader","toast_stack","pulse_rings","empty_state"] },
     { id: "data",     label: "Data",         items: ["data_table","stat_card","sparkline"] },
     { id: "inputs",   label: "Inputs & AI",  items: ["switch_toggle","ai_composer","slide_to_confirm"] },
-    { id: "blocks",   label: "Blocks",       items: ["footer_four_grids","collapsible_sidebar","widget_grid","calendar_grid","terminal_window"] }
+    { id: "blocks",   label: "Blocks",       items: ["footer_four_grids","collapsible_sidebar","widget_grid","calendar_grid","terminal_window"] },
+    { id: "keyboard", label: "Keyboard",     items: ["mechanical_keyboard"] }
   ],
   components: {
     button: {
@@ -565,6 +566,17 @@ window.SERUM = {
       signature: "pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, title: str, detail: str, p: serum.Palette, move action: Msg, action_label: str)",
       props: [["title, detail", "str", "Empty-state copy"], ["action_label", "str", "Empty hides the button"]],
       usage: "serum.components.empty_state(mut v, \"empty\", \"No projects\", \"Create one to start\", p, .New, \"New\")"
+    },
+    mechanical_keyboard: {
+      title: "Mechanical keyboard", file: "src/components/mechanical_keyboard.blood", category: "Keyboard", fit: "A",
+      description: "Interactive 75% sculpted mechanical keyboard from Velokey with tapered Keychron-style keycaps, live colorway switching, physical key sync, and synthesized switch audio.",
+      signature: "pub fn mechanical_keyboard<Msg>(mut v: ui.View<Msg>, key: str, active_code: str, theme: KeyboardTheme, p: serum.Palette, on_key: |str| -> Msg)",
+      props: [
+        ["active_code", "str", "Currently pressed key code (e.g. KeyA, Space, Escape)"],
+        ["theme", "KeyboardTheme", "Classic, Crimson, Dolch, or Scarlet colorway"],
+        ["on_key", "|str| -> Msg", "Callback emitted on key press"]
+      ],
+      usage: "serum.components.mechanical_keyboard(mut v, \"kb\", s.active_key, .Classic, p, .KeyPress)"
     }
   },
   docs: {

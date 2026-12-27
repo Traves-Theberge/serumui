@@ -928,6 +928,274 @@
     }
   };
 
+  /* ───────────────────── 9. Mechanical Keyboard (75% Velokey) ───────────────────── */
+  const KB_ICONS = {
+    bdown: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 5v1m0 12v1M5 12h1m12 0h1M7.05 7.05l.7.7m8.5 8.5.7.7M7.05 16.95l.7-.7m8.5-8.5.7-.7"/></svg>`,
+    bup: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>`,
+    dash: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="8" rx="1"/><rect x="14" y="4" width="6" height="5" rx="1"/><rect x="14" y="13" width="6" height="7" rx="1"/><rect x="4" y="16" width="6" height="4" rx="1"/></svg>`,
+    search: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>`,
+    mic: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,
+    moon: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>`,
+    prev: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><path d="M5 19V5"/></svg>`,
+    play: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 16 12 6 20 6 4"/><path d="M19 5v14"/></svg>`,
+    next: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><path d="M19 5v14"/></svg>`,
+    mute: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m22 9-6 6m0-6 6 6"/></svg>`,
+    vdown: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>`,
+    vup: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>`,
+    frame: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"/></svg>`,
+    bulb: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2Z"/></svg>`,
+    bksp: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5m6 6-6-6 6-6"/></svg>`,
+    cmd: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 0 0 0-6Z"/></svg>`,
+    up: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>`,
+    dn: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`,
+    lt: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>`,
+    rt: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg>`
+  };
+
+  const KB_THEMES = {
+    classic: {
+      accent: { bg: '#F57644', fg: 'rgba(0,0,0,0.68)' },
+      dark:   { bg: '#737373', fg: 'rgba(255,255,255,0.82)' },
+      light:  { bg: '#F5F5F5', fg: 'rgba(0,0,0,0.76)' },
+      accentKeys: new Set(['Escape']),
+      darkKeys: new Set(['F5','F6','F7','F8','F9','F13','Delete','F14','Backspace','PageUp','Tab','Backslash','PageDown','CapsLock','Enter','Home','ShiftLeft','ShiftRight','End','ControlLeft','AltLeft','MetaLeft','MetaRight','Fn','ControlRight'])
+    },
+    crimson: {
+      accent: { bg: '#e02424', fg: '#ffffff' },
+      dark:   { bg: '#272325', fg: 'rgba(255,255,255,0.82)' },
+      light:  { bg: '#f3f1ed', fg: 'rgba(12,10,12,0.84)' },
+      accentKeys: new Set(['Escape', 'Enter']),
+      darkKeys: new Set(['F5','F6','F7','F8','F9','F13','Delete','F14','Backspace','PageUp','Tab','Backslash','PageDown','CapsLock','Home','ShiftLeft','ShiftRight','End','ControlLeft','AltLeft','MetaLeft','MetaRight','Fn','ControlRight'])
+    },
+    dolch: {
+      accent: { bg: '#D73E42', fg: 'rgba(255,255,255,0.9)' },
+      dark:   { bg: '#3E3B4C', fg: 'rgba(255,255,255,0.78)' },
+      light:  { bg: '#4F5E78', fg: 'rgba(255,255,255,0.82)' },
+      accentKeys: new Set(['Escape','Enter','Space']),
+      darkKeys: new Set(['F5','F6','F7','F8','F9','F13','Delete','F14','Backspace','PageUp','Tab','Backquote','Backslash','PageDown','CapsLock','Home','ShiftLeft','ShiftRight','End','ControlLeft','AltLeft','MetaLeft','MetaRight','Fn','ControlRight'])
+    },
+    scarlet: {
+      accent: { bg: '#E1E1E1', fg: '#8F4246' },
+      dark:   { bg: '#D5868A', fg: 'rgba(255,255,255,0.88)' },
+      light:  { bg: '#E4D7D7', fg: '#8F4246' },
+      accentKeys: new Set(['Escape','Enter']),
+      darkKeys: new Set(['F5','F6','F7','F8','F9','F13','Delete','F14','Backspace','PageUp','Tab','PageDown','CapsLock','Home','ShiftLeft','ShiftRight','End','ControlLeft','AltLeft','MetaLeft','MetaRight','Fn','ControlRight'])
+    }
+  };
+
+  function kbPlayThock(ctx, heavy) {
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended') ctx.resume();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const base = heavy ? 115 : 175 + Math.random() * 28;
+      osc.frequency.setValueAtTime(base, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.055);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.07);
+      // Short crisp top-out click
+      const click = ctx.createOscillator();
+      const cg = ctx.createGain();
+      click.type = 'square';
+      click.frequency.setValueAtTime(heavy ? 620 : 1120, now);
+      click.frequency.exponentialRampToValueAtTime(240, now + 0.015);
+      cg.gain.setValueAtTime(0.018, now);
+      cg.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+      click.connect(cg); cg.connect(ctx.destination);
+      click.start(now); click.stop(now + 0.02);
+    } catch (_) {}
+  }
+
+  const KB_ROWS = [
+    [
+      ['Escape', 50, 'esc'], ['F1', 50, `${KB_ICONS.bdown}<span>F1</span>`], ['F2', 50, `${KB_ICONS.bup}<span>F2</span>`],
+      ['F3', 50, `${KB_ICONS.dash}<span>F3</span>`], ['F4', 50, `${KB_ICONS.search}<span>F4</span>`],
+      ['F5', 50, `${KB_ICONS.mic}<span>F5</span>`], ['F6', 50, `${KB_ICONS.moon}<span>F6</span>`],
+      ['F7', 50, `${KB_ICONS.prev}<span>F7</span>`], ['F8', 50, `${KB_ICONS.play}<span>F8</span>`],
+      ['F9', 50, `${KB_ICONS.next}<span>F9</span>`], ['F10', 50, `${KB_ICONS.mute}<span>F10</span>`],
+      ['F11', 50, `${KB_ICONS.vdown}<span>F11</span>`], ['F12', 50, `${KB_ICONS.vup}<span>F12</span>`],
+      ['F13', 50, KB_ICONS.frame], ['Delete', 50, 'del'], ['F14', 50, KB_ICONS.bulb]
+    ],
+    [
+      ['Backquote', 50, '~', '`'], ['Digit1', 50, '!', '1'], ['Digit2', 50, '@', '2'], ['Digit3', 50, '#', '3'],
+      ['Digit4', 50, '$', '4'], ['Digit5', 50, '%', '5'], ['Digit6', 50, '^', '6'], ['Digit7', 50, '&', '7'],
+      ['Digit8', 50, '*', '8'], ['Digit9', 50, '(', '9'], ['Digit0', 50, ')', '0'], ['Minus', 50, '_', '-'],
+      ['Equal', 50, '+', '='], ['Backspace', 100, KB_ICONS.bksp], ['PageUp', 50, 'pgup']
+    ],
+    [
+      ['Tab', 75, 'tab'], ['KeyQ', 50, 'Q'], ['KeyW', 50, 'W'], ['KeyE', 50, 'E'], ['KeyR', 50, 'R'],
+      ['KeyT', 50, 'T'], ['KeyY', 50, 'Y'], ['KeyU', 50, 'U'], ['KeyI', 50, 'I'], ['KeyO', 50, 'O'],
+      ['KeyP', 50, 'P'], ['BracketLeft', 50, '{', '['], ['BracketRight', 50, '}', ']'],
+      ['Backslash', 75, '|', '\\'], ['PageDown', 50, 'pgdn']
+    ],
+    [
+      ['CapsLock', 100, 'caps lock'], ['KeyA', 50, 'A'], ['KeyS', 50, 'S'], ['KeyD', 50, 'D'], ['KeyF', 50, 'F'],
+      ['KeyG', 50, 'G'], ['KeyH', 50, 'H'], ['KeyJ', 50, 'J'], ['KeyK', 50, 'K'], ['KeyL', 50, 'L'],
+      ['Semicolon', 50, ':', ';'], ['Quote', 50, '"', "'"], ['Enter', 100, 'return'], ['Home', 50, 'home']
+    ],
+    [
+      ['ShiftLeft', 123, 'shift'], ['KeyZ', 50, 'Z'], ['KeyX', 50, 'X'], ['KeyC', 50, 'C'], ['KeyV', 50, 'V'],
+      ['KeyB', 50, 'B'], ['KeyN', 50, 'N'], ['KeyM', 50, 'M'], ['Comma', 50, '<', ','],
+      ['Period', 50, '>', '.'], ['Slash', 50, '?', '/'], ['ShiftRight', 77, 'shift'],
+      ['ArrowUp', 50, KB_ICONS.up], ['End', 50, 'end']
+    ],
+    [
+      ['ControlLeft', 62, 'ctrl'], ['AltLeft', 62, 'option'], ['MetaLeft', 62, KB_ICONS.cmd],
+      ['Space', 314, ''], ['MetaRight', 50, KB_ICONS.cmd], ['Fn', 50, 'fn'], ['ControlRight', 50, 'ctrl'],
+      ['ArrowLeft', 50, KB_ICONS.lt], ['ArrowDown', 50, KB_ICONS.dn], ['ArrowRight', 50, KB_ICONS.rt]
+    ]
+  ];
+
+  const mechanical_keyboard = {
+    html() {
+      const themeBtns = [['classic', 'Classic'], ['crimson', 'Crimson'], ['dolch', 'Dolch'], ['scarlet', 'Scarlet']]
+        .map(([k, l], i) => `<button type="button" class="rv-kb-pill${i === 0 ? ' is-on' : ''}" data-kb-theme="${k}">${l}</button>`).join('');
+      const rowsHTML = KB_ROWS.map((row) =>
+        `<div class="rv-kb-row">${row.map(([code, w, top, bot]) => {
+          const inner = bot !== undefined
+            ? `<span>${top}</span><span>${bot}</span>`
+            : top;
+          return `<button type="button" class="rv-kb-btn" data-kc="${code}" style="width:${w}px" aria-label="${code}">
+            <span class="rv-kb-shell" style="width:${w}px">
+              <span class="rv-kb-face" style="width:${w - 13}px">${inner}</span>
+              <i class="rv-kb-r"></i><i class="rv-kb-l"></i>
+            </span>
+          </button>`;
+        }).join('')}</div>`
+      ).join('');
+      return `<div class="stage-inner rv-wide rv-kb-root" id="d">
+        <div class="rv-kb-bar">
+          <div class="rv-kb-themes">${themeBtns}</div>
+          <div class="rv-kb-tools">
+            <span class="rv-kb-read" data-kb-read>Type on your keyboard or click keys</span>
+            <button type="button" class="rv-kb-pill is-on" data-kb-sound>Sound: On</button>
+          </div>
+        </div>
+        <div class="rv-kb-stage" data-kb-stage>
+          <div class="rv-kb-scaler" data-kb-scaler>
+            <div class="rv-kb-chassis">
+              <div class="rv-kb-plate">${rowsHTML}</div>
+            </div>
+          </div>
+        </div>
+        <div class="rv-out" data-out>75% sculpted Keychron-style layout · classic colorway · physical key sync</div>
+      </div>`;
+    },
+    mount(d, out) {
+      prep(d);
+      const stage = d.querySelector('[data-kb-stage]');
+      const scaler = d.querySelector('[data-kb-scaler]');
+      const read = d.querySelector('[data-kb-read]');
+      const soundBtn = d.querySelector('[data-kb-sound]');
+      const btns = Array.from(d.querySelectorAll('.rv-kb-btn'));
+      const btnMap = new Map(btns.map((b) => [b.dataset.kc, b]));
+      let themeName = 'classic';
+      let soundOn = true;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!audioCtx && typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)) {
+          try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+        }
+        return audioCtx;
+      }
+
+      function applyTheme(name) {
+        themeName = name;
+        const th = KB_THEMES[name] || KB_THEMES.classic;
+        btns.forEach((b) => {
+          const kc = b.dataset.kc;
+          const slot = th.accentKeys.has(kc) ? 'accent' : (th.darkKeys.has(kc) ? 'dark' : 'light');
+          const c = th[slot];
+          b.style.setProperty('--kbg', c.bg);
+          b.style.setProperty('--kfg', c.fg);
+        });
+        d.querySelectorAll('[data-kb-theme]').forEach((t) => t.classList.toggle('is-on', t.dataset.kbTheme === name));
+      }
+
+      function fitScale() {
+        const w = stage.clientWidth || 840;
+        const target = Math.min(1.06, Math.max(0.36, (w - 16) / 832));
+        scaler.style.transform = `scale(${target.toFixed(4)})`;
+        stage.style.height = `${Math.round(332 * target + 24)}px`;
+      }
+
+      function pressVisual(code, from) {
+        const b = btnMap.get(code);
+        if (!b) return;
+        const was = b.classList.contains('is-pressed');
+        b.classList.add('is-pressed');
+        if (!was) {
+          if (soundOn) kbPlayThock(ensureAudio(), code === 'Space' || code === 'Enter' || code === 'Backspace');
+          const label = code.replace(/^Key|^Digit/, '');
+          read.textContent = `${label} · ${from}`;
+          out(`mechanical_keyboard: ${code} down (${from})`);
+        }
+      }
+      function releaseVisual(code) {
+        const b = btnMap.get(code);
+        if (b) b.classList.remove('is-pressed');
+      }
+
+      btns.forEach((b) => {
+        const kc = b.dataset.kc;
+        b.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          try { b.setPointerCapture(e.pointerId); } catch (_) {}
+          pressVisual(kc, 'click');
+        });
+        b.addEventListener('pointerup', () => releaseVisual(kc));
+        b.addEventListener('pointercancel', () => releaseVisual(kc));
+        b.addEventListener('pointerleave', () => releaseVisual(kc));
+      });
+
+      const onKeyDown = (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (btnMap.has(e.code)) pressVisual(e.code, 'key');
+      };
+      const onKeyUp = (e) => {
+        if (btnMap.has(e.code)) releaseVisual(e.code);
+      };
+      const onBlur = () => btns.forEach((b) => b.classList.remove('is-pressed'));
+
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+      window.addEventListener('blur', onBlur);
+      window.addEventListener('resize', fitScale);
+
+      d.querySelectorAll('[data-kb-theme]').forEach((t) => {
+        t.addEventListener('click', () => {
+          applyTheme(t.dataset.kbTheme);
+          out(`mechanical_keyboard: theme="${themeName}"`);
+        });
+      });
+      soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        soundBtn.classList.toggle('is-on', soundOn);
+        soundBtn.textContent = `Sound: ${soundOn ? 'On' : 'Off'}`;
+      });
+
+      applyTheme('classic');
+      requestAnimationFrame(fitScale);
+      setTimeout(fitScale, 120);
+
+      return finish(d, () => {
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+        window.removeEventListener('blur', onBlur);
+        window.removeEventListener('resize', fitScale);
+        if (audioCtx && audioCtx.close) { try { audioCtx.close(); } catch (_) {} }
+      });
+    }
+  };
+
   window.V04_DEMOS = Object.assign(window.V04_DEMOS || {}, {
     glass_folder_cards,
     collapsible_sidebar,
@@ -936,6 +1204,7 @@
     folder_stack,
     terminal_window,
     code_diff,
-    empty_state
+    empty_state,
+    mechanical_keyboard
   });
 })();
