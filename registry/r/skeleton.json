@@ -2,9 +2,13 @@
   "name": "skeleton",
   "namespace": "serum.components",
   "category": "feedback",
-  "files": ["src/components/progress.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["shadcn/ui", "Mantine", "HeroUI"],
+  "files": [
+    "src/components/progress.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "D",
   "description": "Sized loading placeholder block in subdued surface tones."
 }

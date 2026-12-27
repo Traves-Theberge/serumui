@@ -2,9 +2,13 @@
   "name": "pulse_rings",
   "namespace": "serum.components",
   "category": "feedback",
-  "files": ["src/components/pulse_rings.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Magic UI", "Aceternity UI"],
+  "files": [
+    "src/components/pulse_rings.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Concentric expanding accent rings driven by a tick counter"
 }

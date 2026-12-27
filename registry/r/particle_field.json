@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "Magic UI"
-  ],
   "bloodFit": "A",
   "description": "Magic UI Floating 3D Particles: polar-orbiting particles with upward drift and 3D perspective FOV scaling."
 }

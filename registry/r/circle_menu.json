@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "21st.dev"
-  ],
   "bloodFit": "A",
   "description": "21st.dev Circle Menu: central +/× trigger that spring-expands circular icon items around a 360° orbit with staggered motion and hover labels."
 }

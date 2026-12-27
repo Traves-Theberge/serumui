@@ -2,9 +2,13 @@
   "name": "file_tree",
   "namespace": "serum.components",
   "category": "navigation",
-  "files": ["src/components/file_tree.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["shadcn/ui", "Untitled UI React"],
+  "files": [
+    "src/components/file_tree.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "D",
   "description": "Indented path tree with folder markers and crimson selection bar"
 }

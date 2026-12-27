@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "Magic UI"
-  ],
   "bloodFit": "D",
   "description": "GitHub-style code diff with dual line-number gutters, green/red line bands, syntax tinting and collapsible hunks."
 }

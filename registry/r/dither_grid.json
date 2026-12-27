@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "Magic UI"
-  ],
   "bloodFit": "A",
   "description": "Magic UI Dither: Bayer-matrix ordered dither of an evolving field (horizon, glow, aurora) with pointer illumination."
 }

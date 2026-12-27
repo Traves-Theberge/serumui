@@ -2,9 +2,13 @@
   "name": "floating_dock",
   "namespace": "serum.components",
   "category": "navigation",
-  "files": ["src/components/floating_dock.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Vengeance UI", "ObsidianUI"],
+  "files": [
+    "src/components/floating_dock.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Elevated capsule dock with magnified active item and accent dot"
 }

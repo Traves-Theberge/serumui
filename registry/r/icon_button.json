@@ -2,9 +2,13 @@
   "name": "icon_button",
   "namespace": "serum.components",
   "category": "buttons",
-  "files": ["src/components/button.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["shadcn/ui", "Untitled UI React", "Mantine"],
+  "files": [
+    "src/components/button.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "D",
   "description": "Compact symbol button using v.system_symbol and ButtonSpec variants for toolbars and icon-only actions."
 }

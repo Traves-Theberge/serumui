@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "Aceternity UI"
-  ],
   "bloodFit": "A",
   "description": "Aceternity ASCII Art: image-luminance character art with standard/blocks/binary charsets and fade, typewriter or matrix reveal."
 }

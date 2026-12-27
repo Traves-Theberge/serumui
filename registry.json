@@ -17,11 +17,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Untitled UI React",
-        "Mantine"
-      ],
       "bloodFit": "D",
       "description": "Primary, Secondary, Ghost and Danger button with Sm/Md/Lg sizes, disabled and fill states, hover/press tints and spring feedback."
     },
@@ -35,9 +30,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Magic UI"
       ],
       "bloodFit": "A",
       "description": "CTA with a light-sweep shimmer when active, translated from CSS animation into ui.Style tracks and pkg/motion springs."
@@ -53,10 +45,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Kokonut UI",
-        "React Bits"
-      ],
       "bloodFit": "D",
       "description": "Two-step arm/confirm control for destructive actions, driven by an armed flag and separate arm and confirm messages."
     },
@@ -70,11 +58,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Untitled UI React",
-        "Mantine"
       ],
       "bloodFit": "D",
       "description": "Compact symbol button using v.system_symbol and ButtonSpec variants for toolbars and icon-only actions."
@@ -90,11 +73,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "HeroUI",
-        "Mantine"
-      ],
       "bloodFit": "D",
       "description": "Capsule label in Accent, Neutral, Ok, Warn, Danger and Link tones mapped to semantic palette roles."
     },
@@ -108,10 +86,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Verve UI"
       ],
       "bloodFit": "D",
       "description": "Live status pill pairing a colored dot with a short label in any BadgeTone."
@@ -127,11 +101,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Mantine",
-        "Verve UI"
-      ],
       "bloodFit": "D",
       "description": "Hairline-bordered surface with title, subtitle and a body closure for nested content."
     },
@@ -145,11 +114,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "HeroUI",
-        "Aceternity UI"
       ],
       "bloodFit": "D",
       "description": "Tabular-monospace keycap for showing keyboard shortcuts inline or beside controls."
@@ -165,9 +129,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Awwwards Ruler Navigation (Nesil's Lucid Dreams)"
-      ],
       "bloodFit": "A",
       "description": "Awwwards ruler navigation translation: a 1pt hairline with active crimson ticks and a progress fill driven by progress and tick count."
     },
@@ -181,10 +142,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Awwwards Sound Toggle with Equaliser",
-        "Magic UI"
       ],
       "bloodFit": "A",
       "description": "Five-bar level meter for audio or loading micro-feedback, composed within the v.canvas stroke budget."
@@ -200,11 +157,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Mantine",
-        "Verve UI"
-      ],
       "bloodFit": "D",
       "description": "Linear progress indicator with a labeled crimson fill and spring size transition."
     },
@@ -218,11 +170,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Mantine",
-        "HeroUI"
       ],
       "bloodFit": "D",
       "description": "Sized loading placeholder block in subdued surface tones."
@@ -238,12 +185,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "ObsidianUI",
-        "Mantine Spotlight",
-        "Vengeance UI"
-      ],
       "bloodFit": "D",
       "description": "Keyboard-first command launcher with query, selectable item list, pick closure and close message."
     },
@@ -257,12 +198,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Untitled UI React",
-        "Mantine",
-        "Ant Design"
       ],
       "bloodFit": "D",
       "description": "Compact data grid with headers, rows and a selection callback over stable keys."
@@ -278,11 +213,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Tremor",
-        "Ant Design",
-        "Untitled UI React"
-      ],
       "bloodFit": "D",
       "description": "KPI card with headline value, delta label and positive or negative tone."
     },
@@ -296,9 +226,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Tremor"
       ],
       "bloodFit": "A",
       "description": "Compact canvas sparkline plotting a float series within given dimensions and the 256-stroke canvas budget."
@@ -314,11 +241,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Radix UI",
-        "Animate UI"
-      ],
       "bloodFit": "D",
       "description": "Capsule tab strip with a spring-highlighted active indicator and an index pick closure."
     },
@@ -332,11 +254,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Ant Design",
-        "Mantine",
-        "Origin UI"
       ],
       "bloodFit": "D",
       "description": "Multi-step progress rail highlighting the current step."
@@ -352,11 +269,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "shadcn/ui (sonner)",
-        "Mantine",
-        "HeroUI"
-      ],
       "bloodFit": "D",
       "description": "Transient notification with title, detail, tone and an optional action button."
     },
@@ -370,11 +282,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Awwwards Slide Up Case Study Viewer",
-        "shadcn/ui",
-        "Verve UI"
       ],
       "bloodFit": "D",
       "description": "Bottom-edge overlay sheet with a body closure, spring entrance and a close message."
@@ -390,10 +297,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Aceternity UI",
-        "ObsidianUI"
-      ],
       "bloodFit": "A",
       "description": "Hover-magnetic crimson CTA with animated arrow and scale spring"
     },
@@ -407,10 +310,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Aceternity UI",
-        "Magic UI"
       ],
       "bloodFit": "A",
       "description": "Layered glow card with lit state and fade-enter accent wash"
@@ -426,10 +325,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Vengeance UI",
-        "ObsidianUI"
-      ],
       "bloodFit": "A",
       "description": "Elevated capsule dock with magnified active item and accent dot"
     },
@@ -443,10 +338,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Vengeance UI",
-        "ObsidianUI"
       ],
       "bloodFit": "A",
       "description": "Top nav with sliding choice plate and crimson underline"
@@ -462,10 +353,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Magic UI",
-        "Aceternity UI"
-      ],
       "bloodFit": "A",
       "description": "Phase-driven horizontal marquee strip with animated offset"
     },
@@ -479,10 +366,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Magic UI",
-        "Tremor"
       ],
       "bloodFit": "A",
       "description": "Tabular monospace animated KPI counter with label"
@@ -498,9 +381,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Aceternity UI"
-      ],
       "bloodFit": "A",
       "description": "Rotating word headline with fade-enter transition and caret"
     },
@@ -514,9 +394,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Magic UI"
       ],
       "bloodFit": "A",
       "description": "Accent hairline border with animated top light sweep"
@@ -532,9 +409,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Vengeance UI"
-      ],
       "bloodFit": "A",
       "description": "Staggered three-bar kinetic loading indicator"
     },
@@ -548,10 +422,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Radix UI"
       ],
       "bloodFit": "A",
       "description": "Expandable disclosure rows with fade-enter detail panel"
@@ -567,10 +437,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "ui.kit.switch"
-      ],
       "bloodFit": "D",
       "description": "Spring-translated knob toggle with Blood accent track"
     },
@@ -584,9 +450,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Kokonut UI"
       ],
       "bloodFit": "A",
       "description": "Prompt composer surface with model pill and ready-gated send button"
@@ -602,10 +465,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Untitled UI React"
-      ],
       "bloodFit": "D",
       "description": "Indented path tree with folder markers and crimson selection bar"
     },
@@ -619,10 +478,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "ObsidianUI"
       ],
       "bloodFit": "D",
       "description": "Monospaced code surface with language pill and copy action"
@@ -638,9 +493,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Vengeance UI"
-      ],
       "bloodFit": "A",
       "description": "Organic ink-blob button with phase-driven displacement and press recoil"
     },
@@ -654,9 +506,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Vengeance UI"
       ],
       "bloodFit": "A",
       "description": "Deterministic character-scramble wave ripple across text"
@@ -672,9 +521,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Vengeance UI"
-      ],
       "bloodFit": "A",
       "description": "Grid with an accent highlight plate gliding behind the active cell"
     },
@@ -688,9 +534,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Magic UI"
       ],
       "bloodFit": "A",
       "description": "Traveling crimson light dot connecting two labeled endpoints"
@@ -706,9 +549,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Magic UI"
-      ],
       "bloodFit": "A",
       "description": "Character-by-character typed reveal with blinking accent caret"
     },
@@ -722,9 +562,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Magic UI"
       ],
       "bloodFit": "A",
       "description": "Staggered fade-enter list with crimson index dots"
@@ -740,9 +577,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Magic UI"
-      ],
       "bloodFit": "A",
       "description": "Semibold headline with three orbiting accent sparkles"
     },
@@ -756,9 +590,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Kokonut UI"
       ],
       "bloodFit": "A",
       "description": "Slide-to-confirm knob with crimson fill and confirm message"
@@ -774,9 +605,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Aceternity UI"
-      ],
       "bloodFit": "A",
       "description": "Two-column staggered bento cells with spotlight-accented panels"
     },
@@ -790,9 +618,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "ObsidianUI"
       ],
       "bloodFit": "A",
       "description": "Row list paired with an elevated fade-enter preview panel"
@@ -808,10 +633,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Sonner",
-        "shadcn/ui"
-      ],
       "bloodFit": "A",
       "description": "Layered toast cards with depth scale and opacity falloff"
     },
@@ -825,10 +646,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Magic UI",
-        "Aceternity UI"
       ],
       "bloodFit": "A",
       "description": "Concentric expanding accent rings driven by a tick counter"
@@ -844,9 +661,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Aceternity UI"
-      ],
       "bloodFit": "A",
       "description": "Aceternity 3D Card Effect: perspective card where title, artwork and buttons lift on separate depth layers with spring tilt and glare."
     },
@@ -860,9 +674,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Aceternity UI"
       ],
       "bloodFit": "A",
       "description": "Aceternity ASCII Art: image-luminance character art with standard/blocks/binary charsets and fade, typewriter or matrix reveal."
@@ -878,9 +689,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Aceternity UI"
-      ],
       "bloodFit": "D",
       "description": "Aceternity Cards blocks: rich media cards (Content Card and Background Overlay Card) with author meta, scenic backdrop and hover darken/swap."
     },
@@ -894,9 +702,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Aceternity UI"
       ],
       "bloodFit": "A",
       "description": "Aceternity Text Hover Effect: large outlined display text with draw-in stroke and a cursor-following rainbow gradient reveal mask."
@@ -912,9 +717,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Aceternity UI"
-      ],
       "bloodFit": "A",
       "description": "Aceternity Comet Card: spring-physics pointer tilt, 20px depth translation, scale lift and radial glare with deep layered shadows."
     },
@@ -928,9 +730,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Aceternity UI"
       ],
       "bloodFit": "A",
       "description": "Aceternity Container Text Flip: pill container whose width springs to fit cycling words with staggered per-letter blur-in transitions."
@@ -946,9 +745,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Aceternity UI"
-      ],
       "bloodFit": "A",
       "description": "Aceternity Draggable Card: tiltable polaroid cards with pointer 3D lean, drag velocity fling, spring settle, bounds bounce and glare."
     },
@@ -962,9 +758,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Aceternity UI"
       ],
       "bloodFit": "D",
       "description": "Aceternity Simple Footer With Four Grids: logo and tagline beside four link columns, horizontal divider and copyright bar."
@@ -980,9 +773,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Magic UI"
-      ],
       "bloodFit": "A",
       "description": "Magic UI Backlight: ambient bias lighting — a blurred, saturated glow cast behind media, with adjustable blur and intensity."
     },
@@ -996,9 +786,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Magic UI"
       ],
       "bloodFit": "A",
       "description": "Magic UI Dither: Bayer-matrix ordered dither of an evolving field (horizon, glow, aurora) with pointer illumination."
@@ -1014,9 +801,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Magic UI"
-      ],
       "bloodFit": "A",
       "description": "Magic UI Floating 3D Particles: polar-orbiting particles with upward drift and 3D perspective FOV scaling."
     },
@@ -1030,9 +814,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Magic UI"
       ],
       "bloodFit": "A",
       "description": "Magic UI Magic Card: cursor-following radial gradient border and interior spotlight wash, plus blurred trailing orb mode."
@@ -1048,9 +829,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "21st.dev"
-      ],
       "bloodFit": "A",
       "description": "21st.dev Glass Folder Cards: frosted-glass folders that lean toward the pointer, fan out clickable files when opened and accept drop-in additions."
     },
@@ -1064,9 +842,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "21st.dev"
       ],
       "bloodFit": "A",
       "description": "Aceternity / 21st.dev Sidebar: expands from a 60px icon rail to a 300px labeled sidebar on hover beside a dashboard shell."
@@ -1082,9 +857,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "21st.dev"
-      ],
       "bloodFit": "A",
       "description": "21st.dev Draggable Widget Grid: metric dashboard bento with sm/wide widgets and drag-to-rearrange with automatic spring layout reflow."
     },
@@ -1098,9 +870,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "21st.dev"
       ],
       "bloodFit": "A",
       "description": "21st.dev Glass Calendar: frosted glass panel over vivid wallpaper with a horizontally scrolling day strip and gliding selection pill."
@@ -1116,9 +885,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "21st.dev"
-      ],
       "bloodFit": "A",
       "description": "21st.dev 3D Folder: manila back, tab and shine-coated front panel that opens in 3D on hover to fan out project cards."
     },
@@ -1132,9 +898,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "21st.dev"
       ],
       "bloodFit": "A",
       "description": "21st.dev Border Beam: traveling, hue-shifting colorful glow around the border of a card or chat composer, with mono/colorful modes."
@@ -1150,9 +913,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "21st.dev"
-      ],
       "bloodFit": "A",
       "description": "21st.dev Circle Menu: central +/× trigger that spring-expands circular icon items around a 360° orbit with staggered motion and hover labels."
     },
@@ -1166,9 +926,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "Magic UI"
       ],
       "bloodFit": "D",
       "description": "macOS-style terminal window with traffic-light chrome, typewriter command entry, colored output and blinking cursor."
@@ -1184,9 +941,6 @@
         "ui",
         "motion"
       ],
-      "inspiredBy": [
-        "Magic UI"
-      ],
       "bloodFit": "D",
       "description": "GitHub-style code diff with dual line-number gutters, green/red line bands, syntax tinting and collapsible hunks."
     },
@@ -1200,10 +954,6 @@
       "requires": [
         "ui",
         "motion"
-      ],
-      "inspiredBy": [
-        "shadcn/ui",
-        "Untitled UI React"
       ],
       "bloodFit": "D",
       "description": "Empty state card with accent icon tile, supporting copy, primary/secondary actions and an animated empty-to-populated transition."

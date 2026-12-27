@@ -2,9 +2,13 @@
   "name": "ascii_glitch_ripple",
   "namespace": "serum.components",
   "category": "display",
-  "files": ["src/components/ascii_glitch_ripple.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Vengeance UI"],
+  "files": [
+    "src/components/ascii_glitch_ripple.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Deterministic character-scramble wave ripple across text"
 }

@@ -2,9 +2,13 @@
   "name": "toast_stack",
   "namespace": "serum.components",
   "category": "feedback",
-  "files": ["src/components/toast_stack.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Sonner", "shadcn/ui"],
+  "files": [
+    "src/components/toast_stack.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Layered toast cards with depth scale and opacity falloff"
 }

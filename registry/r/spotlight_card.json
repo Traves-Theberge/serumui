@@ -2,9 +2,13 @@
   "name": "spotlight_card",
   "namespace": "serum.components",
   "category": "surfaces",
-  "files": ["src/components/spotlight_card.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Aceternity UI", "Magic UI"],
+  "files": [
+    "src/components/spotlight_card.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Layered glow card with lit state and fade-enter accent wash"
 }

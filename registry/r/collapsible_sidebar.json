@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "21st.dev"
-  ],
   "bloodFit": "A",
   "description": "Aceternity / 21st.dev Sidebar: expands from a 60px icon rail to a 300px labeled sidebar on hover beside a dashboard shell."
 }

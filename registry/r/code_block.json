@@ -2,9 +2,13 @@
   "name": "code_block",
   "namespace": "serum.components",
   "category": "display",
-  "files": ["src/components/code_block.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["shadcn/ui", "ObsidianUI"],
+  "files": [
+    "src/components/code_block.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "D",
   "description": "Monospaced code surface with language pill and copy action"
 }

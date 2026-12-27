@@ -2,9 +2,13 @@
   "name": "slide_to_confirm",
   "namespace": "serum.components",
   "category": "inputs",
-  "files": ["src/components/slide_to_confirm.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Kokonut UI"],
+  "files": [
+    "src/components/slide_to_confirm.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Slide-to-confirm knob with crimson fill and confirm message"
 }

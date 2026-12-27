@@ -2,9 +2,13 @@
   "name": "animated_accordion",
   "namespace": "serum.components",
   "category": "navigation",
-  "files": ["src/components/animated_accordion.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["shadcn/ui", "Radix UI"],
+  "files": [
+    "src/components/animated_accordion.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Expandable disclosure rows with fade-enter detail panel"
 }

@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "Aceternity UI"
-  ],
   "bloodFit": "D",
   "description": "Aceternity Cards blocks: rich media cards (Content Card and Background Overlay Card) with author meta, scenic backdrop and hover darken/swap."
 }

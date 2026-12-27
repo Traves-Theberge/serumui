@@ -2,9 +2,13 @@
   "name": "sparkles_text",
   "namespace": "serum.components",
   "category": "display",
-  "files": ["src/components/sparkles_text.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Magic UI"],
+  "files": [
+    "src/components/sparkles_text.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Semibold headline with three orbiting accent sparkles"
 }

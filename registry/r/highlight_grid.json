@@ -2,9 +2,13 @@
   "name": "highlight_grid",
   "namespace": "serum.components",
   "category": "navigation",
-  "files": ["src/components/highlight_grid.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Vengeance UI"],
+  "files": [
+    "src/components/highlight_grid.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Grid with an accent highlight plate gliding behind the active cell"
 }

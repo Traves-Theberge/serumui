@@ -2,9 +2,13 @@
   "name": "magnetic_button",
   "namespace": "serum.components",
   "category": "buttons",
-  "files": ["src/components/magnetic_button.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Aceternity UI", "ObsidianUI"],
+  "files": [
+    "src/components/magnetic_button.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Hover-magnetic crimson CTA with animated arrow and scale spring"
 }

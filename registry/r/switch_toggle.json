@@ -2,9 +2,13 @@
   "name": "switch_toggle",
   "namespace": "serum.components",
   "category": "inputs",
-  "files": ["src/components/switch_toggle.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["shadcn/ui", "ui.kit.switch"],
+  "files": [
+    "src/components/switch_toggle.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "D",
   "description": "Spring-translated knob toggle with Blood accent track"
 }

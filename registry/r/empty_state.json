@@ -9,10 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "shadcn/ui",
-    "Untitled UI React"
-  ],
   "bloodFit": "D",
   "description": "Empty state card with accent icon tile, supporting copy, primary/secondary actions and an animated empty-to-populated transition."
 }

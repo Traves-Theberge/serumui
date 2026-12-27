@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "Aceternity UI"
-  ],
   "bloodFit": "A",
   "description": "Aceternity Text Hover Effect: large outlined display text with draw-in stroke and a cursor-following rainbow gradient reveal mask."
 }

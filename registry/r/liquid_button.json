@@ -2,9 +2,13 @@
   "name": "liquid_button",
   "namespace": "serum.components",
   "category": "buttons",
-  "files": ["src/components/liquid_button.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Vengeance UI"],
+  "files": [
+    "src/components/liquid_button.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Organic ink-blob button with phase-driven displacement and press recoil"
 }

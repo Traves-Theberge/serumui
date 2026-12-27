@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "Magic UI"
-  ],
   "bloodFit": "A",
   "description": "Magic UI Magic Card: cursor-following radial gradient border and interior spotlight wash, plus blurred trailing orb mode."
 }

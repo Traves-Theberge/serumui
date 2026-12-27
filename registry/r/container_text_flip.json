@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "Aceternity UI"
-  ],
   "bloodFit": "A",
   "description": "Aceternity Container Text Flip: pill container whose width springs to fit cycling words with staggered per-letter blur-in transitions."
 }

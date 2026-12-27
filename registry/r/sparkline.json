@@ -2,9 +2,13 @@
   "name": "sparkline",
   "namespace": "serum.components",
   "category": "data",
-  "files": ["src/components/sparkline.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Tremor"],
+  "files": [
+    "src/components/sparkline.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Compact canvas sparkline plotting a float series within given dimensions and the 256-stroke canvas budget."
 }

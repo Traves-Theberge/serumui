@@ -2,9 +2,13 @@
   "name": "animated_list",
   "namespace": "serum.components",
   "category": "display",
-  "files": ["src/components/animated_list.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Magic UI"],
+  "files": [
+    "src/components/animated_list.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Staggered fade-enter list with crimson index dots"
 }

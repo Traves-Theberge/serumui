@@ -2,9 +2,13 @@
   "name": "tabs",
   "namespace": "serum.components",
   "category": "navigation",
-  "files": ["src/components/tabs.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["shadcn/ui", "Radix UI", "Animate UI"],
+  "files": [
+    "src/components/tabs.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "D",
   "description": "Capsule tab strip with a spring-highlighted active indicator and an index pick closure."
 }

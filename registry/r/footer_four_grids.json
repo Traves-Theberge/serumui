@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "Aceternity UI"
-  ],
   "bloodFit": "D",
   "description": "Aceternity Simple Footer With Four Grids: logo and tagline beside four link columns, horizontal divider and copyright bar."
 }

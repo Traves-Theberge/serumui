@@ -2,9 +2,13 @@
   "name": "number_ticker",
   "namespace": "serum.components",
   "category": "display",
-  "files": ["src/components/number_ticker.blood"],
-  "requires": ["ui", "motion"],
-  "inspiredBy": ["Magic UI", "Tremor"],
+  "files": [
+    "src/components/number_ticker.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
   "bloodFit": "A",
   "description": "Tabular monospace animated KPI counter with label"
 }

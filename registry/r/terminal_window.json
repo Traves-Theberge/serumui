@@ -9,9 +9,6 @@
     "ui",
     "motion"
   ],
-  "inspiredBy": [
-    "Magic UI"
-  ],
   "bloodFit": "D",
   "description": "macOS-style terminal window with traffic-light chrome, typewriter command entry, colored output and blinking cursor."
 }
