@@ -21,15 +21,15 @@
 
   /* ───────────────────── 1. Glass Folder Cards ───────────────────── */
   const GF_ART = {
-    aurora: `<svg viewBox="0 0 192 124" preserveAspectRatio="none"><defs><linearGradient id="gfa-aur" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="0.48" stop-color="#6366f1"/><stop offset="1" stop-color="#e8605b"/></linearGradient></defs><rect width="192" height="124" fill="url(#gfa-aur)"/><path d="M-10 90 C40 20 80 110 130 40 C160 0 190 30 210 10 L210 130 L-10 130 Z" fill="#0d9488" opacity="0.45"/><circle cx="142" cy="36" r="24" fill="#f0abfc" opacity="0.65"/><circle cx="46" cy="44" r="14" fill="#5eead4" opacity="0.7"/></svg>`,
-    ember: `<svg viewBox="0 0 192 124" preserveAspectRatio="none"><defs><linearGradient id="gfa-emb" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#f59e0b"/><stop offset="0.55" stop-color="#ef4444"/><stop offset="1" stop-color="#7c2d12"/></linearGradient></defs><rect width="192" height="124" fill="url(#gfa-emb)"/><path d="M0 100 L48 30 L86 92 L128 18 L192 96 L192 124 L0 124 Z" fill="#7c2d12" opacity="0.42"/><circle cx="64" cy="44" r="20" fill="#fde68a" opacity="0.8"/><rect x="120" y="52" width="46" height="46" rx="8" fill="#fb923c" opacity="0.55" transform="rotate(18 143 75)"/></svg>`
+    aurora: `<img src="assets/norway.webp" alt="Aurora mountains" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`,
+    ember: `<img src="assets/calendar.webp" alt="Crimson twilight horizon" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`
   };
   const GF_THUMBS = [
-    `<svg viewBox="0 0 120 50" preserveAspectRatio="none"><defs><linearGradient id="gt1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><rect width="120" height="50" fill="url(#gt1)"/><circle cx="86" cy="18" r="11" fill="#fef08a"/><path d="M0 50 L34 18 L62 50 L84 28 L120 50 Z" fill="#1e1b4b" opacity="0.75"/></svg>`,
-    `<svg viewBox="0 0 120 50" preserveAspectRatio="none"><rect width="120" height="50" fill="#fef3c7"/><rect x="10" y="10" width="22" height="30" rx="3" fill="#e8605b"/><rect x="38" y="10" width="34" height="12" rx="2" fill="#1f2937" opacity="0.8"/><rect x="38" y="27" width="24" height="6" rx="2" fill="#9ca3af"/><circle cx="94" cy="25" r="14" fill="#f59e0b" opacity="0.7"/></svg>`,
-    `<svg viewBox="0 0 120 50" preserveAspectRatio="none"><defs><linearGradient id="gt3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#7c2d12"/></linearGradient></defs><rect width="120" height="50" fill="url(#gt3)"/><circle cx="60" cy="30" r="14" fill="#fde047"/><path d="M0 42 Q30 30 60 40 T120 38 L120 50 L0 50 Z" fill="#431407"/></svg>`,
-    `<svg viewBox="0 0 120 50" preserveAspectRatio="none"><rect width="120" height="50" fill="#ede9fe"/><polygon points="60,6 92,42 28,42" fill="#8b5cf6"/><polygon points="60,16 80,42 40,42" fill="#ec4899" opacity="0.8"/><circle cx="20" cy="14" r="7" fill="#14b8a6"/></svg>`,
-    `<svg viewBox="0 0 120 50" preserveAspectRatio="none"><defs><linearGradient id="gt5" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#064e3b"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs><rect width="120" height="50" fill="url(#gt5)"/><path d="M12 40 L36 12 L60 34 L84 10 L110 40" fill="none" stroke="#a7f3d0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    `<img src="assets/iceland.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`,
+    `<img src="assets/japan.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`,
+    `<img src="assets/cyber.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`,
+    `<img src="assets/switzerland.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`,
+    `<img src="assets/nz.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`
   ];
 
   function gfFilePool(i) {
@@ -497,22 +497,7 @@
       return `<div class="stage-inner rv-gcal-root" id="d">
         <div class="rv-gcal-stage">
           <div class="rv-gcal-wall">
-            <svg viewBox="0 0 700 400" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="gcw-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090609"/><stop offset="0.52" stop-color="#3a0b16"/><stop offset="1" stop-color="#0c0810"/></linearGradient>
-                <radialGradient id="gcw-b1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e11d48"/><stop offset="1" stop-color="#e11d48" stop-opacity="0"/></radialGradient>
-                <radialGradient id="gcw-b2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f97316"/><stop offset="1" stop-color="#f97316" stop-opacity="0"/></radialGradient>
-                <radialGradient id="gcw-b3" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#9f1239"/><stop offset="1" stop-color="#9f1239" stop-opacity="0"/></radialGradient>
-                <radialGradient id="gcw-b4" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#4c1d95" stop-opacity="0"/></radialGradient>
-              </defs>
-              <rect width="700" height="400" fill="url(#gcw-bg)"/>
-              <circle cx="150" cy="96" r="220" fill="url(#gcw-b1)" opacity="0.65"/>
-              <circle cx="570" cy="116" r="200" fill="url(#gcw-b2)" opacity="0.45"/>
-              <circle cx="510" cy="340" r="230" fill="url(#gcw-b3)" opacity="0.65"/>
-              <circle cx="120" cy="336" r="190" fill="url(#gcw-b4)" opacity="0.4"/>
-              <path d="M-40 260 C120 120 260 360 430 190 S660 80 760 210" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="38" stroke-linecap="round"/>
-              <path d="M-40 120 C150 240 300 30 480 140 S680 260 760 120" fill="none" stroke="rgba(253,164,175,0.14)" stroke-width="22" stroke-linecap="round"/>
-            </svg>
+            <img src="assets/calendar.webp" alt="Crimson twilight anime ocean" style="width:100%;height:100%;object-fit:cover;display:block">
           </div>
           <div class="rv-gcal-card">
             <div class="rv-gcal-head">
@@ -581,9 +566,9 @@
 
   /* ───────────────────── 5. 3D Folder Stack ───────────────────── */
   const F3_THUMBS = {
-    Lumnia: `<svg viewBox="0 0 132 76" preserveAspectRatio="none"><defs><linearGradient id="f3l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#f43f5e"/></linearGradient></defs><rect width="132" height="76" fill="url(#f3l)"/><circle cx="86" cy="34" r="20" fill="#fff1d6"/><path d="M0 58 Q40 44 80 58 T132 52 L132 76 L0 76 Z" fill="#7f1d1d" opacity="0.75"/><text x="12" y="30" font-family="Georgia,serif" font-size="24" font-weight="700" fill="#fff8ee">Lu</text></svg>`,
-    Prism: `<svg viewBox="0 0 132 76" preserveAspectRatio="none"><rect width="132" height="76" fill="#0f1020"/><line x1="4" y1="36" x2="54" y2="38" stroke="#ffffff" stroke-width="2.5"/><polygon points="66,12 44,62 88,62" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round"/><polygon points="86,37 130,22 130,30" fill="#ef4444"/><polygon points="86,38 130,30 130,38" fill="#f59e0b"/><polygon points="86,39 130,38 130,46" fill="#22c55e"/><polygon points="86,40 130,46 130,54" fill="#3b82f6"/><polygon points="86,41 130,54 130,62" fill="#8b5cf6"/></svg>`,
-    Vertex: `<svg viewBox="0 0 132 76" preserveAspectRatio="none"><defs><linearGradient id="f3v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#064e3b"/><stop offset="1" stop-color="#0d9488"/></linearGradient></defs><rect width="132" height="76" fill="url(#f3v)"/><g stroke="#6ee7b7" stroke-width="1" opacity="0.75"><polygon points="22,54 44,18 66,52" fill="rgba(52,211,153,0.2)"/><polygon points="44,18 90,26 66,52" fill="rgba(110,231,183,0.18)"/><polygon points="90,26 114,56 66,52" fill="rgba(20,184,166,0.3)"/><polygon points="22,54 66,52 48,70" fill="none"/><line x1="44" y1="18" x2="114" y2="56"/></g><g fill="#ecfdf5"><circle cx="22" cy="54" r="2.6"/><circle cx="44" cy="18" r="3"/><circle cx="90" cy="26" r="2.8"/><circle cx="66" cy="52" r="3.4"/><circle cx="114" cy="56" r="2.6"/></g></svg>`
+    Lumnia: `<img src="assets/japan.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`,
+    Prism: `<img src="assets/comet.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`,
+    Vertex: `<img src="assets/cyber.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`
   };
 
   const folder_stack = {

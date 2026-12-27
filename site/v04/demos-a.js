@@ -45,41 +45,7 @@
   /* ─────────────────────────────────────────────────────────────────────────
      1. tilt_card — 3D Card Effect 
   ───────────────────────────────────────────────────────────────────────── */
-  var TILT_ART_SVG = (function () {
-    return '' +
-      '<svg viewBox="0 0 304 176" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">' +
-      '<defs>' +
-        '<linearGradient id="tc-sky" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0%" stop-color="#140b2e"/><stop offset="45%" stop-color="#4a1238"/>' +
-          '<stop offset="78%" stop-color="#a81c3c"/><stop offset="100%" stop-color="#f05a3c"/>' +
-        '</linearGradient>' +
-        '<radialGradient id="tc-sun" cx="50%" cy="50%" r="50%">' +
-          '<stop offset="0%" stop-color="#fff5eb"/><stop offset="45%" stop-color="#ffb38a"/>' +
-          '<stop offset="80%" stop-color="#ef4444" stop-opacity=".65"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>' +
-        '</radialGradient>' +
-        '<linearGradient id="tc-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c1d4e"/><stop offset="100%" stop-color="#2b0d2e"/></linearGradient>' +
-        '<linearGradient id="tc-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4a123a"/><stop offset="100%" stop-color="#160720"/></linearGradient>' +
-        '<linearGradient id="tc-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#230a26"/><stop offset="100%" stop-color="#0b0414"/></linearGradient>' +
-      '</defs>' +
-      '<rect width="304" height="176" fill="url(#tc-sky)"/>' +
-      '<circle cx="212" cy="70" r="68" fill="url(#tc-sun)" opacity=".85"/>' +
-      '<circle cx="212" cy="70" r="29" fill="#ffe7d1"/>' +
-      '<circle cx="212" cy="70" r="29" fill="#ff8c69" opacity=".28"/>' +
-      '<g fill="#ffffff" opacity=".7">' +
-        '<circle cx="22" cy="22" r="1"/><circle cx="58" cy="38" r=".8"/><circle cx="91" cy="18" r="1.1"/>' +
-        '<circle cx="124" cy="30" r=".7"/><circle cx="156" cy="14" r="1"/><circle cx="268" cy="24" r="1.1"/>' +
-        '<circle cx="285" cy="48" r=".8"/><circle cx="44" cy="58" r=".7"/><circle cx="182" cy="34" r=".7"/>' +
-      '</g>' +
-      '<path d="M0 128 L32 96 L56 112 L92 76 L126 110 L158 88 L196 118 L236 92 L274 114 L304 98 L304 176 L0 176 Z" fill="url(#tc-far)"/>' +
-      '<path d="M92 76 L104 92 L92 88 L80 96 Z" fill="#f59e8b" opacity=".38"/>' +
-      '<path d="M0 146 L38 118 L74 136 L118 104 L152 132 L186 110 L232 142 L272 120 L304 136 L304 176 L0 176 Z" fill="url(#tc-mid)"/>' +
-      '<path d="M118 104 L130 120 L118 115 L106 122 Z" fill="#fda4af" opacity=".28"/>' +
-      '<path d="M0 162 L46 138 L86 154 L138 128 L182 152 L228 134 L272 156 L304 148 L304 176 L0 176 Z" fill="url(#tc-near)"/>' +
-      '<g stroke="#f43f5e" stroke-opacity=".22" stroke-width="1" fill="none">' +
-        '<path d="M0 170 Q76 160 152 170 T304 168"/><path d="M0 175 Q90 168 180 175 T304 173"/>' +
-      '</g>' +
-      '</svg>';
-  })();
+  var TILT_ART_SVG = '<img src="assets/cyber.webp" alt="Rain-slicked crimson Tokyo rooftop" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">';
 
   var tilt_card = {
     html: function () {
@@ -715,44 +681,9 @@
   /* ─────────────────────────────────────────────────────────────────────────
      3. cards_block — Content Card & Background Overlay Card
   ───────────────────────────────────────────────────────────────────────── */
-  var CB_SCENE_1 = (function () {
-    return '<svg viewBox="0 0 340 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
-      '<defs>' +
-        '<linearGradient id="cb1-sky" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#0b1d3a"/><stop offset="40%" stop-color="#1d3b6e"/>' +
-          '<stop offset="74%" stop-color="#6d4c8e"/><stop offset="100%" stop-color="#f28c6b"/>' +
-        '</linearGradient>' +
-        '<linearGradient id="cb1-m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c3c78"/><stop offset="100%" stop-color="#1a1f47"/></linearGradient>' +
-        '<linearGradient id="cb1-m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#232852"/><stop offset="100%" stop-color="#0f1229"/></linearGradient>' +
-      '</defs>' +
-      '<rect width="340" height="320" fill="url(#cb1-sky)"/>' +
-      '<path d="M0 70 Q90 30 170 66 T340 44" stroke="#6ee7b7" stroke-width="24" fill="none" opacity=".14"/>' +
-      '<path d="M0 96 Q110 46 210 86 T340 68" stroke="#a78bfa" stroke-width="18" fill="none" opacity=".16"/>' +
-      '<circle cx="248" cy="118" r="46" fill="#ffd7a8" opacity=".18"/>' +
-      '<circle cx="248" cy="118" r="27" fill="#ffe6c7" opacity=".92"/>' +
-      '<g fill="#fff" opacity=".55"><circle cx="30" cy="40" r="1.2"/><circle cx="84" cy="62" r="1"/><circle cx="140" cy="28" r="1.4"/><circle cx="206" cy="44" r="1"/><circle cx="300" cy="58" r="1.2"/></g>' +
-      '<path d="M0 210 L48 148 L88 180 L142 118 L196 178 L242 140 L298 192 L340 164 L340 320 L0 320 Z" fill="url(#cb1-m1)"/>' +
-      '<path d="M142 118 L164 142 L142 136 L124 146 Z" fill="#ffe4d6" opacity=".55"/>' +
-      '<path d="M0 248 L62 196 L114 232 L172 188 L232 236 L288 200 L340 238 L340 320 L0 320 Z" fill="url(#cb1-m2)"/>' +
-      '<rect y="268" width="340" height="52" fill="#0a0e22"/>' +
-      '<path d="M0 272 Q80 264 170 273 T340 270 L340 320 L0 320 Z" fill="#141c3d" opacity=".7"/>' +
-    '</svg>';
-  })();
+  var CB_SCENE_1 = '<img src="assets/japan.webp" alt="Mount Fuji at crimson dusk" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">';
 
-  var CB_SCENE_2 = (function () {
-    return '<svg viewBox="0 0 340 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
-      '<defs>' +
-        '<linearGradient id="cb2-sky" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#101828"/><stop offset="52%" stop-color="#27374f"/>' +
-          '<stop offset="100%" stop-color="#4a5568"/>' +
-        '</linearGradient>' +
-      '</defs>' +
-      '<rect width="340" height="320" fill="url(#cb2-sky)"/>' +
-      '<circle cx="92" cy="112" r="38" fill="#cbd5e1" opacity=".5"/>' +
-      '<path d="M0 228 Q80 178 176 216 T340 204 L340 320 L0 320 Z" fill="#1e293b"/>' +
-      '<path d="M0 268 Q110 228 214 260 T340 250 L340 320 L0 320 Z" fill="#0f172a"/>' +
-    '</svg>';
-  })();
+  var CB_SCENE_2 = '<img src="assets/cyber.webp" alt="Moody crimson Tokyo skyline" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">';
 
   var AVATAR_SVG = '<svg viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">' +
     '<defs><linearGradient id="cb-av" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f97316"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs>' +
@@ -999,46 +930,7 @@
      5. comet_card — CometCard 
         rotateDepth = 17.5, translateDepth = 20, spring tilt + translate + glare
   ───────────────────────────────────────────────────────────────────────── */
-  var COMET_ART_SVG = (function () {
-    return '<svg viewBox="0 0 300 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
-      '<defs>' +
-        '<radialGradient id="cm-neb" cx="50%" cy="44%" r="68%">' +
-          '<stop offset="0%" stop-color="#4c0d16"/><stop offset="38%" stop-color="#1e090e"/>' +
-          '<stop offset="76%" stop-color="#0a080a"/><stop offset="100%" stop-color="#050506"/>' +
-        '</radialGradient>' +
-        '<linearGradient id="cm-chrome" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0%" stop-color="#ffffff"/><stop offset="28%" stop-color="#fda4af"/>' +
-          '<stop offset="54%" stop-color="#e02424"/><stop offset="78%" stop-color="#f3f1ed"/>' +
-          '<stop offset="100%" stop-color="#3f3f46"/>' +
-        '</linearGradient>' +
-        '<radialGradient id="cm-orb" cx="35%" cy="29%" r="72%">' +
-          '<stop offset="0%" stop-color="#fff5f5"/><stop offset="22%" stop-color="#ff6b63"/>' +
-          '<stop offset="58%" stop-color="#b91c1c"/><stop offset="88%" stop-color="#2a070b"/>' +
-          '<stop offset="100%" stop-color="#080506"/>' +
-        '</radialGradient>' +
-      '</defs>' +
-      '<rect width="300" height="360" fill="url(#cm-neb)"/>' +
-      '<g fill="none" stroke="#f3f1ed" stroke-opacity=".14">' +
-        '<circle cx="150" cy="156" r="114"/><circle cx="150" cy="156" r="92" stroke-dasharray="2 6"/>' +
-        '<line x1="150" y1="30" x2="150" y2="282" stroke-opacity=".08"/>' +
-        '<line x1="24" y1="156" x2="276" y2="156" stroke-opacity=".08"/>' +
-      '</g>' +
-      '<g transform="rotate(-22 150 156)">' +
-        '<ellipse cx="150" cy="156" rx="118" ry="38" fill="none" stroke="url(#cm-chrome)" stroke-width="8" opacity=".94"/>' +
-        '<ellipse cx="150" cy="156" rx="118" ry="38" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity=".75"/>' +
-      '</g>' +
-      '<circle cx="150" cy="156" r="56" fill="url(#cm-orb)"/>' +
-      '<path d="M110 132 A46 46 0 0 1 174 112" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity=".62"/>' +
-      '<g transform="rotate(26 150 156)">' +
-        '<ellipse cx="150" cy="156" rx="126" ry="24" fill="none" stroke="url(#cm-chrome)" stroke-width="3.5" opacity=".72"/>' +
-      '</g>' +
-      '<g fill="#ffffff" opacity=".7">' +
-        '<circle cx="42" cy="84" r="1.2"/><circle cx="260" cy="74" r="1.1"/><circle cx="246" cy="238" r="1.3"/>' +
-        '<circle cx="52" cy="232" r="1"/><circle cx="88" cy="48" r="1"/><circle cx="222" cy="42" r="1.1"/>' +
-      '</g>' +
-      '<path d="M0 278 Q150 238 300 278 L300 360 L0 360 Z" fill="#060607" opacity=".72"/>' +
-    '</svg>';
-  })();
+  var COMET_ART_SVG = '<img src="assets/comet.webp" alt="Blood moon anime key visual" style="width:100%;height:100%;object-fit:cover;display:block"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,7,.36) 0%,rgba(6,6,7,0) 34%,rgba(6,6,7,0) 56%,rgba(6,6,7,.82) 100%)"></div>';
 
   var comet_card = {
     html: function () {
@@ -1250,77 +1142,11 @@
      7. draggable_card — DraggableCard (Polaroid collection)
   ───────────────────────────────────────────────────────────────────────── */
   var POLA_SCENES = {
-    iceland: (function () {
-      return '<svg viewBox="0 0 148 165" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs>' +
-          '<linearGradient id="pl-isl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a5f"/><stop offset="100%" stop-color="#7cc4d4"/></linearGradient>' +
-          '<linearGradient id="pl-isl-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2ba6b8"/><stop offset="100%" stop-color="#0d4f6e"/></linearGradient>' +
-        '</defs>' +
-        '<rect width="148" height="165" fill="url(#pl-isl-sky)"/>' +
-        '<circle cx="116" cy="34" r="14" fill="#fff8eb" opacity=".9"/>' +
-        '<path d="M0 86 L26 54 L52 78 L78 48 L112 80 L134 62 L148 76 L148 95 L0 95 Z" fill="#dceef7"/>' +
-        '<path d="M0 86 L26 54 L30 86 Z M78 48 L86 86 L78 80 Z" fill="#9ec6db"/>' +
-        '<rect y="88" width="148" height="77" fill="url(#pl-isl-sea)"/>' +
-        '<polygon points="18,108 32,86 56,90 64,108" fill="#f0fbff"/>' +
-        '<polygon points="32,86 56,90 48,108 40,100" fill="#a9e4f2"/>' +
-        '<polygon points="88,118 104,96 128,102 134,118" fill="#e6faff"/>' +
-        '<polygon points="104,96 128,102 122,118 108,112" fill="#8fd8ec"/>' +
-        '<g stroke="#b8f3ff" stroke-opacity=".45" stroke-width="1.4">' +
-          '<line x1="12" y1="126" x2="62" y2="126"/><line x1="80" y1="134" x2="138" y2="134"/><line x1="28" y1="146" x2="98" y2="146"/>' +
-        '</g>' +
-      '</svg>';
-    })(),
-    japan: (function () {
-      return '<svg viewBox="0 0 148 165" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs><linearGradient id="pl-jp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="55%" stop-color="#fda4af"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs>' +
-        '<rect width="148" height="165" fill="url(#pl-jp-sky)"/>' +
-        '<circle cx="82" cy="70" r="34" fill="#e11d48"/>' +
-        '<path d="M10 132 L72 48 L134 132 Z" fill="#2b1a3a"/>' +
-        '<path d="M72 48 L96 80 L84 76 L74 84 L62 75 L50 79 Z" fill="#fff7f5"/>' +
-        '<path d="M0 130 Q74 118 148 130 L148 165 L0 165 Z" fill="#1d122b"/>' +
-        '<g stroke="#23142c" stroke-width="4" fill="none" stroke-linecap="round"><path d="M0 28 Q38 22 74 48"/><path d="M26 26 Q44 40 50 58"/></g>' +
-        '<g fill="#ffe4e6"><circle cx="24" cy="24" r="6"/><circle cx="44" cy="32" r="7"/><circle cx="64" cy="44" r="6"/><circle cx="38" cy="52" r="5"/><circle cx="14" cy="38" r="5"/><circle cx="82" cy="52" r="4.5"/></g>' +
-        '<g fill="#e11d48" opacity=".85"><circle cx="26" cy="25" r="2"/><circle cx="46" cy="32" r="2.2"/><circle cx="64" cy="44" r="2"/></g>' +
-      '</svg>';
-    })(),
-    norway: (function () {
-      return '<svg viewBox="0 0 148 165" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs><linearGradient id="pl-nw-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#060d24"/><stop offset="100%" stop-color="#12314a"/></linearGradient>' +
-        '<linearGradient id="pl-nw-au" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#34d399" stop-opacity="0"/><stop offset="35%" stop-color="#4ade80" stop-opacity=".85"/><stop offset="70%" stop-color="#2dd4bf" stop-opacity=".7"/><stop offset="100%" stop-color="#34d399" stop-opacity="0"/></linearGradient></defs>' +
-        '<rect width="148" height="165" fill="url(#pl-nw-sky)"/>' +
-        '<g fill="#fff" opacity=".65"><circle cx="20" cy="22" r="1"/><circle cx="56" cy="14" r="1.2"/><circle cx="98" cy="26" r="1"/><circle cx="130" cy="18" r="1.3"/></g>' +
-        '<path d="M0 96 C32 40 62 74 92 30 C114 8 132 36 148 22 L148 96 Z" fill="url(#pl-nw-au)"/>' +
-        '<path d="M0 112 L32 58 L62 108 Z" fill="#0d1c30"/><path d="M32 58 L44 74 L32 70 L24 76 Z" fill="#c9e6f5"/>' +
-        '<path d="M64 112 L108 48 L148 112 Z" fill="#10253d"/><path d="M108 48 L124 70 L108 64 L96 74 Z" fill="#d9f0ff"/>' +
-        '<rect y="112" width="148" height="53" fill="#071728"/>' +
-        '<path d="M0 116 L36 124 L64 116 L108 122 L148 116" stroke="#34d399" stroke-opacity=".45" stroke-width="4" fill="none"/>' +
-        '<rect x="66" y="106" width="12" height="8" fill="#7c2d12"/><rect x="70" y="109" width="3" height="3" fill="#fbbf24"/>' +
-      '</svg>';
-    })(),
-    switzerland: (function () {
-      return '<svg viewBox="0 0 148 165" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs><linearGradient id="pl-ch-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient></defs>' +
-        '<rect width="148" height="165" fill="url(#pl-ch-sky)"/>' +
-        '<path d="M4 128 L56 34 L118 128 Z" fill="#334155"/>' +
-        '<path d="M56 34 L118 128 L72 128 L56 84 Z" fill="#e2e8f0"/>' +
-        '<path d="M56 34 L42 62 L56 58 L66 70 L72 62 Z" fill="#ffffff"/>' +
-        '<path d="M0 136 L34 82 L76 136 Z" fill="#475569"/><path d="M34 82 L24 98 L36 96 L44 104 Z" fill="#f8fafc"/>' +
-        '<rect y="126" width="148" height="39" fill="#14532d"/>' +
-        '<g fill="#0f3d24"><polygon points="12,140 20,118 28,140"/><polygon points="28,146 38,118 48,146"/><polygon points="110,144 120,114 130,144"/><polygon points="126,148 136,120 146,148"/></g>' +
-      '</svg>';
-    })(),
-    nz: (function () {
-      return '<svg viewBox="0 0 148 165" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs><linearGradient id="pl-nz-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b"/><stop offset="60%" stop-color="#fcd34d"/><stop offset="100%" stop-color="#fef3c7"/></linearGradient></defs>' +
-        '<rect width="148" height="165" fill="url(#pl-nz-sky)"/>' +
-        '<circle cx="44" cy="64" r="20" fill="#fffbeb"/>' +
-        '<path d="M0 100 Q42 70 88 96 T148 92 L148 118 L0 118 Z" fill="#3f6212"/>' +
-        '<path d="M0 112 Q60 88 118 108 L148 106 L148 124 L0 124 Z" fill="#2f4f1f"/>' +
-        '<rect y="116" width="148" height="49" fill="#0e7490"/>' +
-        '<path d="M0 120 Q70 114 148 120" stroke="#fef08a" stroke-opacity=".5" stroke-width="3" fill="none"/>' +
-        '<g stroke="#3f2a18" stroke-width="3"><line x1="26" y1="124" x2="92" y2="146"/><line x1="42" y1="128" x2="42" y2="144"/><line x1="66" y1="136" x2="66" y2="152"/><line x1="90" y1="144" x2="90" y2="158"/></g>' +
-      '</svg>';
-    })()
+    iceland: '<img src="assets/iceland.webp" alt="Iceland glacier lagoon" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">',
+    japan: '<img src="assets/japan.webp" alt="Mount Fuji at dusk" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">',
+    norway: '<img src="assets/norway.webp" alt="Lofoten aurora cabin" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">',
+    switzerland: '<img src="assets/switzerland.webp" alt="Alpine peak at sunset" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">',
+    nz: '<img src="assets/nz.webp" alt="Lake Wanaka lone tree" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block">'
   };
 
   var draggable_card = {
