@@ -145,482 +145,550 @@
   };
 
   /* ─────────────────────────────────────────────────────────────────────────
-     2. ascii_art — ASCII Art 
+     2. ascii_art — Live 3D & Image-to-ASCII Renderer
   ───────────────────────────────────────────────────────────────────────── */
   var ASCII_CHARSETS = {
-    standard: " .,:;i1tfLCG08@",
+    standard: " .:-=+*#%@",
     blocks: " ░▒▓█",
+    dots: " ·•●",
     binary: " 01",
-    dots: " ·•●"
+    minimal: " .-+#"
   };
-  var MATRIX_CHARS = "ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ";
+  var MATRIX_CHARS = "01/\\|+*=<>#";
 
   function drawAsciiArtwork(kind) {
     var c = document.createElement("canvas");
-    c.width = 300;
-    c.height = 300;
+    c.width = 320;
+    c.height = 320;
     var g = c.getContext("2d");
-    var i, grad;
+    g.fillStyle = "#000000";
+    g.fillRect(0, 0, 320, 320);
 
-    // Deep space sky
-    g.fillStyle = "#050509";
-    g.fillRect(0, 0, 300, 300);
+    if (kind === "drop") {
+      // High-contrast SerumUI split-drop emblem with arterial depth
+      var glow = g.createRadialGradient(160, 178, 18, 160, 178, 152);
+      glow.addColorStop(0, "rgba(232,96,91,0.34)");
+      glow.addColorStop(0.55, "rgba(180,28,34,0.12)");
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = glow;
+      g.fillRect(0, 0, 320, 320);
 
-    if (kind === "helmet") {
-      // Ambient crimson nebula glow behind subject
-      grad = g.createRadialGradient(160, 135, 10, 160, 135, 165);
-      grad.addColorStop(0, "rgba(225,48,60,0.42)");
-      grad.addColorStop(0.55, "rgba(120,20,50,0.18)");
-      grad.addColorStop(1, "rgba(5,5,9,0)");
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 300, 300);
-
-      for (i = 0; i < 110; i++) {
-        var sx = (i * 73.13) % 300;
-        var sy = (i * 41.77) % 235;
-        g.fillStyle = "rgba(255,255,255," + (0.15 + (i % 5) * 0.12) + ")";
-        g.fillRect(sx, sy, i % 9 === 0 ? 2 : 1.2, i % 9 === 0 ? 2 : 1.2);
-      }
-
-      // Suit shoulders
-      grad = g.createLinearGradient(40, 210, 260, 300);
-      grad.addColorStop(0, "#aeb4c0");
-      grad.addColorStop(0.45, "#5d6372");
-      grad.addColorStop(1, "#1d2029");
-      g.fillStyle = grad;
+      // Outer subtle precision ring
+      g.strokeStyle = "rgba(255,255,255,0.22)";
+      g.lineWidth = 3;
       g.beginPath();
-      g.moveTo(22, 300);
-      g.bezierCurveTo(26, 232, 66, 212, 108, 206);
-      g.lineTo(192, 206);
-      g.bezierCurveTo(234, 212, 274, 232, 278, 300);
+      g.arc(160, 170, 134, 0, Math.PI * 2);
+      g.stroke();
+
+      // Main crimson drop half
+      var dg = g.createRadialGradient(128, 150, 12, 155, 185, 145);
+      dg.addColorStop(0, "#ffffff");
+      dg.addColorStop(0.28, "#ff7a75");
+      dg.addColorStop(0.68, "#d92626");
+      dg.addColorStop(1, "#4c0b0e");
+      g.fillStyle = dg;
+      g.beginPath();
+      g.moveTo(160, 32);
+      g.bezierCurveTo(160, 32, 66, 138, 66, 200);
+      g.bezierCurveTo(66, 249, 104, 286, 151, 290);
+      g.lineTo(151, 154);
+      g.lineTo(246, 196);
+      g.bezierCurveTo(236, 138, 160, 32, 160, 32);
       g.closePath();
       g.fill();
 
-      // Chest dark panel + crimson light strip
-      g.fillStyle = "#181b24";
-      g.fillRect(105, 240, 90, 60);
-      g.fillStyle = "#ff4b52";
-      g.fillRect(116, 250, 30, 4);
-      g.fillStyle = "#cfd5e2";
-      g.fillRect(158, 250, 24, 4);
-
-      // Neck ring
-      grad = g.createLinearGradient(0, 198, 0, 226);
-      grad.addColorStop(0, "#d8dde8");
-      grad.addColorStop(0.5, "#7c8393");
-      grad.addColorStop(1, "#262a34");
-      g.fillStyle = grad;
+      // Secondary crisp silver/white shard
+      var sg = g.createLinearGradient(170, 188, 250, 286);
+      sg.addColorStop(0, "#ffffff");
+      sg.addColorStop(0.6, "#d4d4d8");
+      sg.addColorStop(1, "#52525b");
+      g.fillStyle = sg;
       g.beginPath();
-      g.roundRect(78, 196, 144, 28, 14);
-      g.fill();
-
-      // Helmet shell (bright dome -> high luminance ring)
-      grad = g.createRadialGradient(112, 86, 12, 150, 132, 108);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.32, "#e8ecf4");
-      grad.addColorStop(0.66, "#aab2c2");
-      grad.addColorStop(0.88, "#555c6d");
-      grad.addColorStop(1, "#2d3240");
-      g.fillStyle = grad;
-      g.beginPath();
-      g.arc(150, 130, 94, 0, Math.PI * 2);
-      g.fill();
-
-      // Crimson rim light on helmet edge
-      g.strokeStyle = "#ff3b47";
-      g.lineWidth = 5;
-      g.beginPath();
-      g.arc(150, 130, 90, -0.35, 1.05);
-      g.stroke();
-
-      // Visor outer bezel
-      g.fillStyle = "#1d222e";
-      g.beginPath();
-      g.ellipse(150, 136, 73, 63, 0, 0, Math.PI * 2);
-      g.fill();
-
-      // Glossy dark visor
-      grad = g.createLinearGradient(95, 82, 205, 188);
-      grad.addColorStop(0, "#141b29");
-      grad.addColorStop(0.3, "#070b14");
-      grad.addColorStop(1, "#020307");
-      g.fillStyle = grad;
-      g.beginPath();
-      g.ellipse(150, 136, 66, 56, 0, 0, Math.PI * 2);
-      g.fill();
-
-      // Visor reflection: subtle horizon glow low in visor + crisp specular highlight
-      grad = g.createLinearGradient(0, 156, 0, 188);
-      grad.addColorStop(0, "rgba(255,80,70,0.55)");
-      grad.addColorStop(0.6, "rgba(150,40,70,0.18)");
-      grad.addColorStop(1, "rgba(5,6,12,0)");
-      g.fillStyle = grad;
-      g.beginPath();
-      g.ellipse(150, 168, 50, 22, 0, 0, Math.PI);
-      g.fill();
-
-      g.strokeStyle = "rgba(255,170,150,0.75)";
-      g.lineWidth = 2.5;
-      g.beginPath();
-      g.moveTo(104, 156); g.quadraticCurveTo(150, 146, 196, 158);
-      g.stroke();
-
-      g.fillStyle = "#e9efff";
-      g.beginPath();
-      g.ellipse(128, 102, 32, 11, -0.32, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "rgba(255,255,255,0.55)";
-      g.beginPath();
-      g.ellipse(172, 108, 12, 5, 0.25, 0, Math.PI * 2);
+      g.moveTo(173, 188);
+      g.lineTo(173, 289);
+      g.bezierCurveTo(214, 283, 249, 252, 254, 220);
+      g.closePath();
       g.fill();
     } else if (kind === "orb") {
-      grad = g.createRadialGradient(150, 130, 8, 150, 130, 150);
-      grad.addColorStop(0, "rgba(255,120,80,0.5)");
-      grad.addColorStop(0.5, "rgba(140,30,70,0.2)");
-      grad.addColorStop(1, "rgba(5,5,9,0)");
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 300, 300);
+      // Shaded planetary orb with tilted double orbital ring
+      var bgGlow = g.createRadialGradient(160, 160, 30, 160, 160, 155);
+      bgGlow.addColorStop(0, "rgba(224,36,36,0.22)");
+      bgGlow.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = bgGlow;
+      g.fillRect(0, 0, 320, 320);
 
-      // Orbital rings
+      // Back ring arc
       g.save();
-      g.translate(150, 130);
-      g.rotate(-0.36);
-      g.strokeStyle = "rgba(255,214,170,0.85)";
-      g.lineWidth = 3;
-      g.beginPath(); g.ellipse(0, 0, 128, 30, 0, 0, Math.PI * 2); g.stroke();
-      g.strokeStyle = "rgba(255,90,90,0.5)";
-      g.lineWidth = 1.5;
-      g.beginPath(); g.ellipse(0, 0, 104, 22, 0, 0, Math.PI * 2); g.stroke();
+      g.translate(160, 160);
+      g.rotate(-0.42);
+      g.strokeStyle = "rgba(255,255,255,0.42)";
+      g.lineWidth = 7;
+      g.beginPath();
+      g.ellipse(0, 0, 138, 36, 0, Math.PI, Math.PI * 2);
+      g.stroke();
       g.restore();
 
-      // Radiant orb
-      grad = g.createRadialGradient(134, 112, 4, 150, 130, 64);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.32, "#ffe9c9");
-      grad.addColorStop(0.62, "#ff7a45");
-      grad.addColorStop(0.9, "#c81e3c");
-      grad.addColorStop(1, "#5c0f2b");
-      g.fillStyle = grad;
-      g.beginPath(); g.arc(150, 130, 62, 0, Math.PI * 2); g.fill();
-
-      // Moon
-      g.fillStyle = "#f4f1ff";
-      g.beginPath(); g.arc(248, 44, 15, 0, Math.PI * 2); g.fill();
-
-      // Horizon mountains
-      g.fillStyle = "#151022";
+      // Sphere body
+      var sp = g.createRadialGradient(124, 118, 10, 160, 160, 96);
+      sp.addColorStop(0, "#ffffff");
+      sp.addColorStop(0.24, "#ffd1cf");
+      sp.addColorStop(0.55, "#c93b41");
+      sp.addColorStop(0.84, "#360c13");
+      sp.addColorStop(1, "#090406");
+      g.fillStyle = sp;
       g.beginPath();
-      g.moveTo(0, 236); g.lineTo(44, 196); g.lineTo(86, 224); g.lineTo(132, 202);
-      g.lineTo(176, 232); g.lineTo(224, 190); g.lineTo(272, 218); g.lineTo(300, 206);
-      g.lineTo(300, 300); g.lineTo(0, 300); g.closePath();
+      g.arc(160, 160, 88, 0, Math.PI * 2);
       g.fill();
-      g.strokeStyle = "rgba(255,150,120,0.75)";
-      g.lineWidth = 2;
+
+      // Front ring arc
+      g.save();
+      g.translate(160, 160);
+      g.rotate(-0.42);
+      g.strokeStyle = "#ffffff";
+      g.lineWidth = 9;
       g.beginPath();
-      g.moveTo(0, 236); g.lineTo(44, 196); g.lineTo(86, 224); g.lineTo(132, 202);
+      g.ellipse(0, 0, 138, 36, 0, 0, Math.PI);
       g.stroke();
-      g.beginPath(); g.moveTo(176, 232); g.lineTo(224, 190); g.lineTo(272, 218); g.stroke();
-
-      // Reflective sea
-      grad = g.createLinearGradient(0, 244, 0, 300);
-      grad.addColorStop(0, "#2b1628");
-      grad.addColorStop(1, "#07070d");
-      g.fillStyle = grad;
-      g.fillRect(0, 244, 300, 56);
-      g.fillStyle = "rgba(255,150,100,0.55)";
-      for (i = 0; i < 14; i++) {
-        var w = 46 - i * 2.4;
-        g.fillRect(150 - w / 2, 248 + i * 3.6, w, 1.8);
-      }
-    } else {
-      // Crimson Peak under bright moon
-      grad = g.createLinearGradient(0, 0, 0, 300);
-      grad.addColorStop(0, "#090d1f");
-      grad.addColorStop(0.6, "#2d1530");
-      grad.addColorStop(1, "#0c0a14");
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 300, 300);
-
-      grad = g.createRadialGradient(228, 62, 10, 228, 62, 90);
-      grad.addColorStop(0, "rgba(255,230,220,0.5)");
-      grad.addColorStop(1, "rgba(255,120,120,0)");
-      g.fillStyle = grad;
-      g.fillRect(120, 0, 180, 170);
-      g.fillStyle = "#fff6f0";
-      g.beginPath(); g.arc(228, 62, 28, 0, Math.PI * 2); g.fill();
-
-      // Far ridge
-      g.fillStyle = "#3b2447";
-      g.beginPath();
-      g.moveTo(0, 210); g.lineTo(58, 150); g.lineTo(104, 186); g.lineTo(192, 132);
-      g.lineTo(268, 184); g.lineTo(300, 164); g.lineTo(300, 300); g.lineTo(0, 300);
-      g.closePath(); g.fill();
-
-      // Main lit face (bright crimson snow -> dense chars)
-      grad = g.createLinearGradient(120, 60, 160, 270);
-      grad.addColorStop(0, "#fff0ea");
-      grad.addColorStop(0.4, "#ff8c78");
-      grad.addColorStop(1, "#a52a45");
-      g.fillStyle = grad;
-      g.beginPath();
-      g.moveTo(150, 52); g.lineTo(248, 262); g.lineTo(150, 282); g.lineTo(64, 252);
-      g.closePath(); g.fill();
-
-      // Shadow face
-      g.fillStyle = "#1d1830";
-      g.beginPath();
-      g.moveTo(150, 52); g.lineTo(124, 148); g.lineTo(144, 186); g.lineTo(118, 262);
-      g.lineTo(64, 252); g.closePath(); g.fill();
-
-      // Foreground dark slopes
-      g.fillStyle = "#0d0b17";
-      g.beginPath();
-      g.moveTo(0, 268); g.lineTo(92, 226); g.lineTo(182, 268); g.lineTo(256, 232); g.lineTo(300, 250);
-      g.lineTo(300, 300); g.lineTo(0, 300); g.closePath(); g.fill();
+      g.restore();
     }
     return c;
   }
 
+  function crimsonColor(lum, invert) {
+    var v = invert ? (1 - lum) : lum;
+    var r, g, b;
+    if (v < 0.35) {
+      var t = v / 0.35;
+      r = Math.round(72 + t * 145);
+      g = Math.round(14 + t * 26);
+      b = Math.round(18 + t * 26);
+    } else if (v < 0.72) {
+      var t2 = (v - 0.35) / 0.37;
+      r = Math.round(217 + t2 * 31);
+      g = Math.round(40 + t2 * 88);
+      b = Math.round(44 + t2 * 80);
+    } else {
+      var t3 = (v - 0.72) / 0.28;
+      r = Math.round(248 + t3 * 7);
+      g = Math.round(128 + t3 * 120);
+      b = Math.round(124 + t3 * 124);
+    }
+    // Quantize to group color spans cleanly
+    r = Math.min(255, Math.round(r / 16) * 16);
+    g = Math.min(255, Math.round(g / 16) * 16);
+    b = Math.min(255, Math.round(b / 16) * 16);
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+
+  function monoColor(lum, invert) {
+    var v = invert ? (1 - lum) : lum;
+    var c = Math.min(255, Math.max(52, Math.round((0.28 + v * 0.72) * 255)));
+    c = Math.min(255, Math.round(c / 16) * 16);
+    return "rgb(" + c + "," + c + "," + c + ")";
+  }
+
   var ascii_art = {
     html: function () {
-      var charBtns = ["standard", "blocks", "binary", "dots"].map(function (k) {
-        var label = k.charAt(0).toUpperCase() + k.slice(1);
-        return '<button type="button" class="rv-pill-btn' + (k === "standard" ? " rv-on" : "") + '" data-cs="' + k + '">' + label + '</button>';
+      var charBtns = [["standard", "ASCII"], ["blocks", "Blocks"], ["dots", "Dots"], ["binary", "Binary"], ["minimal", "Minimal"]].map(function (pair) {
+        return '<button type="button" class="rv-pill-btn' + (pair[0] === "standard" ? " rv-on" : "") + '" data-cs="' + pair[0] + '">' + pair[1] + '</button>';
       }).join("");
-      var animBtns = ["fade", "typewriter", "matrix"].map(function (a) {
-        var label = a.charAt(0).toUpperCase() + a.slice(1);
-        return '<button type="button" class="rv-pill-btn' + (a === "fade" ? " rv-on" : "") + '" data-anim="' + a + '">' + label + '</button>';
-      }).join("");
-      var artBtns = [["helmet", "Helmet"], ["orb", "Orb"], ["peak", "Peak"]].map(function (pair, i) {
+      var artBtns = [["torus", "Torus 3D"], ["drop", "Serum"], ["orb", "Orb"], ["wave", "Wave"]].map(function (pair, i) {
         return '<button type="button" class="rv-pill-btn' + (i === 0 ? " rv-on" : "") + '" data-art="' + pair[0] + '">' + pair[1] + '</button>';
       }).join("");
+      var palBtns = [["crimson", "Crimson"], ["mono", "Mono"], ["rgb", "RGB"]].map(function (pair, i) {
+        return '<button type="button" class="rv-pill-btn' + (i === 0 ? " rv-on" : "") + '" data-pal="' + pair[0] + '">' + pair[1] + '</button>';
+      }).join("");
+      var animBtns = [["live", "Live"], ["fade", "Fade"], ["typewriter", "Type"], ["matrix", "Matrix"]].map(function (pair, i) {
+        return '<button type="button" class="rv-pill-btn' + (i === 0 ? " rv-on" : "") + '" data-anim="' + pair[0] + '">' + pair[1] + '</button>';
+      }).join("");
+
       return '<div class="stage-inner rv-tilt-stage" id="d">' +
-        '<div class="rv-ascii-frame">' +
+        '<div class="rv-ascii-frame" data-frame>' +
           '<div class="rv-ascii-hd">' +
-            '<span class="rv-ascii-hd-l"><span class="rv-ascii-dots"><i></i><i></i><i></i></span><span>ascii-art · resolution 76</span></span>' +
-            '<span data-meta>standard · fade</span>' +
+            '<span class="rv-ascii-hd-l"><b>ASCII</b><span data-meta>TORUS 3D · 78×30</span></span>' +
+            '<span class="rv-ascii-hd-r">' +
+              '<button type="button" class="rv-ascii-act" data-upload>Upload</button>' +
+              '<button type="button" class="rv-ascii-act" data-copy>Copy</button>' +
+              '<input type="file" accept="image/*" class="rv-ascii-file" data-file>' +
+            '</span>' +
           '</div>' +
-          '<div class="rv-ascii-viewport"><pre class="rv-ascii-pre" data-pre></pre><div class="rv-ascii-scan"></div></div>' +
+          '<div class="rv-ascii-viewport" data-vp>' +
+            '<pre class="rv-ascii-pre" data-pre></pre>' +
+            '<div class="rv-ascii-scan"></div>' +
+            '<div class="rv-ascii-drop-hint">Drop image to convert to ASCII</div>' +
+          '</div>' +
         '</div>' +
         '<div class="rv-ascii-controls">' +
-          '<div class="rv-ctrl-row"><span class="rv-ctrl-label">Charset</span>' + charBtns +
-            '<span style="width:6px"></span><button type="button" class="rv-pill-btn" data-color>Colored</button></div>' +
-          '<div class="rv-ctrl-row"><span class="rv-ctrl-label">Anim</span>' + animBtns +
-            '<span style="width:6px"></span><span class="rv-ctrl-label">Src</span>' + artBtns + '</div>' +
+          '<div class="rv-ctrl-row">' + artBtns + '<span class="rv-ascii-sep"></span>' + palBtns + '<span class="rv-ascii-sep"></span><button type="button" class="rv-pill-btn" data-invert>Invert</button></div>' +
+          '<div class="rv-ctrl-row">' + charBtns + '<span class="rv-ascii-sep"></span>' + animBtns + '</div>' +
         '</div>' +
-        '<div class="rv-out mono" data-out>Luminance → " .,:;i1tfLCG08@" · hover buttons to replay</div>' +
+        '<div class="rv-out mono" data-out>Move cursor to tilt 3D torus · drop or upload any image to convert locally</div>' +
       '</div>';
     },
     mount: function (d, out) {
       var lc = makeLifecycle(d);
+      var frame = d.querySelector("[data-frame]");
+      var vp = d.querySelector("[data-vp]");
       var pre = d.querySelector("[data-pre]");
       var meta = d.querySelector("[data-meta]");
-      var COLS = 76;
-      var ROWS = 44;
+      var fileInp = d.querySelector("[data-file]");
+      var copyBtn = d.querySelector("[data-copy]");
+      var uploadBtn = d.querySelector("[data-upload]");
+      var invertBtn = d.querySelector("[data-invert]");
+
+      var COLS = 78;
+      var ROWS = 30;
       var sampleCanvas = document.createElement("canvas");
       sampleCanvas.width = COLS;
       sampleCanvas.height = ROWS;
       var sctx = sampleCanvas.getContext("2d", { willReadFrequently: true });
       var arts = {
-        helmet: drawAsciiArtwork("helmet"),
-        orb: drawAsciiArtwork("orb"),
-        peak: drawAsciiArtwork("peak")
+        drop: drawAsciiArtwork("drop"),
+        orb: drawAsciiArtwork("orb")
       };
 
-      var state = { cs: "standard", anim: "fade", art: "helmet", colored: false };
-      var grid = []; // flat cells: { ch, lum, cr, cg, cb }
+      var state = {
+        cs: "standard",
+        anim: "live",
+        art: "torus",
+        pal: "crimson",
+        invert: false,
+        customImg: null
+      };
+
+      var grid = new Array(COLS * ROWS);
+      var zbuf = new Float32Array(COLS * ROWS);
       var raf = 0;
-      var fadeRows = null;
+      var angleA = 0.65;
+      var angleB = 0.25;
+      var pointerX = 0;
+      var pointerY = 0;
+      var lastFrame = 0;
+      var plainCache = "";
 
-      function resample() {
-        sctx.drawImage(arts[state.art], 0, 0, 300, 300, 0, 0, COLS, ROWS);
-        var data = sctx.getImageData(0, 0, COLS, ROWS).data;
+      function pickChar(lum) {
         var chars = ASCII_CHARSETS[state.cs];
-        var n = chars.length;
-        grid = new Array(COLS * ROWS);
-        for (var i = 0; i < COLS * ROWS; i++) {
-          var r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
-          var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          lum = Math.pow(lum, 0.92);
-          var idx = Math.min(n - 1, Math.max(0, Math.round(lum * (n - 1))));
-          grid[i] = { ch: lum < 0.045 ? " " : chars[idx], r: r, g: g, b: b, lum: lum };
+        var v = state.invert ? (1 - lum) : lum;
+        if (v < 0.08) return " ";
+        var norm = (v - 0.08) / 0.92;
+        var idx = Math.min(chars.length - 1, Math.max(0, Math.round(norm * (chars.length - 1))));
+        return chars[idx];
+      }
+
+      function cellColor(cell) {
+        if (state.pal === "mono") return monoColor(cell.lum, state.invert);
+        if (state.pal === "rgb" && cell.hasRgb) {
+          var r = Math.min(255, Math.round(cell.r * 1.12 + 12));
+          var g = Math.min(255, Math.round(cell.g * 1.12 + 12));
+          var b = Math.min(255, Math.round(cell.b * 1.12 + 12));
+          r = Math.min(255, Math.round(r / 16) * 16);
+          g = Math.min(255, Math.round(g / 16) * 16);
+          b = Math.min(255, Math.round(b / 16) * 16);
+          return "rgb(" + r + "," + g + "," + b + ")";
         }
+        return crimsonColor(cell.lum, state.invert);
       }
 
-      function baseRgb(cell) {
-        if (!state.colored) return "242,215,213";
-        var r = Math.min(255, Math.round(cell.r * 1.15 + 18));
-        var g = Math.min(255, Math.round(cell.g * 1.15 + 18));
-        var b = Math.min(255, Math.round(cell.b * 1.15 + 18));
-        // quantize slightly so adjacent cells merge into longer runs
-        r = Math.round(r / 16) * 16; if (r > 255) r = 255;
-        g = Math.round(g / 16) * 16; if (g > 255) g = 255;
-        b = Math.round(b / 16) * 16; if (b > 255) b = 255;
-        return r + "," + g + "," + b;
-      }
-
-      function renderStatic() {
-        if (raf) { cancelAnimationFrame(raf); raf = 0; }
-        fadeRows = null;
-        pre.innerHTML = buildStaticHTML();
-      }
-
-      // Single pass builder with run-length color grouping
-      function buildStaticHTML() {
-        var outHtml = "";
+      function buildHTML(limitFront, matrixProg, matrixSeeds, frameNo) {
+        var html = "";
+        var plain = [];
         for (var y = 0; y < ROWS; y++) {
-          var curColor = null, buf = "";
+          var curColor = null;
+          var buf = "";
+          var prow = "";
           for (var x = 0; x < COLS; x++) {
-            var cell = grid[y * COLS + x];
-            var col = cell.ch === " " ? null : "rgb(" + baseRgb(cell) + ")";
+            var idx = y * COLS + x;
+            var cell = grid[idx];
+            var ch = cell.ch;
+            var col = null;
+
+            if (limitFront !== null) {
+              if (idx >= limitFront) { ch = " "; }
+              else if (ch !== " ") { col = idx > limitFront - 42 ? "rgb(255,255,255)" : cellColor(cell); }
+            } else if (matrixProg !== null) {
+              var s = matrixSeeds[idx];
+              if (matrixProg >= s.lock) {
+                col = ch === " " ? null : cellColor(cell);
+              } else if (matrixProg >= s.start) {
+                if (ch === " ") { col = null; }
+                else {
+                  ch = MATRIX_CHARS[((idx * 31 + frameNo * 17) >>> 0) % MATRIX_CHARS.length];
+                  col = "rgb(255,95,90)";
+                }
+              } else {
+                ch = " ";
+              }
+            } else {
+              col = ch === " " ? null : cellColor(cell);
+            }
+
+            prow += ch;
             if (col !== curColor) {
-              if (buf) outHtml += curColor ? '<span style="color:' + curColor + '">' + buf + '</span>' : buf;
+              if (buf) html += curColor ? '<span style="color:' + curColor + '">' + buf + '</span>' : buf;
               buf = "";
               curColor = col;
             }
-            buf += cell.ch;
+            buf += ch;
           }
-          if (buf) outHtml += curColor ? '<span style="color:' + curColor + '">' + buf + '</span>' : buf;
-          if (y < ROWS - 1) outHtml += "\n";
+          if (buf) html += curColor ? '<span style="color:' + curColor + '">' + buf + '</span>' : buf;
+          plain.push(prow);
+          if (y < ROWS - 1) html += "\n";
         }
-        return outHtml;
+        plainCache = plain.join("\n");
+        return html;
       }
 
-      function playAnimation(kind) {
-        if (raf) { cancelAnimationFrame(raf); raf = 0; }
-        fadeRows = null;
-        if (kind === "fade") {
-          pre.innerHTML = buildStaticHTML();
-          // Wrap each row's HTML into a display:block span for GPU-accelerated stagger fade
-          var rowHTMLs = [];
-          for (var y = 0; y < ROWS; y++) {
-            var curColor = null, buf = "", rh = "";
-            for (var x = 0; x < COLS; x++) {
-              var cell = grid[y * COLS + x];
-              var col = cell.ch === " " ? null : "rgb(" + baseRgb(cell) + ")";
-              if (col !== curColor) {
-                if (buf) rh += curColor ? '<span style="color:' + curColor + '">' + buf + '</span>' : buf;
-                buf = ""; curColor = col;
-              }
-              buf += cell.ch;
+      function computeTorus(A, B) {
+        for (var i = 0; i < COLS * ROWS; i++) {
+          zbuf[i] = 0;
+          grid[i] = { ch: " ", lum: 0, r: 0, g: 0, b: 0, hasRgb: false };
+        }
+        var cA = Math.cos(A), sA = Math.sin(A);
+        var cB = Math.cos(B), sB = Math.sin(B);
+        var R1 = 1.0, R2 = 2.15, K2 = 5.1;
+        var K1y = ROWS * 0.98;
+        var K1x = K1y * 1.24; // exact monospace cell aspect compensation
+
+        for (var theta = 0; theta < 6.283; theta += 0.085) {
+          var ct = Math.cos(theta), st = Math.sin(theta);
+          for (var phi = 0; phi < 6.283; phi += 0.032) {
+            var cp = Math.cos(phi), sp = Math.sin(phi);
+            var cx = R2 + R1 * ct;
+            var cy = R1 * st;
+            var x = cx * (cB * cp + sA * sB * sp) - cy * cA * sB;
+            var y = cx * (sB * cp - sA * cB * sp) + cy * cA * cB;
+            var z = K2 + cA * cx * sp + cy * sA;
+            var ooz = 1 / z;
+            var xp = Math.floor(COLS / 2 + K1x * ooz * x);
+            var yp = Math.floor(ROWS / 2 - K1y * ooz * y * 0.78);
+            if (xp < 0 || xp >= COLS || yp < 0 || yp >= ROWS) continue;
+            var idx = yp * COLS + xp;
+            if (ooz > zbuf[idx]) {
+              zbuf[idx] = ooz;
+              // Diffuse + subtle Phong highlight
+              var nx = cp * ct * cB - cA * ct * sp * sB - sA * st * sB;
+              var ny = cp * ct * sB + cA * ct * sp * cB + sA * st * cB;
+              var nz = -cA * ct * sp + sA * st;
+              var L = cp * ct * sB - cA * ct * sp - sA * st + cB * (cA * st - ct * sA * sp);
+              var rawL = Math.max(0, (L + 0.15) / 1.62);
+              var lum = Math.max(0.08, Math.min(1, Math.pow(rawL, 1.55)));
+              var spec = Math.pow(Math.max(0, (nx * -0.25 + ny * -0.5 + nz * -0.82)), 8) * 0.38;
+              lum = Math.min(1, lum + spec);
+              // RGB gradient across surface if RGB mode selected
+              var cr = Math.round(180 + 75 * (0.5 + 0.5 * st));
+              var cg = Math.round(52 + 160 * (0.5 + 0.5 * cp));
+              var cb = Math.round(96 + 150 * lum);
+              grid[idx] = { ch: pickChar(lum), lum: lum, r: cr, g: cg, b: cb, hasRgb: true };
             }
-            if (buf) rh += curColor ? '<span style="color:' + curColor + '">' + buf + '</span>' : buf;
-            rowHTMLs.push('<span style="display:block;opacity:0">' + rh + '</span>');
           }
-          pre.innerHTML = rowHTMLs.join("");
-          fadeRows = Array.prototype.slice.call(pre.children);
-          var delays = fadeRows.map(function (_, ri) { return (ri / ROWS) * 380 + Math.random() * 220; });
+        }
+      }
+
+      function computeWave(t) {
+        for (var y = 0; y < ROWS; y++) {
+          var ny = (y / ROWS - 0.5) * 2.0;
+          for (var x = 0; x < COLS; x++) {
+            var nx = (x / COLS - 0.5) * 2.0 * 1.45;
+            var dist = Math.hypot(nx - pointerX * 0.6, ny - pointerY * 0.5);
+            var h = Math.sin(dist * 7.2 - t * 2.8) * Math.exp(-dist * 0.65);
+            var ridge = Math.cos(nx * 2.8 + t * 1.2) * Math.sin(ny * 3.1 - t * 0.9) * 0.32;
+            var lum = Math.max(0, Math.min(1, (h + ridge + 0.58) / 1.42));
+            if (dist > 1.72) lum *= Math.max(0, 1 - (dist - 1.72) * 2.4);
+            var idx = y * COLS + x;
+            var cr = Math.round(120 + lum * 135);
+            var cg = Math.round(40 + Math.sin(dist * 4 - t) * 55 + lum * 90);
+            var cb = Math.round(90 + (1 - lum) * 120 + lum * 55);
+            grid[idx] = { ch: pickChar(lum), lum: lum, r: cr, g: cg, b: cb, hasRgb: true };
+          }
+        }
+      }
+
+      function sampleStatic(sourceCanvasOrImg) {
+        sctx.fillStyle = "#000000";
+        sctx.fillRect(0, 0, COLS, ROWS);
+        var sw = sourceCanvasOrImg.width || 320;
+        var sh = sourceCanvasOrImg.height || 320;
+        // Account for monospace char aspect (~0.62 width/height) so circles stay circular
+        var charAspect = 0.62;
+        var targetAspect = (COLS * charAspect) / ROWS;
+        var srcAspect = sw / sh;
+        var dw = COLS, dh = ROWS, dx = 0, dy = 0;
+        if (srcAspect > targetAspect) {
+          dh = (COLS * charAspect) / srcAspect;
+          dy = (ROWS - dh) / 2;
+        } else {
+          dw = (ROWS * srcAspect) / charAspect;
+          dx = (COLS - dw) / 2;
+        }
+        sctx.drawImage(sourceCanvasOrImg, 0, 0, sw, sh, dx, dy, dw, dh);
+        var data = sctx.getImageData(0, 0, COLS, ROWS).data;
+        for (var i = 0; i < COLS * ROWS; i++) {
+          var r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2];
+          var lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          lum = Math.pow(lum, 0.9);
+          grid[i] = { ch: pickChar(lum), lum: lum, r: r, g: g, b: b, hasRgb: true };
+        }
+      }
+
+      function resampleCurrent() {
+        if (state.art === "torus") computeTorus(angleA, angleB);
+        else if (state.art === "wave") computeWave(lastFrame * 0.001);
+        else if (state.art === "custom" && state.customImg) sampleStatic(state.customImg);
+        else sampleStatic(arts[state.art] || arts.drop);
+      }
+
+      function updateMeta() {
+        var name = state.art === "custom" ? "CUSTOM" : (state.art === "torus" ? "TORUS 3D" : state.art.toUpperCase());
+        meta.textContent = name + " · " + COLS + "×" + ROWS + " · " + state.pal.toUpperCase();
+      }
+
+      function stopLoop() {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      }
+
+      function startMode(mode) {
+        stopLoop();
+        updateMeta();
+        if (mode === "live" && (state.art === "torus" || state.art === "wave")) {
+          var tickLive = function (now) {
+            if (now - lastFrame >= 33) {
+              lastFrame = now;
+              if (state.art === "torus") {
+                angleA += 0.032 + pointerY * 0.015;
+                angleB += 0.018 + pointerX * 0.018;
+                computeTorus(angleA, angleB);
+              } else {
+                computeWave(now * 0.001);
+              }
+              pre.innerHTML = buildHTML(null, null, null, 0);
+            }
+            raf = requestAnimationFrame(tickLive);
+          };
+          raf = requestAnimationFrame(tickLive);
+          return;
+        }
+
+        resampleCurrent();
+        if (mode === "fade") {
+          pre.innerHTML = buildHTML(null, null, null, 0);
+          var lines = pre.innerHTML.split("\n");
+          pre.innerHTML = lines.map(function (ln) { return '<span style="display:block;opacity:0">' + ln + '</span>'; }).join("");
+          var rows = Array.prototype.slice.call(pre.children);
+          var delays = rows.map(function (_, ri) { return (ri / ROWS) * 320 + Math.random() * 140; });
           var t0 = performance.now();
           var stepFade = function (now) {
-            var el = now - t0;
-            var allDone = true;
-            for (var i = 0; i < fadeRows.length; i++) {
-              var p = (el - delays[i]) / 520;
-              if (p < 1) allDone = false;
-              if (p <= 0) { fadeRows[i].style.opacity = "0"; continue; }
-              var a = p >= 1 ? 1 : (1 - Math.pow(1 - p, 3));
-              fadeRows[i].style.opacity = a.toFixed(3);
+            var el = now - t0, done = true;
+            for (var i = 0; i < rows.length; i++) {
+              var p = (el - delays[i]) / 380;
+              if (p < 1) done = false;
+              rows[i].style.opacity = p <= 0 ? "0" : (p >= 1 ? "1" : (1 - Math.pow(1 - p, 3)).toFixed(3));
             }
-            if (!allDone) raf = requestAnimationFrame(stepFade);
-            else { raf = 0; fadeRows = null; renderStatic(); }
+            if (!done) raf = requestAnimationFrame(stepFade);
+            else { raf = 0; pre.innerHTML = buildHTML(null, null, null, 0); }
           };
           raf = requestAnimationFrame(stepFade);
-        } else if (kind === "typewriter") {
-          var total = COLS * ROWS;
-          var t1 = performance.now();
-          var dur = 1100;
+        } else if (mode === "typewriter") {
+          var total = COLS * ROWS, t1 = performance.now();
           var stepTw = function (now) {
-            var p = Math.min(1, (now - t1) / dur);
-            var front = Math.floor(p * (total + 30));
-            var html = "";
-            for (var y = 0; y < ROWS; y++) {
-              var curC = null, b = "";
-              for (var x = 0; x < COLS; x++) {
-                var idx = y * COLS + x;
-                var c = grid[idx];
-                var ch = idx < front ? c.ch : " ";
-                var col = null;
-                if (idx < front && ch !== " ") {
-                  col = idx > front - 45 ? "rgb(255,90,90)" : "rgb(" + baseRgb(c) + ")";
-                }
-                if (col !== curC) {
-                  if (b) html += curC ? '<span style="color:' + curC + '">' + b + '</span>' : b;
-                  b = ""; curC = col;
-                }
-                b += ch;
-              }
-              if (b) html += curC ? '<span style="color:' + curC + '">' + b + '</span>' : b;
-              if (y < ROWS - 1) html += "\n";
-            }
-            pre.innerHTML = html;
+            var p = Math.min(1, (now - t1) / 900);
+            pre.innerHTML = buildHTML(Math.floor(p * (total + 30)), null, null, 0);
             if (p < 1) raf = requestAnimationFrame(stepTw);
-            else { raf = 0; renderStatic(); }
+            else { raf = 0; pre.innerHTML = buildHTML(null, null, null, 0); }
           };
           raf = requestAnimationFrame(stepTw);
-        } else {
-          // Matrix: katakana scramble resolving into luminance glyphs
-          var seed = new Array(totalLen());
-          function totalLen() { return COLS * ROWS; }
-          for (var k = 0; k < seed.length; k++) {
-            var h = ((k * 2654435761) >>> 0) % 10000 / 10000;
-            var start = ((k % COLS) / COLS) * 0.22 + ((k / COLS | 0) / ROWS) * 0.18 + h * 0.2;
-            seed[k] = { start: start, lock: Math.min(0.94, start + 0.24 + (1 - h) * 0.26) };
+        } else if (mode === "matrix") {
+          var seeds = new Array(COLS * ROWS);
+          for (var k = 0; k < seeds.length; k++) {
+            var h = (((k * 2654435761) >>> 0) % 10000) / 10000;
+            var st = ((k % COLS) / COLS) * 0.22 + ((k / COLS | 0) / ROWS) * 0.16 + h * 0.2;
+            seeds[k] = { start: st, lock: Math.min(0.95, st + 0.24 + (1 - h) * 0.24) };
           }
           var t2 = performance.now();
-          var mDur = 1250;
           var stepMx = function (now) {
-            var p = Math.min(1, (now - t2) / mDur);
-            var frameNo = Math.floor((now - t2) / 45);
-            var html = "";
-            for (var y = 0; y < ROWS; y++) {
-              var curC = null, b = "";
-              for (var x = 0; x < COLS; x++) {
-                var idx = y * COLS + x;
-                var cell = grid[idx];
-                var s = seed[idx];
-                var ch, col;
-                if (p >= s.lock) {
-                  ch = cell.ch;
-                  col = ch === " " ? null : "rgb(" + baseRgb(cell) + ")";
-                } else if (p >= s.start) {
-                  if (cell.ch === " ") { ch = " "; col = null; }
-                  else {
-                    var mh = (idx * 31 + frameNo * 17) >>> 0;
-                    ch = MATRIX_CHARS[mh % MATRIX_CHARS.length];
-                    col = "rgb(74,222,128)";
-                  }
-                } else {
-                  ch = " ";
-                  col = null;
-                }
-                if (col !== curC) {
-                  if (b) html += curC ? '<span style="color:' + curC + '">' + b + '</span>' : b;
-                  b = ""; curC = col;
-                }
-                b += ch;
-              }
-              if (b) html += curC ? '<span style="color:' + curC + '">' + b + '</span>' : b;
-              if (y < ROWS - 1) html += "\n";
-            }
-            pre.innerHTML = html;
+            var p = Math.min(1, (now - t2) / 1150);
+            pre.innerHTML = buildHTML(null, p, seeds, Math.floor((now - t2) / 45));
             if (p < 1) raf = requestAnimationFrame(stepMx);
-            else { raf = 0; renderStatic(); }
+            else { raf = 0; pre.innerHTML = buildHTML(null, null, null, 0); }
           };
           raf = requestAnimationFrame(stepMx);
+        } else {
+          pre.innerHTML = buildHTML(null, null, null, 0);
         }
-        meta.textContent = state.cs + " · " + kind + (state.colored ? " · colored" : "");
       }
 
-      lc.add(function () { if (raf) cancelAnimationFrame(raf); fadeRows = null; });
+      function loadFile(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            state.customImg = img;
+            state.art = "custom";
+            d.querySelectorAll("[data-art]").forEach(function (b) { b.classList.remove("rv-on"); });
+            startMode(state.anim === "live" ? "fade" : state.anim);
+            out("ascii-art: loaded custom image (" + img.width + "×" + img.height + ")");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
 
+      lc.add(stopLoop);
+
+      lc.on(vp, "pointermove", function (e) {
+        var r = vp.getBoundingClientRect();
+        pointerX = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+        pointerY = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+      });
+      lc.on(vp, "pointerleave", function () { pointerX = 0; pointerY = 0; });
+
+      lc.on(uploadBtn, "click", function () { fileInp.click(); });
+      lc.on(fileInp, "change", function () { if (fileInp.files && fileInp.files[0]) loadFile(fileInp.files[0]); });
+
+      lc.on(frame, "dragover", function (e) { e.preventDefault(); frame.classList.add("is-drop"); });
+      lc.on(frame, "dragleave", function () { frame.classList.remove("is-drop"); });
+      lc.on(frame, "drop", function (e) {
+        e.preventDefault();
+        frame.classList.remove("is-drop");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+      });
+
+      lc.on(copyBtn, "click", function () {
+        if (navigator.clipboard && plainCache) {
+          navigator.clipboard.writeText(plainCache).then(function () {
+            var old = copyBtn.textContent;
+            copyBtn.textContent = "Copied";
+            setTimeout(function () { copyBtn.textContent = old; }, 1200);
+          }).catch(function () {});
+        }
+      });
+
+      d.querySelectorAll("[data-art]").forEach(function (btn) {
+        lc.on(btn, "click", function () {
+          d.querySelectorAll("[data-art]").forEach(function (b) { b.classList.remove("rv-on"); });
+          btn.classList.add("rv-on");
+          state.art = btn.getAttribute("data-art");
+          startMode(state.anim);
+          out("ascii-art: source=" + state.art);
+        });
+      });
+      d.querySelectorAll("[data-pal]").forEach(function (btn) {
+        lc.on(btn, "click", function () {
+          d.querySelectorAll("[data-pal]").forEach(function (b) { b.classList.remove("rv-on"); });
+          btn.classList.add("rv-on");
+          state.pal = btn.getAttribute("data-pal");
+          if (state.anim === "live" && (state.art === "torus" || state.art === "wave")) updateMeta();
+          else { startMode("static"); }
+          out("ascii-art: palette=" + state.pal);
+        });
+      });
       d.querySelectorAll("[data-cs]").forEach(function (btn) {
         lc.on(btn, "click", function () {
           d.querySelectorAll("[data-cs]").forEach(function (b) { b.classList.remove("rv-on"); });
           btn.classList.add("rv-on");
           state.cs = btn.getAttribute("data-cs");
-          resample();
-          playAnimation(state.anim);
-          out("ascii-art: charset=" + state.cs + " · cols=" + COLS);
+          startMode(state.anim === "live" && (state.art === "torus" || state.art === "wave") ? "live" : "static");
+          out("ascii-art: charset=" + state.cs);
         });
       });
       d.querySelectorAll("[data-anim]").forEach(function (btn) {
@@ -628,31 +696,18 @@
           d.querySelectorAll("[data-anim]").forEach(function (b) { b.classList.remove("rv-on"); });
           btn.classList.add("rv-on");
           state.anim = btn.getAttribute("data-anim");
-          playAnimation(state.anim);
-          out("ascii-art: animationStyle=\"" + state.anim + "\" replaying");
+          startMode(state.anim);
+          out("ascii-art: anim=" + state.anim);
         });
       });
-      d.querySelectorAll("[data-art]").forEach(function (btn) {
-        lc.on(btn, "click", function () {
-          d.querySelectorAll("[data-art]").forEach(function (b) { b.classList.remove("rv-on"); });
-          btn.classList.add("rv-on");
-          state.art = btn.getAttribute("data-art");
-          resample();
-          playAnimation(state.anim);
-          out("ascii-art: source=\"" + state.art + "\" · luminance resampled");
-        });
-      });
-      var colorBtn = d.querySelector("[data-color]");
-      lc.on(colorBtn, "click", function () {
-        state.colored = !state.colored;
-        colorBtn.classList.toggle("rv-on", state.colored);
-        renderStatic();
-        meta.textContent = state.cs + " · static" + (state.colored ? " · colored" : "");
-        out("ascii-art: colored=" + state.colored + " (" + (state.colored ? "per-pixel sampled RGB" : "monochrome #f2d7d5") + ")");
+      lc.on(invertBtn, "click", function () {
+        state.invert = !state.invert;
+        invertBtn.classList.toggle("rv-on", state.invert);
+        startMode(state.anim === "live" && (state.art === "torus" || state.art === "wave") ? "live" : "static");
+        out("ascii-art: invert=" + state.invert);
       });
 
-      resample();
-      playAnimation("fade");
+      startMode("live");
       return lc.finish();
     }
   };
