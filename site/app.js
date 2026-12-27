@@ -407,66 +407,111 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
 
     return `
       <!-- ══════════════ 00 · CENTERED EDITORIAL HERO + 5-CARD ARC ══════════════ -->
-      <section class="aw-hero">
+      <section class="aw-hero" id="heroSection">
         <div class="hero-atmo" aria-hidden="true">
           <div class="hero-dotgrid"></div>
-          <div class="hero-horizon"></div>
+          <div class="hero-aurora ha-1"></div>
+          <div class="hero-aurora ha-2"></div>
           <div class="hero-glow"></div>
+          <div class="hero-horizon"></div>
+          <div class="hero-guides"><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="hero-corners" aria-hidden="true">
+          <span>01 / Index</span>
+          <span>SerumUI / Blood native UI</span>
+          <span>v0.1.0 · MMXXVI</span>
         </div>
 
         <div class="hero-center">
+          <div class="hc-eyebrow">
+            <span class="hc-live-dot"></span>
+            <span>Blood-native component library</span>
+            <span class="hc-eyebrow-sep"></span>
+            <span class="hc-eyebrow-tag">v0.1</span>
+          </div>
+
           <h1 class="hc-title">
-            <span class="hc-line">Precision components,</span>
-            <span class="hc-line">crafted in <em>Blood</em><span class="hc-stop">.</span></span>
+            <span class="hc-line"><span class="hc-word">Precision</span> <span class="hc-word">components,</span></span>
+            <span class="hc-line"><span class="hc-word">crafted</span> <span class="hc-word">in</span> <span class="hc-em-wrap"><em>Blood</em><svg class="hc-swash" viewBox="0 0 220 24" fill="none" aria-hidden="true" preserveAspectRatio="none"><path d="M6 17C46 6 118 3 214 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" pathLength="1"/></svg></span><span class="hc-stop">.</span></span>
           </h1>
 
           <p class="hc-sub">
-            ${total} interactive UI components with spring motion, six Blood-family palettes, and zero CSS. Copy straight into your repo.
+            <b>${total} interactive UI components</b> with spring motion, six Blood-family palettes, and <b>zero CSS</b>. Copy straight into your repo.
           </p>
 
           <div class="hc-actions">
             <a class="hc-btn-solid" href="#/components/featured">
               <span>Explore components</span>
-              <span class="hc-arr">→</span>
+              <span class="hc-arr" aria-hidden="true">→</span>
             </a>
             <a class="hc-btn-line" href="#/docs/theming">
+              <span class="hc-pal-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
               <span>View palettes</span>
+            </a>
+          </div>
+
+          <button class="hc-install" id="heroInstall" type="button" data-cmd="${esc(installCmd)}" title="Copy install command" aria-label="Copy install command">
+            <span class="hc-install-pr">$</span>
+            <code>${esc(installCmd)}</code>
+            <span class="hc-install-copy" id="heroInstallCopy">Copy</span>
+          </button>
+        </div>
+
+        <!-- Symmetrical Widescreen 5-Card Arc Showcase -->
+        <div class="hero-arc-wrap">
+          <svg class="hero-arc-line" viewBox="0 0 1280 110" fill="none" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 10 106 C 260 46 470 4 640 4 C 810 4 1020 46 1270 106" stroke="currentColor" stroke-width="1" stroke-dasharray="1 7" stroke-linecap="round"/>
+            <circle cx="640" cy="4" r="3" fill="currentColor"/>
+            <circle cx="300" cy="38" r="2.2" fill="currentColor"/>
+            <circle cx="980" cy="38" r="2.2" fill="currentColor"/>
+          </svg>
+          <div class="hero-arc" id="heroArc" aria-label="Featured visual previews">
+            <a class="arc-card arc-1" href="#/components/draggable_card">
+              <span class="arc-idx">01</span>
+              <span class="arc-arrow" aria-hidden="true">↗</span>
+              <img src="assets/iceland.webp" alt="Draggable card preview" draggable="false">
+              <div class="arc-meta"><b>Draggable</b><span>Polaroid stack</span></div>
+            </a>
+            <a class="arc-card arc-2" href="#/components/tilt_card">
+              <span class="arc-idx">02</span>
+              <span class="arc-arrow" aria-hidden="true">↗</span>
+              <img src="assets/cyber.webp" alt="Tilt card preview" draggable="false">
+              <div class="arc-meta"><b>Tilt card</b><span>3D perspective</span></div>
+            </a>
+            <a class="arc-card arc-3 is-active" href="#/components/comet_card">
+              <span class="arc-idx">03</span>
+              <span class="arc-arrow" aria-hidden="true">↗</span>
+              <img src="assets/comet.webp" alt="Comet card preview" draggable="false">
+              <div class="arc-meta"><b>Comet card</b><span>Spring glare</span></div>
+            </a>
+            <a class="arc-card arc-4" href="#/components/glass_folder_cards">
+              <span class="arc-idx">04</span>
+              <span class="arc-arrow" aria-hidden="true">↗</span>
+              <img src="assets/japan.webp" alt="Glass folders preview" draggable="false">
+              <div class="arc-meta"><b>Glass folders</b><span>Frosted stack</span></div>
+            </a>
+            <a class="arc-card arc-5" href="#/components/calendar_grid">
+              <span class="arc-idx">05</span>
+              <span class="arc-arrow" aria-hidden="true">↗</span>
+              <img src="assets/norway.webp" alt="Calendar grid preview" draggable="false">
+              <div class="arc-meta"><b>Calendar</b><span>Gliding pill</span></div>
             </a>
           </div>
         </div>
 
-        <!-- Symmetrical Widescreen 5-Card Arc Showcase -->
-        <div class="hero-arc" id="heroArc" aria-label="Featured visual previews">
-          <a class="arc-card arc-1" href="#/components/draggable_card">
-            <img src="assets/iceland.webp" alt="Draggable card preview" draggable="false">
-            <div class="arc-meta"><b>Draggable</b><span>Polaroid stack</span></div>
-          </a>
-          <a class="arc-card arc-2" href="#/components/tilt_card">
-            <img src="assets/cyber.webp" alt="Tilt card preview" draggable="false">
-            <div class="arc-meta"><b>Tilt card</b><span>3D perspective</span></div>
-          </a>
-          <a class="arc-card arc-3" href="#/components/comet_card">
-            <img src="assets/comet.webp" alt="Comet card preview" draggable="false">
-            <div class="arc-meta"><b>Comet card</b><span>Spring glare</span></div>
-          </a>
-          <a class="arc-card arc-4" href="#/components/glass_folder_cards">
-            <img src="assets/japan.webp" alt="Glass folders preview" draggable="false">
-            <div class="arc-meta"><b>Glass folders</b><span>Frosted stack</span></div>
-          </a>
-          <a class="arc-card arc-5" href="#/components/calendar_grid">
-            <img src="assets/norway.webp" alt="Calendar grid preview" draggable="false">
-            <div class="arc-meta"><b>Calendar</b><span>Gliding pill</span></div>
-          </a>
-        </div>
-
         <div class="hero-meta-bar">
-          <span><b>${total}</b> Components</span>
-          <i></i>
-          <span><b>${String(FEATURED_SHOWCASE.length).padStart(2, "0")}</b> Featured</span>
-          <i></i>
-          <span><b>06</b> Palettes</span>
-          <i></i>
-          <span><b>00</b> CSS Deps</span>
+          <span class="hm-side hm-left">SerumUI / Component registry</span>
+          <div class="hm-stats">
+            <span><b>${total}</b> Components</span>
+            <i></i>
+            <span><b>${String(FEATURED_SHOWCASE.length).padStart(2, "0")}</b> Featured</span>
+            <i></i>
+            <span><b>06</b> Palettes</span>
+            <i></i>
+            <span><b>00</b> CSS Deps</span>
+          </div>
+          <button class="hm-scroll" id="heroScroll" type="button">Scroll to explore <span class="hm-scroll-arr" aria-hidden="true">↓</span></button>
         </div>
       </section>
 
@@ -891,14 +936,126 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
     const timers = [];
     const cleanups = [];
 
-    // 1. Subtle interactive spotlight on hero arc
+    // 1. Hero interactivity: cursor parallax, card tilt, auto spotlight, install copy, scroll cue
+    const hero = $(".aw-hero", view);
     const arc = $("#heroArc", view);
+    const reduceMotionHero = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    if (hero) {
+      let heroRaf = 0, htx = 0, hty = 0;
+      const applyHeroMove = () => {
+        heroRaf = 0;
+        hero.style.setProperty("--mx", htx.toFixed(3));
+        hero.style.setProperty("--my", hty.toFixed(3));
+        if (arc) {
+          $$(".arc-card", arc).forEach((c, i) => {
+            const depth = 1 - Math.abs(i - 2) * 0.3;
+            c.style.setProperty("--px", (htx * 12 * depth).toFixed(2));
+            c.style.setProperty("--py", (hty * 7 * depth).toFixed(2));
+            if (c.matches(":hover")) {
+              c.style.setProperty("--ry", (htx * 5.5).toFixed(2) + "deg");
+              c.style.setProperty("--rx", (-hty * 5.5).toFixed(2) + "deg");
+            }
+          });
+        }
+      };
+      const onHeroMove = (e) => {
+        const r = hero.getBoundingClientRect();
+        htx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+        hty = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+        if (!heroRaf) heroRaf = requestAnimationFrame(applyHeroMove);
+      };
+      const onHeroLeave = () => {
+        htx = 0; hty = 0;
+        if (arc) {
+          $$(".arc-card", arc).forEach((c) => {
+            c.style.setProperty("--px", "0");
+            c.style.setProperty("--py", "0");
+            c.style.setProperty("--rx", "0deg");
+            c.style.setProperty("--ry", "0deg");
+          });
+        }
+        if (!heroRaf) heroRaf = requestAnimationFrame(applyHeroMove);
+      };
+      hero.addEventListener("pointermove", onHeroMove);
+      hero.addEventListener("pointerleave", onHeroLeave);
+      cleanups.push(() => {
+        hero.removeEventListener("pointermove", onHeroMove);
+        hero.removeEventListener("pointerleave", onHeroLeave);
+        if (heroRaf) cancelAnimationFrame(heroRaf);
+      });
+    }
+
     if (arc) {
       const cards = $$(".arc-card", arc);
+      let activeIdx = Math.max(0, cards.findIndex((c) => c.classList.contains("is-active")));
+      let paused = false, arcTimer = null;
+      const setActive = (i) => {
+        activeIdx = (i + cards.length) % cards.length;
+        cards.forEach((c, j) => c.classList.toggle("is-active", j === activeIdx));
+      };
       cards.forEach((c) => {
-        c.addEventListener("pointerenter", () => arc.classList.add("has-hover"));
-        c.addEventListener("pointerleave", () => arc.classList.remove("has-hover"));
+        c.addEventListener("pointerenter", () => { arc.classList.add("has-hover"); paused = true; });
+        c.addEventListener("pointerleave", () => {
+          arc.classList.remove("has-hover");
+          paused = false;
+          c.style.setProperty("--rx", "0deg");
+          c.style.setProperty("--ry", "0deg");
+        });
+        c.addEventListener("focus", () => { arc.classList.add("has-hover"); paused = true; });
+        c.addEventListener("blur", () => { arc.classList.remove("has-hover"); paused = false; });
       });
+      if (!reduceMotionHero) {
+        arcTimer = setInterval(() => { if (!paused) setActive(activeIdx + 1); }, 4200);
+      }
+      cleanups.push(() => { if (arcTimer) clearInterval(arcTimer); });
+    }
+
+    const installBtn = $("#heroInstall", view);
+    if (installBtn) {
+      const cmd = installBtn.dataset.cmd || "";
+      const copyLbl = $("#heroInstallCopy", installBtn);
+      let copyTimer = null;
+      const onCopyCmd = async () => {
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(cmd);
+          ok = true;
+        } catch (_) {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = cmd;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            ok = document.execCommand("copy");
+            ta.remove();
+          } catch (_e) { /* clipboard unavailable */ }
+        }
+        installBtn.classList.add("copied");
+        if (copyLbl) copyLbl.textContent = ok ? "Copied" : "Select";
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+          installBtn.classList.remove("copied");
+          if (copyLbl) copyLbl.textContent = "Copy";
+        }, 1700);
+      };
+      installBtn.addEventListener("click", onCopyCmd);
+      cleanups.push(() => {
+        installBtn.removeEventListener("click", onCopyCmd);
+        if (copyTimer) clearTimeout(copyTimer);
+      });
+    }
+
+    const heroScroll = $("#heroScroll", view);
+    if (heroScroll) {
+      const onHeroScroll = () => {
+        const target = $("#featuredSection", view);
+        if (target) target.scrollIntoView({ behavior: reduceMotionHero ? "auto" : "smooth", block: "start" });
+      };
+      heroScroll.addEventListener("click", onHeroScroll);
+      cleanups.push(() => heroScroll.removeEventListener("click", onHeroScroll));
     }
 
     // Scroll percentage readout
