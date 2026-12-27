@@ -1,0 +1,50 @@
+// Up to three layered toast cards with depth scale, opacity falloff, and crimson dots.
+namespace serum.components
+
+pub fn toast_stack<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], p: serum.Palette) {
+    let count = std.num.min(titles.len(), 3u64)
+    if count == 0u64 { return }
+
+    let dot_sid = v.style(ui.Style {
+        bg: .Some(p.accent)
+        corners: .Capsule
+        blocks_input: false
+    })
+    let text_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.0, ui.FACE_MEDIUM)
+        color: .Some(p.text)
+    })
+
+    v.stack(key, ui.Box { w: .Fill, h: .Fixed { pt: 132.0 } }) { mut v =>
+        for k in 0..count {
+            let i = count - 1u64 - k
+            let sc: f32 = if i == 0u64 { 1.0 } else if i == 1u64 { 0.96 } else { 0.92 }
+            let op: f32 = if i == 0u64 { 1.0 } else if i == 1u64 { 0.7 } else { 0.45 }
+            let dy: f32 = i.to_f32() * 10.0
+            let card_sid = v.style(ui.Style {
+                bg: .Some(p.raised)
+                border: .Some(p.border.with_alpha(0.6))
+                border_w: p.border_w
+                radius: 10.0
+                pad: ui.Insets.xy(14.0, 12.0)
+                shadow_blur: 10.0
+                shadow_dy: 3.0
+                shadow_alpha: 0.28
+                scale: sc
+                opacity: op
+                animate: true
+                blocks_input: false
+            })
+            v.col("layer${i}", ui.Box { w: .Fill, h: .Hug }) { mut v =>
+                v.decorative()
+                v.spacer("drop", .Fill, .Fixed { pt: dy })
+                v.row("card", ui.Box { style: card_sid, w: .Fill, h: .Fixed { pt: 44.0 }, gap: 10.0, align: .Center }) { mut v =>
+                    v.decorative()
+                    v.rect("dot", ui.Box { style: dot_sid, w: .Fixed { pt: 8.0 }, h: .Fixed { pt: 8.0 } })
+                    v.decorative()
+                    v.text("title", titles[i], text_sid)
+                }
+            }
+        }
+    }
+}

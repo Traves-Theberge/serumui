@@ -1,0 +1,86 @@
+// Magic UI Floating 3D Particles: polar orbital swirl + upward drift + perspective FOV.
+namespace serum.components
+
+priv const PARTICLE_MAX: u64 = 48u64
+
+pub fn particle_field<Msg>(mut v: ui.View<Msg>, key: str, count: u64, tick: u64, p: serum.Palette) {
+    let n = std.num.clamp(count, 0u64, PARTICLE_MAX)
+    let w: f32 = 320.0
+    let h: f32 = 176.0
+    let cx: f32 = w * 0.5
+    let cy: f32 = h * 0.5
+    let fov: f32 = 350.0
+    let pdist: f32 = 625.0
+    let drange: f32 = 300.0
+    let violet = ui.Color.from_rgb(0x8b5cf6u32, 1.0)
+    let violet_soft = ui.Color.from_rgb(0xa78bfau32, 1.0)
+    let frame_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0x0b0a12u32, 1.0))
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 12.0
+        clip_children: true
+    })
+
+    v.stack(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: h }, style: frame_sid }) { mut v =>
+        for i in 0..n {
+            let radius = 22.0 + ((i * 37u64 + 11u64) % 100u64).to_f32() * 3.4
+            let speed = 0.018 + ((i * 13u64) % 7u64).to_f32() * 0.003
+            let a = (i % 8u64).to_f32() * 0.7854 + (tick % 4096u64).to_f32() * speed
+            // Upward buoyant drift wrapping inside [-h, h].
+            let yy = (((i * 53u64 + 20000u64) - (tick % 352u64)) % 352u64).to_f32() - 176.0
+            let z = std.f32.sin(a) * drange
+            let denom = std.num.max<f32>(1.0, fov + pdist + z)
+            let scale = fov / denom
+            let safe_scale = if std.f32.is_finite(scale) { scale } else { 0.5 }
+            let size = std.num.clamp<f32>(6.0 * safe_scale, 2.0, 8.0)
+            let halo_size = size * 2.6
+            let sx = cx + std.f32.cos(a) * radius * safe_scale
+            let sy = cy + yy * safe_scale
+            let x0 = std.num.clamp<f32>(sx - halo_size * 0.5, 0.0, w - halo_size)
+            let y0 = std.num.clamp<f32>(sy - halo_size * 0.5, 0.0, h - halo_size)
+            let alpha = std.num.clamp<f32>((safe_scale - 0.22) * 1.5, 0.2, 0.95)
+            let is_crimson = i % 10u64 < 3u64
+            let base_col = if is_crimson { p.accent } else if i % 2u64 == 0u64 { violet } else { violet_soft }
+
+            let halo_sid = v.style(ui.Style {
+                bg: .Some(base_col.with_alpha(alpha * 0.16))
+                corners: .Capsule
+                shadow_blur: 10.0
+                shadow_alpha: alpha * 0.4
+                opacity: alpha
+                blocks_input: false
+            })
+            let core_sid = v.style(ui.Style {
+                bg: .Some(base_col.with_alpha(alpha))
+                corners: .Capsule
+                blocks_input: false
+            })
+            v.col("pl${i}", ui.Box.fill()) { mut v =>
+                v.decorative()
+                v.spacer("pt", .Fill, .Fixed { pt: y0 })
+                v.row("pr${i}", ui.Box { w: .Fill, h: .Fixed { pt: halo_size } }) { mut v =>
+                    v.decorative()
+                    v.spacer("pl_l", .Fixed { pt: x0 }, .Fill)
+                    v.stack("pnode${i}", ui.Box { w: .Fixed { pt: halo_size }, h: .Fixed { pt: halo_size } }) { mut v =>
+                        v.rect("halo", ui.Box { w: .Fixed { pt: halo_size }, h: .Fixed { pt: halo_size }, style: halo_sid })
+                        v.decorative()
+                        v.col("core_l", ui.Box.fill()) { mut v =>
+                            v.decorative()
+                            v.spacer("ct", .Fill, .Fixed { pt: (halo_size - size) * 0.5 })
+                            v.row("cr", ui.Box { w: .Fill, h: .Fixed { pt: size } }) { mut v =>
+                                v.decorative()
+                                v.spacer("cl", .Fill, .Fill)
+                                v.rect("core", ui.Box { w: .Fixed { pt: size }, h: .Fixed { pt: size }, style: core_sid })
+                                v.decorative()
+                                v.spacer("cr2", .Fill, .Fill)
+                            }
+                        }
+                    }
+                    v.decorative()
+                    v.spacer("pr2", .Fill, .Fill)
+                }
+            }
+        }
+    }
+}

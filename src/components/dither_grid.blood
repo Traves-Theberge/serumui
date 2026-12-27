@@ -1,0 +1,82 @@
+// Magic UI Dither: Bayer 4x4 ordered dithering of an evolving horizon sun/wave field.
+namespace serum.components
+
+priv const DITHER_MAX_CELLS: u64 = 256u64
+
+priv fn dither_bayer4(x: u64, y: u64) -> u64 {
+    match (y % 4u64) * 4u64 + (x % 4u64) {
+        0u64 => 0u64
+        1u64 => 8u64
+        2u64 => 2u64
+        3u64 => 10u64
+        4u64 => 12u64
+        5u64 => 4u64
+        6u64 => 14u64
+        7u64 => 6u64
+        8u64 => 3u64
+        9u64 => 11u64
+        10u64 => 1u64
+        11u64 => 9u64
+        12u64 => 15u64
+        13u64 => 7u64
+        14u64 => 13u64
+        _ => 5u64
+    }
+}
+
+pub fn dither_grid<Msg>(mut v: ui.View<Msg>, key: str, cols: u64, rows: u64, tick: u64, p: serum.Palette) {
+    let c = std.num.clamp(cols, 1u64, 32u64)
+    let r = std.num.clamp(std.num.min(rows, DITHER_MAX_CELLS / c), 1u64, 32u64)
+    let t = (tick % 4096u64).to_f32() * 0.22
+    let cf = c.to_f32()
+    let rf = r.to_f32()
+    let dim_col = ui.Color.from_rgb(0x7a2e2bu32, 1.0)
+    let hi_col = ui.Color.from_rgb(0xffb4a8u32, 1.0)
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0x0a0d12u32, 1.0))
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 12.0
+        pad: ui.Insets.all(10.0)
+        clip_children: true
+    })
+
+    v.col(key, ui.Box { w: .Hug, h: .Hug, style: shell_sid }) { mut v =>
+        for y in 0..r {
+            v.row_ix(y, ui.Box { w: .Hug, h: .Fixed { pt: 6.0 }, gap: 2.0 }) { mut v =>
+                v.decorative()
+                for x in 0..c {
+                    let nx = (x.to_f32() + 0.5) / cf
+                    let h = (y.to_f32() + 0.5) / rf
+                    let dx = (nx - 0.5) * 1.65
+                    let dy = (h - 1.06) * 1.15
+                    let d2 = dx * dx + dy * dy
+                    let sun = 1.15 / (1.0 + 7.5 * d2)
+                    let wobble = std.f32.sin(nx * 9.0 + t * 0.5) * 1.4
+                    let band = 0.5 + 0.5 * std.f32.sin(h * 15.0 - t * 0.85 + wobble)
+                    let falloff = 1.0 / (1.0 + 3.5 * (1.0 - h) * (1.0 - h))
+                    let raw = sun * (0.85 + 0.45 * band) + band * falloff * h * 0.42
+                    let val = std.num.clamp<f32>(if std.f32.is_finite(raw) { raw } else { 0.0 }, 0.0, 1.0)
+                    let threshold = (dither_bayer4(x, y).to_f32() + 0.5) / 16.0
+                    let on = val > threshold
+                    let col = if on {
+                        if val > 0.72 {
+                            ui.Color.mix_srgb(p.accent, hi_col, (val - 0.72) / 0.28).with_alpha(0.95)
+                        } else {
+                            ui.Color.mix_srgb(dim_col, p.accent, val / 0.72).with_alpha(0.45 + 0.5 * val)
+                        }
+                    } else {
+                        p.border.with_alpha(0.22)
+                    }
+                    let dot_sid = v.style(ui.Style {
+                        bg: .Some(col)
+                        radius: 1.5
+                        blocks_input: false
+                    })
+                    v.rect("dot${x}", ui.Box { style: dot_sid, w: .Fixed { pt: 6.0 }, h: .Fixed { pt: 6.0 } })
+                    v.decorative()
+                }
+            }
+        }
+    }
+}

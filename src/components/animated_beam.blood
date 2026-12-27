@@ -1,0 +1,48 @@
+// Endpoint pills connected by a hairline track and a traveling crimson light dot.
+namespace serum.components
+
+pub fn animated_beam<Msg>(mut v: ui.View<Msg>, key: str, from: str, to: str, phase: f32, p: serum.Palette) {
+    let t: f32 = if std.f32.is_finite(phase) { std.num.clamp(phase, 0.0, 1.0) } else { 0.0 }
+    let beam_w: f32 = 160.0
+    let dot_w: f32 = 8.0
+    let pill_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        border: .Some(p.border)
+        border_w: p.border_w
+        corners: .Capsule
+        pad: ui.Insets.xy(10.0, 5.0)
+        font: ui.Font.aligned(12.0, ui.FACE_MEDIUM, .Center)
+        color: .Some(p.text)
+    })
+    let track_sid = v.style(ui.Style {
+        bg: .Some(p.subtle.with_alpha(0.45))
+        corners: .Sharp
+    })
+    let dot_sid = v.style(ui.Style {
+        bg: .Some(p.accent)
+        corners: .Capsule
+        animate: true
+        shadow_blur: 8.0
+        shadow_dy: 0.0
+        shadow_alpha: 0.45
+    })
+
+    v.row(key, ui.Box { w: .Hug, h: .Fixed { pt: 40.0 }, gap: 8.0, align: .Center }) { mut v =>
+        v.text_box("from", from, .Fixed { pt: 80.0 }, .Fill, pill_sid)
+        v.stack("beam", ui.Box { w: .Fixed { pt: beam_w }, h: .Fill }) { mut v =>
+            v.decorative()
+            v.col("track_holder", ui.Box.fill()) { mut v =>
+                v.decorative()
+                v.spacer("top", .Fill, .Fill)
+                v.rect("track", ui.Box { w: .Fill, h: .Fixed { pt: p.border_w }, style: track_sid })
+                v.spacer("bottom", .Fill, .Fill)
+            }
+            v.row("runner", ui.Box.fill()) { mut v =>
+                v.decorative()
+                v.spacer("travel", .Fixed { pt: t * (beam_w - dot_w) }, .Fill)
+                v.rect("dot", ui.Box { w: .Fixed { pt: dot_w }, h: .Fixed { pt: dot_w }, style: dot_sid })
+            }
+        }
+        v.text_box("to", to, .Fixed { pt: 80.0 }, .Fill, pill_sid)
+    }
+}
