@@ -1,0 +1,180 @@
+namespace serum.gallery
+
+struct State {
+    pack: serum.Pack = .CrimsonNocturne
+    light: bool = false
+    tab: u64 = 0
+    query: str = ""
+    selected: u64 = 0
+    armed: bool = false
+    progress: f32 = 0.64
+    ruler_ticks: u64 = 24
+    clicks: u64 = 0
+    sheet_open: bool = false
+}
+
+@derive(Eq) enum Msg {
+    Pack(u64), ToggleLight, Tab(u64), Query(str), Pick(u64), Arm, Confirm,
+    ProgressUp, ProgressDown, CloseSheet, OpenSheet, Reset
+}
+
+fn pack_at(i: u64) -> Option<serum.Pack> {
+    if i == 0 { .Some(serum.Pack.CrimsonNocturne) }
+    else if i == 1 { .Some(serum.Pack.ArterialLight) }
+    else if i == 2 { .Some(serum.Pack.SlateLab) }
+    else if i == 3 { .Some(serum.Pack.Ember) }
+    else if i == 4 { .Some(serum.Pack.HighContrast) }
+    else if i == 5 { .Some(serum.Pack.PlasmaNord) }
+    else { .None }
+}
+
+fn draw(s: State, mut v: ui.View<Msg>) {
+    let p = serum.palette(if s.light { ui.tokens.Theme.Light } else { ui.tokens.Theme.Dark }, s.pack)
+    let title_style = v.style(ui.Style { font: ui.Font.sized(20.0, ui.FACE_SEMIBOLD), color: .Some(p.text) })
+    let caption_style = v.style(ui.Style { font: ui.Font.sized(12.0, ui.FACE_MEDIUM), color: .Some(p.muted) })
+    let section_style = v.style(ui.Style { font: ui.Font.sized(13.0, ui.FACE_SEMIBOLD), color: .Some(p.text) })
+    let primary = serum.components.ButtonSpec { kind: .Primary, size: .Md }
+    let secondary = serum.components.ButtonSpec { kind: .Secondary, size: .Md }
+    let ghost = serum.components.ButtonSpec { kind: .Ghost, size: .Md }
+    let danger = serum.components.ButtonSpec { kind: .Danger, size: .Md }
+    let pack_names = ["Crimson Nocturne", "Arterial Light", "Slate Lab", "Ember", "High Contrast", "Plasma Nord",]
+    let root_style = v.style(ui.Style { bg: .Some(p.bg), pad: ui.Insets.all(24.0) })
+    v.col("root", ui.Box { h: .Fill, style: root_style }) { mut v =>
+        v.row("header", ui.Box { align: .Center, gap: 12.0 }) { mut v =>
+            v.text("title", "Serum", title_style)
+            serum.components.badge(mut v, "version", "for Blood v0.0.23", .Neutral, p)
+            v.space()
+            serum.components.tabs(mut v, "tabs", ["Primitives", "Composites", "Data",], s.tab, 360.0, p, |i| Msg.Tab(i))
+            serum.components.button(mut v, "theme", if s.light { "Dark" } else { "Light" }, secondary, p, .ToggleLight)
+        }
+        serum.components.ruler(mut v, "ruler", s.progress, s.ruler_ticks, p)
+        v.scroll("body", ui.Box { gap: 14.0 }) { mut v =>
+            if s.tab == 0 {
+                v.text("prim-head", "Buttons & actions", section_style)
+                v.row("button-variants", ui.Box { align: .Center, gap: 10.0 }) { mut v =>
+                    serum.components.button(mut v, "btn-primary", "Primary", primary, p, .Confirm)
+                    serum.components.button(mut v, "btn-secondary", "Secondary", secondary, p, .Reset)
+                    serum.components.button(mut v, "btn-ghost", "Ghost", ghost, p, .ToggleLight)
+                    serum.components.button(mut v, "btn-danger", "Danger", danger, p, .Arm)
+                    serum.components.icon_button(mut v, "btn-icon", "Signal", "bolt", secondary, p, .Confirm)
+                }
+                v.row("button-special", ui.Box { align: .Center, gap: 10.0 }) { mut v =>
+                    serum.components.shimmer_button(mut v, "shimmer", "Shimmer", s.armed, p, .Confirm)
+                    serum.components.confirm_button(mut v, "confirm", "Confirm action", s.armed, p, .Arm, .Confirm)
+                    v.text("clicks", "Clicks: ${s.clicks}", caption_style)
+                }
+                v.text("badges-head", "Badges & status", section_style)
+                v.row("badges", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                    serum.components.badge(mut v, "badge-accent", "Accent", .Accent, p)
+                    serum.components.badge(mut v, "badge-neutral", "Neutral", .Neutral, p)
+                    serum.components.badge(mut v, "badge-ok", "Ok", .Ok, p)
+                    serum.components.badge(mut v, "badge-warn", "Warn", .Warn, p)
+                    serum.components.badge(mut v, "badge-danger", "Danger", .Danger, p)
+                    serum.components.badge(mut v, "badge-link", "Link", .Link, p)
+                }
+                v.row("status-row", ui.Box { align: .Center, gap: 12.0 }) { mut v =>
+                    serum.components.status_dot(mut v, "dot-ok", "Live", .Ok, p)
+                    serum.components.status_dot(mut v, "dot-warn", "Pending", .Warn, p)
+                    serum.components.status_dot(mut v, "dot-danger", "Stopped", .Danger, p)
+                    serum.components.kbd(mut v, "kbd-theme", "Cmd L", p)
+                }
+                v.text("motion-head", "Progress & motion", section_style)
+                serum.components.ruler(mut v, "ruler-demo", s.progress, s.ruler_ticks, p)
+                serum.components.progress_bar(mut v, "progress", s.progress, "Gallery progress", p)
+                v.row("progress-controls", ui.Box { align: .Center, gap: 10.0 }) { mut v =>
+                    serum.components.button(mut v, "progress-down", "Less", ghost, p, .ProgressDown)
+                    serum.components.button(mut v, "progress-up", "More", ghost, p, .ProgressUp)
+                    serum.components.equaliser(mut v, "equaliser", [0.32, 0.74, 0.51, 0.88, 0.41,], p)
+                }
+                serum.components.skeleton(mut v, "skeleton", 240.0, 12.0, p)
+                serum.components.card(mut v, "card", "Clinical surfaces", "Hairline borders, measured springs", p) { mut v =>
+                    v.text("card-title", "Nested card content", section_style)
+                    v.text("card-body", "Serum composes primitives as plain Blood functions over ui.View.", caption_style)
+                    serum.components.badge(mut v, "card-badge", "Copy-paste", .Accent, p)
+                }
+            } else if s.tab == 1 {
+                v.text("comp-head", "Command palette", section_style)
+                v.row("query-presets", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                    serum.components.button(mut v, "query-all", "All", ghost, p, .Query(""))
+                    serum.components.button(mut v, "query-light", "Light", ghost, p, .Query("Light"))
+                    serum.components.button(mut v, "query-nord", "Nord", ghost, p, .Query("Nord"))
+                    v.text("query-value", "Query: ${s.query}", caption_style)
+                }
+                serum.components.command_palette(mut v, "palette", s.query, pack_names, s.selected, p, |i| Msg.Pick(i), .CloseSheet)
+                v.text("feedback-head", "Feedback & flow", section_style)
+                serum.components.toast(mut v, "toast", "Serum ready", "6 theme packs, 20 components", .Ok, p, .OpenSheet, "Inspect")
+                serum.components.stepper(mut v, "stepper", ["Tokens", "Primitives", "Composites", "Registry",], s.tab, p)
+                serum.components.button(mut v, "open-sheet", "Open theme sheet", primary, p, .OpenSheet)
+            } else {
+                v.text("data-head", "Dashboard primitives", section_style)
+                v.row("stats", ui.Box { gap: 12.0 }) { mut v =>
+                    serum.components.stat_card(mut v, "stat-components", "Components", "20", "+6", true, p)
+                    serum.components.stat_card(mut v, "stat-packs", "Theme packs", "6", "Blood native", true, p)
+                    serum.components.stat_card(mut v, "stat-deps", "Dependencies", "2", "ui + motion", true, p)
+                }
+                serum.components.sparkline(mut v, "spark", [0.20, 0.45, 0.38, 0.62, 0.71, 0.58, 0.86,], 280.0, 64.0, p)
+                let rows: Vec<Vec<str>> = [
+                    ["Button", "shadcn / Untitled UI", "Ready"],
+                    ["Ruler", "Awwwards", "Ready"],
+                    ["Shimmer Button", "Magic UI", "Ready"],
+                    ["Command Palette", "ObsidianUI", "Ready"],
+                ]
+                serum.components.data_table(mut v, "table", ["Component", "Origin", "Status",], rows, s.selected, p, |i| Msg.Pick(i))
+            }
+        }
+    }
+    if s.tab == 1 && s.sheet_open {
+        serum.components.sheet(mut v, "sheet", "Theme packs", p, |mut v| {
+            v.text("sheet-head", "Choose a Blood-family pack", section_style)
+            v.row("sheet-packs", ui.Box { gap: 8.0 }) { mut v =>
+                serum.components.button(mut v, "pack-0", "Crimson Nocturne", primary, p, .Pack(0))
+                serum.components.button(mut v, "pack-1", "Arterial Light", secondary, p, .Pack(1))
+                serum.components.button(mut v, "pack-2", "Slate Lab", secondary, p, .Pack(2))
+                serum.components.button(mut v, "pack-3", "Ember", secondary, p, .Pack(3))
+                serum.components.button(mut v, "pack-4", "High Contrast", secondary, p, .Pack(4))
+                serum.components.button(mut v, "pack-5", "Plasma Nord", secondary, p, .Pack(5))
+            }
+            v.text("sheet-caption", "Escape closes the sheet", caption_style)
+        }, .CloseSheet)
+    }
+    v.key(ui.KeyIn.Char { ch: 'l' }, ui.Mods { cmd: true }, .ToggleLight)
+    v.key(ui.KeyIn.Escape, ui.Mods {}, .CloseSheet)
+}
+
+fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match msg {
+        .Pack(i) => {
+            match pack_at(i) {
+                .Some(next) => s.pack = next
+                .None => {}
+            }
+        }
+        .ToggleLight => s.light = !s.light
+        .Tab(i) => s.tab = i
+        .Query(t) => s.query = t
+        .Pick(i) => {
+            s.selected = i
+            if s.tab == 1 {
+                match pack_at(i) {
+                    .Some(next) => s.pack = next
+                    .None => {}
+                }
+            }
+        }
+        .Arm => s.armed = !s.armed
+        .Confirm => {
+            s.clicks += 1
+            s.armed = false
+        }
+        .ProgressUp => s.progress = std.num.clamp(s.progress + 0.08, 0.0, 1.0)
+        .ProgressDown => s.progress = std.num.clamp(s.progress - 0.08, 0.0, 1.0)
+        .CloseSheet => s.sheet_open = false
+        .OpenSheet => s.sheet_open = true
+        .Reset => s = State {}
+    }
+    move cmds
+}
+
+pub fn main() -> u8 {
+    provide { ui.WindowHost } { ui.run("Serum — Blood component gallery", 1040.0, 720.0, State {}, draw, on) }
+}
