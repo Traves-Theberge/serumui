@@ -1,0 +1,134 @@
+namespace serum.components
+
+pub fn command_palette<Msg>(
+    mut v: ui.View<Msg>, key: str, query: str, items: [str], selected: u64,
+    p: serum.Palette, pick: |u64| -> Msg, move close: Msg
+) {
+    // Modal ⌘K palette: dimmed scrim, elevated command panel, caller-owned text field echo.
+    // The scrim owns `close`; Escape dismissal via v.key(ui.KeyIn.Escape, ui.Mods {}, move close)
+    // would need a second `move close` (or Msg: std.Clone as in ui.kit.dialog).
+    let stack_sid = v.style(ui.Style {
+        overlay: true
+        blocks_input: true
+        animate: true
+    })
+    let scrim_sid = v.style(ui.Style {
+        bg: .Some(p.bg.with_alpha(0.74))
+        overlay: true
+    })
+    let panel_sid = v.style(ui.Style {
+        bg: .Some(p.raised)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 12.0
+        shadow_blur: 18.0
+        shadow_dy: 8.0
+        shadow_alpha: 0.45
+        pad: ui.Insets.xy(14.0, 12.0)
+        overlay: true
+        blocks_input: true
+    })
+    let query_sid = v.style(ui.Style {
+        bg: .Some(p.sunken)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 8.0
+        pad: ui.Insets.xy(12.0, 9.0)
+    })
+    let kbd_sid = v.style(ui.Style {
+        bg: .Some(p.selected)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 6.0
+        pad: ui.Insets.xy(6.0, 3.0)
+        font: ui.Font.sized(11.0, ui.FACE_TABULAR_MONO)
+        color: .Some(p.muted)
+    })
+    let empty_sid = v.style(ui.Style {
+        font: ui.Font.sized(12.0, ui.FACE_REGULAR)
+        color: .Some(p.muted)
+        pad: ui.Insets.xy(4.0, 16.0)
+    })
+    let foot_sid = v.style(ui.Style {
+        font: ui.Font.sized(11.0, ui.FACE_REGULAR)
+        color: .Some(p.faint)
+        pad: ui.Insets.xy(4.0, 4.0)
+    })
+    let hair_sid = v.style(ui.Style {
+        bg: .Some(p.subtle.with_alpha(0.22))
+    })
+    let shown_query = if query.is_empty() { "Type a command..." } else { query }
+    let query_color = if query.is_empty() { p.faint } else { p.text }
+    let query_text_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.0, ui.FACE_REGULAR)
+        color: .Some(query_color)
+    })
+    let sel = if items.len() == 0 { 0u64 } else { std.num.min(selected, items.len() - 1u64) }
+
+    v.stack(key, ui.Box { style: stack_sid, w: .Fill, h: .Fill }) { mut v =>
+        v.rect("scrim", ui.Box { style: scrim_sid, w: .Fill, h: .Fill })
+        v.on_click(move close)
+        v.col("center", ui.Box.fill()) { mut v =>
+            v.spacer("top", .Fill, .Fill)
+            v.row("middle", ui.Box { h: .Hug }) { mut v =>
+                v.spacer("left", .Fill, .Fill)
+                v.col("panel", ui.Box { style: panel_sid, w: .Fixed { pt: 520.0 }, gap: 10.0 }) { mut v =>
+                    v.row("query", ui.Box { style: query_sid, h: .Fixed { pt: 40.0 }, align: .Center, gap: 10.0 }) { mut v =>
+                        v.text("kbd", "⌘K", kbd_sid)
+                        v.text("query", shown_query, query_text_sid)
+                    }
+                    v.rect("rule", ui.Box { w: .Fill, h: .Fixed { pt: 1.0 }, style: hair_sid })
+                    if items.len() == 0 {
+                        v.text("empty", "No matching commands", empty_sid)
+                    } else {
+                        v.scroll("results", ui.Box { w: .Fill, max_h: 280.0 }) { mut v =>
+                            v.col("rows", ui.Box { gap: 2.0 }) { mut v =>
+                                for i in 0..items.len() {
+                                    let is_sel = i == sel
+                                    let row_bg = if is_sel { p.selected } else { p.surface }
+                                    let row_sid = v.style(ui.Style {
+                                        bg: .Some(row_bg)
+                                        hover_bg: .Some(p.selected)
+                                        radius: 6.0
+                                        pad: ui.Insets.xy(10.0, 8.0)
+                                    })
+                                    let label_sid = v.style(ui.Style {
+                                        font: ui.Font.sized(13.0, ui.FACE_MEDIUM)
+                                        color: .Some(if is_sel { p.text } else { p.muted })
+                                    })
+                                    v.row_ix(i, ui.Box { style: row_sid, h: .Fixed { pt: 34.0 }, align: .Center, gap: 10.0 }) { mut v =>
+                                        v.on_click(pick(i))
+                                        if is_sel {
+                                            let bar_sid = v.style(ui.Style {
+                                                bg: .Some(p.accent)
+                                                radius: 2.0
+                                            })
+                                            v.rect("accent", ui.Box { style: bar_sid, w: .Fixed { pt: 3.0 }, h: .Fixed { pt: 18.0 } })
+                                            v.decorative()
+                                        } else {
+                                            v.spacer("indent", .Fixed { pt: 3.0 }, .Fill)
+                                        }
+                                        v.text("label", items[i], label_sid)
+                                        v.spacer("tail", .Fill, .Fill)
+                                        if is_sel {
+                                            let idx_sid = v.style(ui.Style {
+                                                font: ui.Font.sized(11.0, ui.FACE_TABULAR_MONO)
+                                                color: .Some(p.faint)
+                                            })
+                                            v.text("index", "${i + 1}", idx_sid)
+                                        }
+                                    }
+                                    v.describe(if is_sel { ui.SELECTABLE | ui.SELECTED } else { ui.SELECTABLE }, "")
+                                }
+                            }
+                        }
+                    }
+                    v.rect("foot_rule", ui.Box { w: .Fill, h: .Fixed { pt: 1.0 }, style: hair_sid })
+                    v.text("footer", "↑↓ navigate  ·  ↵ select  ·  esc close", foot_sid)
+                }
+                v.spacer("right", .Fill, .Fill)
+            }
+            v.spacer("bottom", .Fill, .Fill)
+        }
+    }
+}

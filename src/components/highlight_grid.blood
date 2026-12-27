@@ -1,0 +1,79 @@
+// Clickable label grid with a sliding accent_soft plate behind the active cell.
+namespace serum.components
+
+pub fn highlight_grid<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg) {
+    if labels.len() == 0u64 { return }
+    let count = labels.len()
+    let cols = if count <= 4u64 { count } else { 2u64 }
+    let rows = (count + cols - 1u64) / cols
+    let sel = std.num.min(active, count - 1u64)
+    let sel_row = sel / cols
+    let sel_col = sel % cols
+    let cell_w: f32 = 128.0
+    let cell_h: f32 = 34.0
+    let gap: f32 = 4.0
+    let pad: f32 = 4.0
+    let total_w = cols.to_f32() * cell_w + (cols - 1u64).to_f32() * gap + 2.0 * pad
+    let total_h = rows.to_f32() * cell_h + (rows - 1u64).to_f32() * gap + 2.0 * pad
+
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(p.sunken)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 10.0
+        pad: ui.Insets.all(pad)
+    })
+    let plate_sid = v.style(ui.Style {
+        bg: .Some(p.accent_soft)
+        radius: 7.0
+        animate: true
+    })
+    let plate_ink_sid = v.style(ui.Style {
+        bg: .Some(p.accent.with_alpha(0.55))
+        radius: 2.0
+        animate: true
+    })
+
+    v.stack(key, ui.Box { w: .Fixed { pt: total_w }, h: .Fixed { pt: total_h }, style: shell_sid }) { mut v =>
+        v.col("plate_rail", ui.Box.fill()) { mut v =>
+            v.decorative()
+            v.spacer("top", .Fill, .Fixed { pt: sel_row.to_f32() * (cell_h + gap) })
+            v.row("plate_row", ui.Box { w: .Fill, h: .Fixed { pt: cell_h } }) { mut v =>
+                v.decorative()
+                v.spacer("left", .Fixed { pt: sel_col.to_f32() * (cell_w + gap) }, .Fill)
+                v.stack("plate", ui.Box { w: .Fixed { pt: cell_w }, h: .Fixed { pt: cell_h } }) { mut v =>
+                    v.decorative()
+                    v.rect("wash", ui.Box { style: plate_sid, w: .Fill, h: .Fill })
+                    v.col("underline_holder", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+                        v.decorative()
+                        v.spacer("top_pad", .Fill, .Fill)
+                        v.rect("underline", ui.Box { style: plate_ink_sid, w: .Fill, h: .Fixed { pt: 2.0 } })
+                    }
+                }
+            }
+        }
+        v.col("cells", ui.Box.fill()) { mut v =>
+            for r in 0..rows {
+                v.row("r${r}", ui.Box { w: .Fill, h: .Fixed { pt: cell_h }, gap: gap }) { mut v =>
+                    for c in 0..cols {
+                        let i = r * cols + c
+                        if i < count {
+                            let is_sel = i == sel
+                            let id = v.scope_id().child(labels[i])
+                            let cell_sid = v.style(ui.Style {
+                                font: ui.Font.aligned(12.0, ui.FACE_MEDIUM, .Center)
+                                focus_for: id
+                                radius: 7.0
+                                bg: .Some(ui.Color.clear())
+                                hover_bg: .Some(p.accent_soft.with_alpha(0.5))
+                                color: .Some(if is_sel { p.text } else { p.muted })
+                            })
+                            v.button_box("cell${i}", labels[i], .Fixed { pt: cell_w }, .Fill, cell_sid, pick(i))
+                            v.describe(if is_sel { ui.SELECTABLE | ui.SELECTED } else { ui.SELECTABLE }, "")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,73 @@
+// Clickable list rows paired with an elevated preview card and crimson hairline.
+namespace serum.components
+
+pub fn hover_reveal_list<Msg>(
+    mut v: ui.View<Msg>, key: str, items: [str], active: u64, p: serum.Palette,
+    pick: |u64| -> Msg
+) {
+    let count = items.len()
+    if count == 0u64 { return }
+    let sel = std.num.min(active, count - 1u64)
+
+    let card_sid = v.style(ui.Style {
+        bg: .Some(p.raised)
+        border: .Some(p.border.with_alpha(0.6))
+        border_w: p.border_w
+        radius: 10.0
+        pad: ui.Insets.xy(14.0, 14.0)
+        shadow_blur: 12.0
+        shadow_dy: 4.0
+        shadow_alpha: 0.3
+        fade_enter: true
+        animate: true
+    })
+    let hair_sid = v.style(ui.Style {
+        bg: .Some(p.accent)
+        radius: 1.0
+        blocks_input: false
+    })
+    let tag_sid = v.style(ui.Style {
+        font: ui.Font.sized(10.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.accent)
+    })
+    let preview_sid = v.style(ui.Style {
+        font: ui.Font.sized(18.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.text)
+        fade_enter: true
+        animate: true
+    })
+    let meta_sid = v.style(ui.Style {
+        font: ui.Font.sized(11.5, ui.FACE_REGULAR)
+        color: .Some(p.muted)
+    })
+
+    v.row(key, ui.Box { w: .Fill, h: .Hug, gap: 12.0, align: .Start }) { mut v =>
+        v.col("rows", ui.Box { w: .Fixed { pt: 200.0 }, h: .Hug, gap: 4.0 }) { mut v =>
+            for i in 0..count {
+                let is_sel = i == sel
+                let row_sid = v.style(ui.Style {
+                    font: ui.Font.sized(13.0, ui.FACE_MEDIUM)
+                    color: .Some(if is_sel { p.text } else { p.muted })
+                    bg: .Some(if is_sel { p.selected } else { ui.Color.clear() })
+                    hover_bg: .Some(p.selected)
+                    pad: ui.Insets.xy(12.0, 10.0)
+                    radius: 8.0
+                    animate: true
+                })
+                v.button_box("row${i}", items[i], .Fill, .Fixed { pt: 38.0 }, row_sid, pick(i))
+                v.describe(if is_sel { ui.SELECTABLE | ui.SELECTED } else { ui.SELECTABLE }, "")
+            }
+        }
+        v.row("preview", ui.Box { style: card_sid, w: .Fill, h: .Fixed { pt: 150.0 }, gap: 10.0, align: .Start }) { mut v =>
+            v.decorative()
+            v.rect("hairline", ui.Box { style: hair_sid, w: .Fixed { pt: 2.0 }, h: .Fill })
+            v.decorative()
+            v.col("preview_body", ui.Box { w: .Fill, h: .Fill, gap: 6.0 }) { mut v =>
+                v.decorative()
+                v.text("tag", "PREVIEW", tag_sid)
+                v.text("active_title", items[sel], preview_sid)
+                v.text("meta", "${sel + 1u64} / ${count}", meta_sid)
+            }
+        }
+    }
+}

@@ -1,0 +1,155 @@
+// Aceternity Sidebar: width-animated icon rail + labels (60 <-> 220pt) and skeleton dashboard shell.
+namespace serum.components
+
+priv fn sidebar_glyph(s: str) -> str {
+    if s.is_empty() { return "·" }
+    let end = s.floor_char_boundary(1u64)
+    if end == 0u64 || !s.is_char_boundary(end) { return "·" }
+    s[0..end]
+}
+
+priv fn skel_card<Msg>(mut v: ui.View<Msg>, key: str, h: f32, p: serum.Palette, big: bool) {
+    let card_sid = v.style(ui.Style {
+        bg: .Some(p.raised)
+        border: .Some(p.border.with_alpha(0.55))
+        border_w: 1.0
+        radius: 11.0
+        pad: ui.Insets.all(10.0)
+    })
+    let bar_sid = v.style(ui.Style { bg: .Some(p.border.with_alpha(0.85)), radius: 4.0 })
+    let block_sid = v.style(ui.Style { bg: .Some(p.border.with_alpha(0.6)), radius: 7.0 })
+    v.col(key, ui.Box { w: .Fill, h: .Fixed { pt: h }, style: card_sid, gap: 8.0 }) { mut v =>
+        v.row("head", ui.Box { w: .Fill, h: .Fixed { pt: 12.0 }, gap: 6.0, align: .Center }) { mut v =>
+            v.rect("dot", ui.Box { w: .Fixed { pt: 10.0 }, h: .Fixed { pt: 10.0 }, style: v.style(ui.Style { bg: .Some(p.border.with_alpha(0.85)), corners: .Capsule }) })
+            v.decorative()
+            v.rect("ttl", ui.Box { w: .Fixed { pt: 38.0 }, h: .Fixed { pt: 7.0 }, style: bar_sid })
+            v.decorative()
+        }
+        if big {
+            v.rect("body_blk", ui.Box { w: .Fill, h: .Fill, style: block_sid })
+            v.decorative()
+        } else {
+            v.rect("metric", ui.Box { w: .Fixed { pt: 46.0 }, h: .Fixed { pt: 10.0 }, style: block_sid })
+            v.decorative()
+        }
+    }
+}
+
+pub fn collapsible_sidebar<Msg>(
+    mut v: ui.View<Msg>, key: str, items: [str], active: u64, expanded: bool,
+    p: serum.Palette, pick: |u64| -> Msg
+) {
+    let count = std.num.min(items.len(), 6u64)
+    let side_w: f32 = if expanded { 210.0 } else { 58.0 }
+    let sel: u64 = if count > 0u64 { std.num.min(active, count - 1u64) } else { 0u64 }
+
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 12.0
+        clip_children: true
+        shadow_blur: 18.0
+        shadow_dy: 8.0
+        shadow_alpha: 0.25
+    })
+    let side_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        border: .Some(p.border.with_alpha(0.7))
+        border_w: 1.0
+        pad: ui.Insets.all(10.0)
+        clip_children: true
+        animate: true
+    })
+    let dash_sid = v.style(ui.Style {
+        bg: .Some(p.bg)
+        radius: 14.0
+        pad: ui.Insets.all(12.0)
+    })
+    let mark_sid = v.style(ui.Style {
+        bg: .Some(p.text)
+        radius: 5.0
+        animate: true
+    })
+    let logo_txt_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.5, ui.FACE_SEMIBOLD)
+        color: .Some(p.text)
+    })
+    let crumb_sid = v.style(ui.Style {
+        font: ui.Font.sized(11.0, ui.FACE_MEDIUM)
+        color: .Some(p.muted)
+    })
+    let av_sid = v.style(ui.Style {
+        bg: .Some(p.accent)
+        color: .Some(p.bg)
+        font: ui.Font.aligned(10.0, ui.FACE_SEMIBOLD, .Center)
+        corners: .Capsule
+    })
+    let user_txt_sid = v.style(ui.Style {
+        font: ui.Font.sized(12.0, ui.FACE_MEDIUM)
+        color: .Some(p.text)
+    })
+
+    v.row(key, ui.Box { w: .Fixed { pt: 560.0 }, h: .Fixed { pt: 290.0 }, style: shell_sid }) { mut v =>
+        v.col("side", ui.Box {
+            w: .Fixed { pt: side_w }
+            h: .Fill
+            gap: 5.0
+            style: side_sid
+        }) { mut v =>
+            // Logo row: asymmetric mark + fading label when expanded
+            v.row("logo", ui.Box { w: .Fill, h: .Fixed { pt: 28.0 }, gap: 9.0, align: .Center }) { mut v =>
+                v.rect("mark", ui.Box { w: .Fixed { pt: 24.0 }, h: .Fixed { pt: 20.0 }, style: mark_sid })
+                v.decorative()
+                if expanded {
+                    v.text("word", "Serum", logo_txt_sid)
+                }
+            }
+            v.spacer("logo_gap", .Fill, .Fixed { pt: 16.0 })
+            for i in 0..count {
+                let is_sel = i == sel
+                let glyph = sidebar_glyph(items[i])
+                let btn_label: str = if expanded { "${glyph}   ${items[i]}" } else { glyph }
+                let item_sid = v.style(ui.Style {
+                    bg: .Some(if is_sel { p.accent_soft } else { ui.Color.clear() })
+                    hover_bg: .Some(p.raised)
+                    border: .Some(if is_sel { p.accent.with_alpha(0.35) } else { ui.Color.clear() })
+                    border_w: 1.0
+                    font: ui.Font.sized(12.5, if is_sel { ui.FACE_SEMIBOLD } else { ui.FACE_MEDIUM })
+                    color: .Some(if is_sel { p.accent } else { p.muted })
+                    radius: 8.0
+                    pad: ui.Insets.xy(8.0, 0.0)
+                    animate: true
+                })
+                v.button_box("item${i}", btn_label, .Fill, .Fixed { pt: 34.0 }, item_sid, pick(i))
+                v.describe(if is_sel { ui.SELECTABLE | ui.SELECTED } else { ui.SELECTABLE }, "")
+            }
+            v.spacer("push_user", .Fill, .Fill)
+            // Bottom avatar + user row
+            v.row("user", ui.Box { w: .Fill, h: .Fixed { pt: 32.0 }, gap: 9.0, align: .Center }) { mut v =>
+                v.text_box("avatar", "MA", .Fixed { pt: 26.0 }, .Fixed { pt: 26.0 }, av_sid)
+                v.decorative()
+                if expanded {
+                    v.text("uname", "Manu Arora", user_txt_sid)
+                }
+            }
+        }
+        // Right dashboard skeleton shell: 4 top pulse cards + 2 large pulse cards
+        v.col("dash", ui.Box { w: .Fill, h: .Fill, style: dash_sid, gap: 10.0 }) { mut v =>
+            v.row("crumb_row", ui.Box { w: .Fill, h: .Fixed { pt: 20.0 }, align: .Center }) { mut v =>
+                v.text("crumb", "Overview", crumb_sid)
+                v.spacer("crumb_sp", .Fill, .Fill)
+            }
+            v.row("top4", ui.Box { w: .Fill, h: .Fixed { pt: 70.0 }, gap: 9.0 }) { mut v =>
+                skel_card(mut v, "sk0", 70.0, p, false)
+                skel_card(mut v, "sk1", 70.0, p, false)
+                skel_card(mut v, "sk2", 70.0, p, false)
+                skel_card(mut v, "sk3", 70.0, p, false)
+            }
+            v.row("bot2", ui.Box { w: .Fill, h: .Fixed { pt: 142.0 }, gap: 10.0 }) { mut v =>
+                skel_card(mut v, "sk4", 142.0, p, true)
+                skel_card(mut v, "sk5", 142.0, p, true)
+            }
+        }
+    }
+}

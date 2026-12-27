@@ -1,0 +1,58 @@
+/// Disclosure rows with +/- markers and a fade-entering detail panel with a crimson left accent.
+namespace serum.components
+
+pub fn animated_accordion<Msg>(
+    mut v: ui.View<Msg>, key: str, titles: [str], details: [str], expanded: u64,
+    p: serum.Palette, pick: |u64| -> Msg
+) {
+    let count = std.num.min(titles.len(), details.len())
+    if count == 0u64 { return }
+    let sel = std.num.min(expanded, count - 1u64)
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 10.0
+    })
+    let accent_sid = v.style(ui.Style {
+        bg: .Some(p.accent)
+        radius: 1.0
+        blocks_input: false
+    })
+    let detail_sid = v.style(ui.Style {
+        bg: .Some(p.bg)
+        fade_enter: true
+        animate: true
+    })
+    let detail_text_sid = v.style(ui.Style {
+        font: ui.Font.sized(12.0, ui.FACE_REGULAR)
+        color: .Some(p.muted)
+        pad: ui.Insets.xy(12.0, 10.0)
+    })
+
+    v.col(key, ui.Box { style: shell_sid, w: .Fill, h: .Hug, gap: 2.0 }) { mut v =>
+        for i in 0..count {
+            let is_open = i == sel
+            let marker = if is_open { "−" } else { "+" }
+            let row_sid = v.style(ui.Style {
+                font: ui.Font.sized(13.0, ui.FACE_MEDIUM)
+                color: .Some(if is_open { p.text } else { p.muted })
+                bg: .Some(if is_open { p.selected } else { p.surface })
+                hover_bg: .Some(p.selected)
+                pad: ui.Insets.xy(12.0, 10.0)
+                radius: 8.0
+                animate: true
+            })
+            v.button_box("row${i}", "${marker}  ${titles[i]}", .Fill, .Fixed { pt: 38.0 }, row_sid, pick(i))
+            v.describe(if is_open { ui.SELECTABLE | ui.SELECTED } else { ui.SELECTABLE }, "")
+            if is_open {
+                v.row("detail", ui.Box { style: detail_sid, w: .Fill, h: .Hug, align: .Start }) { mut v =>
+                    v.decorative()
+                    v.rect("accent", ui.Box { style: accent_sid, w: .Fixed { pt: 2.0 }, h: .Fill })
+                    v.decorative()
+                    v.text("body", details[i], detail_text_sid)
+                }
+            }
+        }
+    }
+}

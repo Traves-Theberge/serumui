@@ -1,0 +1,48 @@
+/// Ruler navigation: a 1pt hairline track with tick marks and a crimson progress fill.
+namespace serum.components
+
+priv const RULER_MAX_TICKS: u64 = 64u64
+
+pub fn ruler<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, ticks: u64, p: serum.Palette) {
+    let t: f32 = if std.f32.is_finite(progress) { std.num.clamp<f32>(progress, 0.0, 1.0) } else { 0.0 }
+    let n: u64 = std.num.clamp<u64>(ticks, 0u64, RULER_MAX_TICKS)
+    let major_st = v.style(ui.Style { bg: .Some(p.accent), radius: 0.5 })
+    let minor_st = v.style(ui.Style { bg: .Some(p.subtle.with_alpha(0.30)), radius: 0.5 })
+    let cols: [ui.GridTrack; 2] = if t <= 0.0 {
+        [.Fixed { pt: 0.0 }, .Fr { n: 1.0 }]
+    } else if t >= 1.0 {
+        [.Fr { n: 1.0 }, .Fixed { pt: 0.0 }]
+    } else {
+        [.Fr { n: t }, .Fr { n: 1.0 - t }]
+    }
+    let track_st = v.style(ui.Style {
+        bg: .Some(p.subtle.with_alpha(0.25))
+        corners: .Capsule
+        clip_children: true
+    })
+    let fill_st = v.style(ui.Style {
+        bg: .Some(p.accent)
+        corners: .Capsule
+    })
+    v.col(key, ui.Box { w: .Fill, h: .Hug, gap: 3.0 }, |mut v| {
+        v.row("ticks", ui.Box { w: .Fill, h: .Fixed { pt: 6.0 }, align: .Center }, |mut v| {
+            v.decorative()
+            for i in 0..n {
+                if i > 0 { v.spacer("gap${i}", .Fill, .Fixed { pt: 1.0 }) }
+                let active: bool = if t <= 0.0 { false } else if n > 1u64 { i.to_f32() <= t * (n - 1u64).to_f32() } else { true }
+                let tick_h: f32 = if i % 5u64 == 0u64 { 6.0 } else { 3.0 }
+                let tick_st = if active { major_st } else { minor_st }
+                v.rect("tick${i}", ui.Box {
+                    w: .Fixed { pt: 1.0 }
+                    h: .Fixed { pt: tick_h }
+                    style: tick_st
+                })
+            }
+        })
+        v.grid("track", ui.Box { w: .Fill, h: .Fixed { pt: 1.0 }, style: track_st }, cols, |mut v| {
+            v.rect("fill", ui.Box { w: .Fill, h: .Fill, style: fill_st })
+            v.decorative()
+            v.spacer("rest", .Fill, .Fixed { pt: 1.0 })
+        })
+    })
+}
