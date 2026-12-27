@@ -1,0 +1,70 @@
+// Crimson primary button with organic ink-blob layers shifting by phase and a pressed recoil.
+namespace serum.components
+
+pub fn liquid_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, phase: u64, pressed: bool, p: serum.Palette, move msg: Msg) {
+    let step = phase % 4u64
+    let shift_a = 2.0 + step.to_f32() * 4.0
+    let shift_b = 2.0 + (3u64 - step).to_f32() * 4.0
+    let scale: f32 = if pressed { 0.97 } else { 1.0 }
+    let white = ui.Color.from_rgb(0xffffffu32, 1.0)
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(p.accent)
+        hover_bg: .Some(ui.Color.over_srgb(p.accent, white, 0.08))
+        pressed_bg: .Some(ui.Color.over_srgb(p.accent, white, 0.02))
+        radius: 10.0
+        pad: ui.Insets.xy(2.0, 2.0)
+        scale: scale
+        animate: true
+        shadow_blur: 12.0
+        shadow_dy: 4.0
+        shadow_alpha: 0.30
+    })
+    let blob_a_sid = v.style(ui.Style {
+        bg: .Some(p.accent.with_alpha(0.55))
+        radius: 12.0
+        corners: .Capsule
+        animate: true
+    })
+    let blob_b_sid = v.style(ui.Style {
+        bg: .Some(p.accent.with_alpha(0.38))
+        radius: 14.0
+        corners: .Capsule
+        animate: true
+    })
+    let blob_c_sid = v.style(ui.Style {
+        bg: .Some(p.accent_soft.with_alpha(0.45))
+        radius: 10.0
+        animate: true
+    })
+    let hit_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.0, ui.FACE_SEMIBOLD)
+        color: .Some(white)
+        bg: .Some(ui.Color.clear())
+        hover_bg: .Some(ui.Color.over_srgb(p.accent, white, 0.10))
+        radius: 8.0
+        pad: ui.Insets.xy(16.0, 8.0)
+        focus_for: v.scope_id().child(key)
+    })
+
+    v.stack(key, ui.Box { w: .Hug, h: .Fixed { pt: 40.0 }, style: shell_sid }) { mut v =>
+        v.row("ink_a", ui.Box.fill()) { mut v =>
+            v.decorative()
+            v.spacer("a_left", .Fixed { pt: shift_a }, .Fill)
+            v.rect("blob_a", ui.Box { w: .Fixed { pt: 42.0 }, h: .Fixed { pt: 26.0 }, style: blob_a_sid })
+            v.spacer("a_right", .Fixed { pt: 6.0 }, .Fill)
+        }
+        v.row("ink_b", ui.Box.fill()) { mut v =>
+            v.decorative()
+            v.spacer("b_left", .Fixed { pt: shift_b }, .Fill)
+            v.rect("blob_b", ui.Box { w: .Fixed { pt: 30.0 }, h: .Fixed { pt: 30.0 }, style: blob_b_sid })
+            v.spacer("b_right", .Fixed { pt: 10.0 }, .Fill)
+        }
+        v.row("ink_c", ui.Box.fill()) { mut v =>
+            v.decorative()
+            v.spacer("c_left", .Fixed { pt: shift_a * 0.6 }, .Fill)
+            v.rect("blob_c", ui.Box { w: .Fixed { pt: 22.0 }, h: .Fixed { pt: 18.0 }, style: blob_c_sid })
+            v.spacer("c_right", .Fixed { pt: shift_b * 0.5 }, .Fill)
+        }
+        v.button_box("hit", label, .Hug, .Fill, hit_sid, move msg)
+    }
+}
