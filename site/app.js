@@ -406,113 +406,67 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
     const tapeItems = `<span>ZERO CSS</span><i>◆</i><span>BUILT FOR <em>blood</em></span><i>◆</i><span>${total} COMPONENTS</span><i>◆</i><span>SPRING <em>motion</em></span><i>◆</i><span>6 PALETTES</span><i>◆</i><span>NATIVE UI</span><i>◆</i>`;
 
     return `
-      <!-- ══════════════ 00 · FLAGSHIP ASYMMETRIC HERO ══════════════ -->
+      <!-- ══════════════ 00 · CENTERED EDITORIAL HERO + 5-CARD ARC ══════════════ -->
       <section class="aw-hero">
-        <canvas id="bloodCanvas" aria-hidden="true"></canvas>
+        <div class="hero-atmo" aria-hidden="true">
+          <div class="hero-dotgrid"></div>
+          <div class="hero-horizon"></div>
+          <div class="hero-glow"></div>
+        </div>
 
-        <div class="hero-split">
-          <!-- Left: Editorial Power Typography -->
-          <div class="hero-left">
-            <div class="hero-eyebrow">
-              <span class="he-dot"></span>
-              <span>SERUMUI</span>
-              <i class="he-rule"></i>
-              <span>NATIVE UI FOR BLOOD</span>
-            </div>
+        <div class="hero-center">
+          <h1 class="hc-title">
+            <span class="hc-line">Precision components,</span>
+            <span class="hc-line">crafted in <em>Blood</em><span class="hc-stop">.</span></span>
+          </h1>
 
-            <h1 class="hero-headline">
-              <span class="hl-row">Interfaces,</span>
-              <span class="hl-row"><em>crafted</em> for</span>
-              <span class="hl-row">Blood<span class="hl-stop">.</span></span>
-            </h1>
+          <p class="hc-sub">
+            ${total} interactive UI components with spring motion, six Blood-family palettes, and zero CSS. Copy straight into your repo.
+          </p>
 
-            <p class="hero-lead">
-              ${total} interactive components built with typed effects, spring motion, and Blood’s OKLCH palette. Copy the source straight into your repo.
-            </p>
-
-            <div class="hero-actions">
-              <a class="hero-btn-primary" href="#/components/featured">
-                <span>Explore components</span>
-                <span class="hbp-arr">→</span>
-              </a>
-              <a class="hero-btn-ghost" href="#/docs/theming">
-                <span>Browse palettes</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Right: Interactive Live Showcase Stage -->
-          <div class="hero-right">
-            <div class="hero-stage-bg" aria-hidden="true">
-              <img src="assets/calendar.webp" alt="" class="hsb-img">
-              <div class="hsb-scrim"></div>
-            </div>
-
-            <div class="hero-deck" id="heroDeck">
-              <!-- Center Tilt Focal Card -->
-              <a class="hd-card hd-main" id="hdMain" href="#/components/comet_card">
-                <img id="hdMainImg" src="assets/comet.webp" alt="Comet Card preview" draggable="false">
-                <div class="hd-glare" id="hdGlare"></div>
-                <div class="hd-top">
-                  <span id="hdMainTag">01 / SURFACES</span>
-                </div>
-                <div class="hd-bot">
-                  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">
-                    <strong id="hdMainTitle">Comet card</strong>
-                    <span class="hd-open" style="font:500 9.5px var(--mono);letter-spacing:.1em;white-space:nowrap">OPEN ↗</span>
-                  </div>
-                  <span id="hdMainSub">3D spring tilt &amp; blood-moon key visual</span>
-                </div>
-              </a>
-
-              <!-- Top-right floating glass Calendar satellite -->
-              <a class="hd-sat hd-sat-cal" href="#/components/calendar_grid" aria-label="Open Calendar grid">
-                <div class="hsc-mon">Dec 2026</div>
-                <div class="hsc-days">
-                  <span>15</span><span>16</span><b class="on">17</b><span>18</span><span>19</span>
-                </div>
-                <div class="hsc-evt"><i></i>Winter gala · 19:00</div>
-              </a>
-
-              <!-- Bottom-left tactile live mini-keycap cluster -->
-              <div class="hd-sat hd-sat-keys" id="hdKeys" aria-label="Interactive mechanical key cluster">
-                <div class="hsk-row">
-                  <button type="button" class="hsk-cap accent" data-lbl="esc">esc</button>
-                  <button type="button" class="hsk-cap dark" data-lbl="⌘">⌘</button>
-                  <button type="button" class="hsk-cap light" data-lbl="B">B</button>
-                </div>
-                <div class="hsk-foot">
-                  <span>MECHANICAL</span>
-                  <a href="#/components/mechanical_keyboard">75% ↗</a>
-                </div>
-              </div>
-            </div>
-
-            <!-- Interactive Deck Switcher Rail -->
-            <div class="hero-deck-tabs" id="heroDeckTabs">
-              <button type="button" class="hdt on" data-deck="comet"><b>01</b> Comet</button>
-              <button type="button" class="hdt" data-deck="cyber"><b>02</b> Tilt</button>
-              <button type="button" class="hdt" data-deck="japan"><b>03</b> Polaroid</button>
-              <button type="button" class="hdt" data-deck="norway"><b>04</b> Folders</button>
-            </div>
+          <div class="hc-actions">
+            <a class="hc-btn-solid" href="#/components/featured">
+              <span>Explore components</span>
+              <span class="hc-arr">→</span>
+            </a>
+            <a class="hc-btn-line" href="#/docs/theming">
+              <span>View palettes</span>
+            </a>
           </div>
         </div>
 
-        <div class="hero-bar">
-          <div class="hb-cell hb-metrics">
-            <div class="hb-m"><strong>${total}</strong><span>Components</span></div>
-            <div class="hb-m"><strong>${String(FEATURED_SHOWCASE.length).padStart(2, "0")}</strong><span>Featured</span></div>
-            <div class="hb-m"><strong>06</strong><span>Palettes</span></div>
-            <div class="hb-m"><strong>00</strong><span>CSS Deps</span></div>
-          </div>
-          <a class="hb-cell hb-jump" href="#featuredSection">
-            <span>Jump to Featured showcase</span>
-            <span>↓</span>
+        <!-- Symmetrical Widescreen 5-Card Arc Showcase -->
+        <div class="hero-arc" id="heroArc" aria-label="Featured visual previews">
+          <a class="arc-card arc-1" href="#/components/draggable_card">
+            <img src="assets/iceland.webp" alt="Draggable card preview" draggable="false">
+            <div class="arc-meta"><b>Draggable</b><span>Polaroid stack</span></div>
           </a>
-          <div class="hb-cell hb-scroll">
-            <span>SCROLL</span>
-            <strong id="scrollPct">00%</strong>
-          </div>
+          <a class="arc-card arc-2" href="#/components/tilt_card">
+            <img src="assets/cyber.webp" alt="Tilt card preview" draggable="false">
+            <div class="arc-meta"><b>Tilt card</b><span>3D perspective</span></div>
+          </a>
+          <a class="arc-card arc-3" href="#/components/comet_card">
+            <img src="assets/comet.webp" alt="Comet card preview" draggable="false">
+            <div class="arc-meta"><b>Comet card</b><span>Spring glare</span></div>
+          </a>
+          <a class="arc-card arc-4" href="#/components/glass_folder_cards">
+            <img src="assets/japan.webp" alt="Glass folders preview" draggable="false">
+            <div class="arc-meta"><b>Glass folders</b><span>Frosted stack</span></div>
+          </a>
+          <a class="arc-card arc-5" href="#/components/calendar_grid">
+            <img src="assets/norway.webp" alt="Calendar grid preview" draggable="false">
+            <div class="arc-meta"><b>Calendar</b><span>Gliding pill</span></div>
+          </a>
+        </div>
+
+        <div class="hero-meta-bar">
+          <span><b>${total}</b> Components</span>
+          <i></i>
+          <span><b>${String(FEATURED_SHOWCASE.length).padStart(2, "0")}</b> Featured</span>
+          <i></i>
+          <span><b>06</b> Palettes</span>
+          <i></i>
+          <span><b>00</b> CSS Deps</span>
         </div>
       </section>
 
@@ -937,78 +891,15 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
     const timers = [];
     const cleanups = [];
 
-    // 1. Living Canvas 2D arterial pulse backdrop
-    cleanups.push(startBloodCanvas($("#bloodCanvas")));
-
-    // 2. Hero interactive showcase deck + 3D glare + tactile mini keycaps
-    const DECK_DATA = {
-      comet:  { tag: "01 / SURFACES", title: "Comet card", sub: "3D spring tilt & blood-moon key visual", img: "assets/comet.webp", href: "#/components/comet_card" },
-      cyber:  { tag: "02 / SURFACES", title: "Tilt card", sub: "Perspective depth over crimson Tokyo rain", img: "assets/cyber.webp", href: "#/components/tilt_card" },
-      japan:  { tag: "03 / SURFACES", title: "Draggable card", sub: "Polaroid inertia stack & bounds bounce", img: "assets/japan.webp", href: "#/components/draggable_card" },
-      norway: { tag: "04 / SURFACES", title: "Glass folders", sub: "Frosted SVG folders with fan-out files", img: "assets/norway.webp", href: "#/components/glass_folder_cards" }
-    };
-    const hdMain = $("#hdMain"), hdGlare = $("#hdGlare");
-    if (hdMain) {
-      hdMain.addEventListener("pointermove", (e) => {
-        const r = hdMain.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        const rx = (0.5 - y) * 14;
-        const ry = (x - 0.5) * 16;
-        hdMain.style.transform = `perspective(900px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(1.02)`;
-        if (hdGlare) hdGlare.style.background = `radial-gradient(circle at ${(x * 100).toFixed(1)}% ${(y * 100).toFixed(1)}%, rgba(255,255,255,0.28) 0%, transparent 58%)`;
+    // 1. Subtle interactive spotlight on hero arc
+    const arc = $("#heroArc", view);
+    if (arc) {
+      const cards = $$(".arc-card", arc);
+      cards.forEach((c) => {
+        c.addEventListener("pointerenter", () => arc.classList.add("has-hover"));
+        c.addEventListener("pointerleave", () => arc.classList.remove("has-hover"));
       });
-      hdMain.addEventListener("pointerleave", () => { hdMain.style.transform = ""; });
     }
-    const deckKeys = Object.keys(DECK_DATA);
-    let deckIdx = 0;
-    const setDeck = (key) => {
-      const d = DECK_DATA[key];
-      if (!d || !hdMain) return;
-      deckIdx = Math.max(0, deckKeys.indexOf(key));
-      $("#hdMainImg").src = d.img;
-      $("#hdMainTag").textContent = d.tag;
-      $("#hdMainTitle").textContent = d.title;
-      $("#hdMainSub").textContent = d.sub;
-      hdMain.href = d.href;
-      $$("#heroDeckTabs .hdt").forEach((b) => b.classList.toggle("on", b.dataset.deck === key));
-      hdMain.classList.remove("swap");
-      void hdMain.offsetWidth;
-      hdMain.classList.add("swap");
-    };
-    $$("#heroDeckTabs .hdt").forEach((b) => b.addEventListener("click", () => setDeck(b.dataset.deck)));
-    timers.push(setInterval(() => setDeck(deckKeys[(deckIdx + 1) % deckKeys.length]), 4400));
-
-    // Tactile mini keycap clicks in hero
-    let heroAudio = null;
-    $$("#hdKeys .hsk-cap").forEach((btn) => {
-      btn.addEventListener("pointerdown", () => {
-        btn.classList.add("down");
-        try {
-          if (!heroAudio && (window.AudioContext || window.webkitAudioContext)) {
-            heroAudio = new (window.AudioContext || window.webkitAudioContext)();
-          }
-          if (heroAudio) {
-            if (heroAudio.state === "suspended") heroAudio.resume();
-            const o = heroAudio.createOscillator(), g = heroAudio.createGain(), t = heroAudio.currentTime;
-            o.type = "triangle"; o.frequency.setValueAtTime(185, t); o.frequency.exponentialRampToValueAtTime(58, t + 0.05);
-            g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-            o.connect(g); g.connect(heroAudio.destination); o.start(t); o.stop(t + 0.065);
-          }
-        } catch (_) {}
-      });
-      const up = () => btn.classList.remove("down");
-      btn.addEventListener("pointerup", up);
-      btn.addEventListener("pointerleave", up);
-      btn.addEventListener("pointercancel", up);
-    });
-    cleanups.push(() => { if (heroAudio && heroAudio.close) try { heroAudio.close(); } catch (_) {} });
-
-    // Jump to Featured smooth scroll
-    $(".hb-jump", view)?.addEventListener("click", (e) => {
-      e.preventDefault();
-      document.getElementById("featuredSection")?.scrollIntoView({ behavior: "smooth" });
-    });
 
     // Scroll percentage readout
     const onScroll = () => {
