@@ -1,0 +1,10 @@
+{
+  "name": "kbd",
+  "namespace": "serum.components",
+  "category": "typography",
+  "files": ["src/components/kbd.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["shadcn/ui", "HeroUI", "Aceternity UI"],
+  "bloodFit": "D",
+  "description": "Tabular-monospace keycap for showing keyboard shortcuts inline or beside controls."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "spotlight_navbar",
+  "namespace": "serum.components",
+  "category": "navigation",
+  "files": ["src/components/spotlight_navbar.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Vengeance UI", "ObsidianUI"],
+  "bloodFit": "A",
+  "description": "Top nav with sliding choice plate and crimson underline"
+}

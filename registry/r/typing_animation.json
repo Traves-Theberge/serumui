@@ -1,0 +1,10 @@
+{
+  "name": "typing_animation",
+  "namespace": "serum.components",
+  "category": "display",
+  "files": ["src/components/typing_animation.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Magic UI"],
+  "bloodFit": "A",
+  "description": "Character-by-character typed reveal with blinking accent caret"
+}

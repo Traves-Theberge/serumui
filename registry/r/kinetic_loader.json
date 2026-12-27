@@ -1,0 +1,10 @@
+{
+  "name": "kinetic_loader",
+  "namespace": "serum.components",
+  "category": "feedback",
+  "files": ["src/components/kinetic_loader.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Vengeance UI"],
+  "bloodFit": "A",
+  "description": "Staggered three-bar kinetic loading indicator"
+}

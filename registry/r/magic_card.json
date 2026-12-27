@@ -1,0 +1,17 @@
+{
+  "name": "magic_card",
+  "namespace": "serum.components",
+  "category": "surfaces",
+  "files": [
+    "src/components/magic_card.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "Magic UI"
+  ],
+  "bloodFit": "A",
+  "description": "Magic UI Magic Card: cursor-following radial gradient border and interior spotlight wash, plus blurred trailing orb mode."
+}

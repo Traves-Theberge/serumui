@@ -1,0 +1,10 @@
+{
+  "name": "ruler",
+  "namespace": "serum.components",
+  "category": "navigation",
+  "files": ["src/components/ruler.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Awwwards Ruler Navigation (Nesil's Lucid Dreams)"],
+  "bloodFit": "A",
+  "description": "Awwwards ruler navigation translation: a 1pt hairline with active crimson ticks and a progress fill driven by progress and tick count."
+}

@@ -1,0 +1,17 @@
+{
+  "name": "container_text_flip",
+  "namespace": "serum.components",
+  "category": "display",
+  "files": [
+    "src/components/container_text_flip.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "Aceternity UI"
+  ],
+  "bloodFit": "A",
+  "description": "Aceternity Container Text Flip: pill container whose width springs to fit cycling words with staggered per-letter blur-in transitions."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "command_palette",
+  "namespace": "serum.components",
+  "category": "overlays",
+  "files": ["src/components/command.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["shadcn/ui", "ObsidianUI", "Mantine Spotlight", "Vengeance UI"],
+  "bloodFit": "D",
+  "description": "Keyboard-first command launcher with query, selectable item list, pick closure and close message."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "stepper",
+  "namespace": "serum.components",
+  "category": "navigation",
+  "files": ["src/components/stepper.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Ant Design", "Mantine", "Origin UI"],
+  "bloodFit": "D",
+  "description": "Multi-step progress rail highlighting the current step."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "status_dot",
+  "namespace": "serum.components",
+  "category": "indicators",
+  "files": ["src/components/badge.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["shadcn/ui", "Verve UI"],
+  "bloodFit": "D",
+  "description": "Live status pill pairing a colored dot with a short label in any BadgeTone."
+}

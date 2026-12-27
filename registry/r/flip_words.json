@@ -1,0 +1,10 @@
+{
+  "name": "flip_words",
+  "namespace": "serum.components",
+  "category": "display",
+  "files": ["src/components/flip_words.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Aceternity UI"],
+  "bloodFit": "A",
+  "description": "Rotating word headline with fade-enter transition and caret"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "stat_card",
+  "namespace": "serum.components",
+  "category": "data",
+  "files": ["src/components/statcard.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Tremor", "Ant Design", "Untitled UI React"],
+  "bloodFit": "D",
+  "description": "KPI card with headline value, delta label and positive or negative tone."
+}

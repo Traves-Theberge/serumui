@@ -1,0 +1,130 @@
+# Serum
+
+> Serum is a Blood-themed component library for the Blood programming language (v0.0.23), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes six Blood-family theme packs, a live gallery app (`serum.gallery.main`), headless interaction tests, and a machine-readable registry.
+
+## Install
+
+```sh
+blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb
+blood pkg add motion
+```
+
+Copy component sources from `src/components/<name>.blood` plus `src/tokens.blood`, `src/theme.blood`, and `src/motion.blood` into your project. Every component accepts `p: serum.Palette` from `serum.palette(theme, pack)`.
+
+Run the gallery:
+
+```sh
+blood test
+blood run serum.gallery.main
+```
+
+## Registry
+
+Index: `https://raw.githubusercontent.com/blood-lang/serum/main/registry.json`
+Manifest pattern: `https://raw.githubusercontent.com/blood-lang/serum/main/registry/r/{name}.json`
+
+Each manifest lists `name`, `namespace` (`serum.components`), `category`, `files`, `requires`, `inspiredBy`, `bloodFit` (`D` = maps directly to `pkg/ui`, `A` = adapted via `v.canvas` or springs), and `description`.
+Replace the base URL with your published repository URL when self-hosting.
+
+## Components (68)
+
+### Buttons
+- `button`: Primary/Secondary/Ghost/Danger variants, Sm/Md/Lg sizes, disabled and fill states.
+- `shimmer_button`: CTA with an animated light sweep when active (Magic UI adaptation).
+- `confirm_button`: Two-step arm/confirm destructive action with separate arm and confirm messages.
+- `icon_button`: Symbol button using `v.system_symbol` and `ButtonSpec` variants.
+- `magnetic_button`: Hover-magnetic crimson CTA with animated arrow and scale spring.
+- `liquid_button`: Organic ink-blob button with phase-driven displacement and press recoil.
+
+### Badges & indicators
+- `badge`: Capsule label in Accent, Neutral, Ok, Warn, Danger and Link tones.
+- `status_dot`: Colored dot paired with a short status label.
+- `progress_bar`: Linear progress indicator with a labeled crimson fill.
+
+### Surfaces & typography
+- `card`: Hairline-bordered surface with title, subtitle and a body closure.
+- `kbd`: Tabular-monospace keycap for keyboard shortcuts.
+- `spotlight_card`: Layered glow card with lit state and fade-enter accent wash.
+- `glow_border`: Accent hairline border with animated top light sweep.
+- `bento_grid`: Two-column staggered bento cells with spotlight-accented panels.
+
+### Navigation
+- `ruler`: Awwwards ruler navigation translation — 1pt hairline, ticks and progress fill.
+- `tabs`: Capsule tab strip with a spring-highlighted active indicator.
+- `stepper`: Multi-step progress rail highlighting the current step.
+- `floating_dock`: Elevated capsule dock with magnified active item and accent dot.
+- `spotlight_navbar`: Top nav with sliding choice plate and crimson underline.
+- `animated_accordion`: Expandable disclosure rows with fade-enter detail panel.
+- `file_tree`: Indented path tree with folder markers and crimson selection bar.
+- `highlight_grid`: Grid with an accent highlight plate gliding behind the active cell.
+- `hover_reveal_list`: Row list paired with an elevated fade-enter preview panel.
+
+### Feedback & overlays
+- `equaliser`: Five-bar level meter for audio/loading micro-feedback.
+- `kinetic_loader`: Staggered three-bar kinetic loading indicator.
+- `skeleton`: Sized loading placeholder block.
+- `toast`: Transient notification with title, detail, tone and an action button.
+- `command_palette`: Keyboard-first command launcher with query, items, pick and close.
+- `sheet`: Bottom-edge overlay sheet with body closure and close message.
+- `toast_stack`: Layered toast cards with depth scale and opacity falloff.
+- `pulse_rings`: Concentric expanding accent rings driven by a tick counter.
+
+### Data
+- `data_table`: Compact grid with headers, rows and a selection callback.
+- `stat_card`: KPI card with headline value, delta and positive/negative tone.
+- `sparkline`: Compact `v.canvas` chart for a float series.
+
+### Display
+- `marquee`: Phase-driven horizontal marquee strip with animated offset.
+- `number_ticker`: Tabular monospace animated KPI counter with label.
+- `flip_words`: Rotating word headline with fade-enter transition and caret.
+- `code_block`: Monospaced code surface with language pill and copy action.
+- `ascii_glitch_ripple`: Deterministic character-scramble wave ripple across text.
+- `animated_beam`: Traveling crimson light dot connecting two labeled endpoints.
+- `typing_animation`: Character-by-character typed reveal with blinking accent caret.
+- `animated_list`: Staggered fade-enter list with crimson index dots.
+- `sparkles_text`: Semibold headline with three orbiting accent sparkles.
+
+### Inputs
+- `switch_toggle`: Spring-translated knob toggle with Blood accent track.
+- `ai_composer`: Prompt composer surface with model pill and ready-gated send button.
+- `slide_to_confirm`: Slide-to-confirm knob with crimson fill and confirm message.
+- `tilt_card`: Aceternity 3D Card Effect: perspective card where title, artwork and buttons lift on separate depth layers with spring tilt and glare.
+- `ascii_art`: Aceternity ASCII Art: image-luminance character art with standard/blocks/binary charsets and fade, typewriter or matrix reveal.
+- `cards_block`: Aceternity Cards blocks: rich media cards (Content Card and Background Overlay Card) with author meta, scenic backdrop and hover darken/swap.
+- `text_hover_effect`: Aceternity Text Hover Effect: large outlined display text with draw-in stroke and a cursor-following rainbow gradient reveal mask.
+- `comet_card`: Aceternity Comet Card: spring-physics pointer tilt, 20px depth translation, scale lift and radial glare with deep layered shadows.
+- `container_text_flip`: Aceternity Container Text Flip: pill container whose width springs to fit cycling words with staggered per-letter blur-in transitions.
+- `draggable_card`: Aceternity Draggable Card: tiltable polaroid cards with pointer 3D lean, drag velocity fling, spring settle, bounds bounce and glare.
+- `footer_four_grids`: Aceternity Simple Footer With Four Grids: logo and tagline beside four link columns, horizontal divider and copyright bar.
+- `backlight`: Magic UI Backlight: ambient bias lighting — a blurred, saturated glow cast behind media, with adjustable blur and intensity.
+- `dither_grid`: Magic UI Dither: Bayer-matrix ordered dither of an evolving field (horizon, glow, aurora) with pointer illumination.
+- `particle_field`: Magic UI Floating 3D Particles: polar-orbiting particles with upward drift and 3D perspective FOV scaling.
+- `magic_card`: Magic UI Magic Card: cursor-following radial gradient border and interior spotlight wash, plus blurred trailing orb mode.
+- `glass_folder_cards`: 21st.dev Glass Folder Cards: frosted-glass folders that lean toward the pointer, fan out clickable files when opened and accept drop-in additions.
+- `collapsible_sidebar`: Aceternity / 21st.dev Sidebar: expands from a 60px icon rail to a 300px labeled sidebar on hover beside a dashboard shell.
+- `widget_grid`: 21st.dev Draggable Widget Grid: metric dashboard bento with sm/wide widgets and drag-to-rearrange with automatic spring layout reflow.
+- `calendar_grid`: 21st.dev Glass Calendar: frosted glass panel over vivid wallpaper with a horizontally scrolling day strip and gliding selection pill.
+- `folder_stack`: 21st.dev 3D Folder: manila back, tab and shine-coated front panel that opens in 3D on hover to fan out project cards.
+- `border_beam`: 21st.dev Border Beam: traveling, hue-shifting colorful glow around the border of a card or chat composer, with mono/colorful modes.
+- `circle_menu`: 21st.dev Circle Menu: central +/× trigger that spring-expands circular icon items around a 360° orbit with staggered motion and hover labels.
+- `terminal_window`: macOS-style terminal window with traffic-light chrome, typewriter command entry, colored output and blinking cursor.
+- `code_diff`: GitHub-style code diff with dual line-number gutters, green/red line bands, syntax tinting and collapsible hunks.
+- `empty_state`: Empty state card with accent icon tile, supporting copy, primary/secondary actions and an animated empty-to-populated transition.
+
+## Design tokens
+
+Anchored on the official `pkg/ui/tokens/theme.blood` OKLCH palette: dark accent `#e8605b`, light accent `#c52b30`, title `#dee2e7`, base `#080b0f`, link `#93baed`, ok `#7ccd8e`, warn `#e0ae57`, danger `#fb9890`. Hairlines are 1pt at `subtle.with_alpha(0.22)`; radii 6pt controls, 8pt cards, 10–12pt panels, `.Capsule` pills; 4pt spacing grid; control heights Sm 26 / Md 32 / Lg 40.
+
+`serum.Pack` variants: `CrimsonNocturne`, `ArterialLight`, `SlateLab`, `Ember`, `HighContrast`, `PlasmaNord`.
+Semantic `serum.Palette` roles: `bg`, `sunken`, `surface`, `raised`, `overlay`, `selected`, `border`, `subtle`, `text`, `muted`, `faint`, `accent`, `accent_soft`, `link`, `ok`, `warn`, `danger`, `border_w`.
+
+Motion uses `pkg/motion` springs (`motion.SETTLE`, `motion.SNAP.enter`) and `v.spring_size()`; `v.canvas` stays under 256 strokes / 128 triangles.
+
+## Agents
+
+Prefer calling the exact signatures in `CONTRACT.md` and `API-CONTRACT.md`. No CSS, DOM, JSX or `import` statements: use full paths (`ui`, `ui.kit`, `ui.tokens`, `motion`, `std`), stable string keys, `v.style` per frame, and `on(mut s, move msg, move cmds)` for state changes. Verify with `blood check` and `blood test` before editing further. Windows `pkg/ui` is experimental; validate against headless tests and macOS/Linux CI.
+
+## Licensing & attribution
+
+Serum is MIT licensed. Component patterns are translated from MIT/Apache-2.0 libraries (shadcn/ui, Magic UI, ObsidianUI, Vengeance UI, Kokonut UI, Tremor, Untitled UI React, Mantine, Ant Design, Radix UI, etc.) and Awwwards element references; keep attribution in `inspiredBy` manifests. Do not copy demo media or brand assets, do not resell React Bits (MIT + Commons Clause) or AGPL-3.0 coss ui components, and avoid paid/proprietary component sources.

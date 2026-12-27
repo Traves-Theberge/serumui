@@ -1,0 +1,10 @@
+{
+  "name": "equaliser",
+  "namespace": "serum.components",
+  "category": "feedback",
+  "files": ["src/components/equaliser.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Awwwards Sound Toggle with Equaliser", "Magic UI"],
+  "bloodFit": "A",
+  "description": "Five-bar level meter for audio or loading micro-feedback, composed within the v.canvas stroke budget."
+}

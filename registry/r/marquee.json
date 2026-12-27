@@ -1,0 +1,10 @@
+{
+  "name": "marquee",
+  "namespace": "serum.components",
+  "category": "display",
+  "files": ["src/components/marquee.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Magic UI", "Aceternity UI"],
+  "bloodFit": "A",
+  "description": "Phase-driven horizontal marquee strip with animated offset"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "collapsible_sidebar",
+  "namespace": "serum.components",
+  "category": "blocks",
+  "files": [
+    "src/components/collapsible_sidebar.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "21st.dev"
+  ],
+  "bloodFit": "A",
+  "description": "Aceternity / 21st.dev Sidebar: expands from a 60px icon rail to a 300px labeled sidebar on hover beside a dashboard shell."
+}

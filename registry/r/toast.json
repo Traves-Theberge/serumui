@@ -1,0 +1,10 @@
+{
+  "name": "toast",
+  "namespace": "serum.components",
+  "category": "feedback",
+  "files": ["src/components/toast.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["shadcn/ui (sonner)", "Mantine", "HeroUI"],
+  "bloodFit": "D",
+  "description": "Transient notification with title, detail, tone and an optional action button."
+}

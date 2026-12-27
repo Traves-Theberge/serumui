@@ -1,0 +1,10 @@
+{
+  "name": "progress_bar",
+  "namespace": "serum.components",
+  "category": "indicators",
+  "files": ["src/components/progress.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["shadcn/ui", "Mantine", "Verve UI"],
+  "bloodFit": "D",
+  "description": "Linear progress indicator with a labeled crimson fill and spring size transition."
+}

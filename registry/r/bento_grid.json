@@ -1,0 +1,10 @@
+{
+  "name": "bento_grid",
+  "namespace": "serum.components",
+  "category": "surfaces",
+  "files": ["src/components/bento_grid.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Aceternity UI"],
+  "bloodFit": "A",
+  "description": "Two-column staggered bento cells with spotlight-accented panels"
+}

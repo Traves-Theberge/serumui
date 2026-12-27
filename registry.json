@@ -1,0 +1,1212 @@
+{
+  "name": "serum",
+  "version": "0.4.0",
+  "description": "Blood-themed, copy-paste component library for the Blood programming language (pkg/ui and ui.kit), with six Blood-family theme packs, a live gallery and an agent-friendly registry.",
+  "blood": "0.0.23",
+  "namespace": "serum.components",
+  "registry": "https://raw.githubusercontent.com/blood-lang/serum/main/registry/r/{name}.json",
+  "components": [
+    {
+      "name": "button",
+      "namespace": "serum.components",
+      "category": "buttons",
+      "files": [
+        "src/components/button.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Untitled UI React",
+        "Mantine"
+      ],
+      "bloodFit": "D",
+      "description": "Primary, Secondary, Ghost and Danger button with Sm/Md/Lg sizes, disabled and fill states, hover/press tints and spring feedback."
+    },
+    {
+      "name": "shimmer_button",
+      "namespace": "serum.components",
+      "category": "buttons",
+      "files": [
+        "src/components/button.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "CTA with a light-sweep shimmer when active, translated from CSS animation into ui.Style tracks and pkg/motion springs."
+    },
+    {
+      "name": "confirm_button",
+      "namespace": "serum.components",
+      "category": "buttons",
+      "files": [
+        "src/components/button.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Kokonut UI",
+        "React Bits"
+      ],
+      "bloodFit": "D",
+      "description": "Two-step arm/confirm control for destructive actions, driven by an armed flag and separate arm and confirm messages."
+    },
+    {
+      "name": "icon_button",
+      "namespace": "serum.components",
+      "category": "buttons",
+      "files": [
+        "src/components/button.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Untitled UI React",
+        "Mantine"
+      ],
+      "bloodFit": "D",
+      "description": "Compact symbol button using v.system_symbol and ButtonSpec variants for toolbars and icon-only actions."
+    },
+    {
+      "name": "badge",
+      "namespace": "serum.components",
+      "category": "badges",
+      "files": [
+        "src/components/badge.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "HeroUI",
+        "Mantine"
+      ],
+      "bloodFit": "D",
+      "description": "Capsule label in Accent, Neutral, Ok, Warn, Danger and Link tones mapped to semantic palette roles."
+    },
+    {
+      "name": "status_dot",
+      "namespace": "serum.components",
+      "category": "indicators",
+      "files": [
+        "src/components/badge.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Verve UI"
+      ],
+      "bloodFit": "D",
+      "description": "Live status pill pairing a colored dot with a short label in any BadgeTone."
+    },
+    {
+      "name": "card",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/card.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Mantine",
+        "Verve UI"
+      ],
+      "bloodFit": "D",
+      "description": "Hairline-bordered surface with title, subtitle and a body closure for nested content."
+    },
+    {
+      "name": "kbd",
+      "namespace": "serum.components",
+      "category": "typography",
+      "files": [
+        "src/components/kbd.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "HeroUI",
+        "Aceternity UI"
+      ],
+      "bloodFit": "D",
+      "description": "Tabular-monospace keycap for showing keyboard shortcuts inline or beside controls."
+    },
+    {
+      "name": "ruler",
+      "namespace": "serum.components",
+      "category": "navigation",
+      "files": [
+        "src/components/ruler.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Awwwards Ruler Navigation (Nesil's Lucid Dreams)"
+      ],
+      "bloodFit": "A",
+      "description": "Awwwards ruler navigation translation: a 1pt hairline with active crimson ticks and a progress fill driven by progress and tick count."
+    },
+    {
+      "name": "equaliser",
+      "namespace": "serum.components",
+      "category": "feedback",
+      "files": [
+        "src/components/equaliser.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Awwwards Sound Toggle with Equaliser",
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Five-bar level meter for audio or loading micro-feedback, composed within the v.canvas stroke budget."
+    },
+    {
+      "name": "progress_bar",
+      "namespace": "serum.components",
+      "category": "indicators",
+      "files": [
+        "src/components/progress.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Mantine",
+        "Verve UI"
+      ],
+      "bloodFit": "D",
+      "description": "Linear progress indicator with a labeled crimson fill and spring size transition."
+    },
+    {
+      "name": "skeleton",
+      "namespace": "serum.components",
+      "category": "feedback",
+      "files": [
+        "src/components/progress.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Mantine",
+        "HeroUI"
+      ],
+      "bloodFit": "D",
+      "description": "Sized loading placeholder block in subdued surface tones."
+    },
+    {
+      "name": "command_palette",
+      "namespace": "serum.components",
+      "category": "overlays",
+      "files": [
+        "src/components/command.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "ObsidianUI",
+        "Mantine Spotlight",
+        "Vengeance UI"
+      ],
+      "bloodFit": "D",
+      "description": "Keyboard-first command launcher with query, selectable item list, pick closure and close message."
+    },
+    {
+      "name": "data_table",
+      "namespace": "serum.components",
+      "category": "data",
+      "files": [
+        "src/components/datatable.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Untitled UI React",
+        "Mantine",
+        "Ant Design"
+      ],
+      "bloodFit": "D",
+      "description": "Compact data grid with headers, rows and a selection callback over stable keys."
+    },
+    {
+      "name": "stat_card",
+      "namespace": "serum.components",
+      "category": "data",
+      "files": [
+        "src/components/statcard.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Tremor",
+        "Ant Design",
+        "Untitled UI React"
+      ],
+      "bloodFit": "D",
+      "description": "KPI card with headline value, delta label and positive or negative tone."
+    },
+    {
+      "name": "sparkline",
+      "namespace": "serum.components",
+      "category": "data",
+      "files": [
+        "src/components/sparkline.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Tremor"
+      ],
+      "bloodFit": "A",
+      "description": "Compact canvas sparkline plotting a float series within given dimensions and the 256-stroke canvas budget."
+    },
+    {
+      "name": "tabs",
+      "namespace": "serum.components",
+      "category": "navigation",
+      "files": [
+        "src/components/tabs.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Radix UI",
+        "Animate UI"
+      ],
+      "bloodFit": "D",
+      "description": "Capsule tab strip with a spring-highlighted active indicator and an index pick closure."
+    },
+    {
+      "name": "stepper",
+      "namespace": "serum.components",
+      "category": "navigation",
+      "files": [
+        "src/components/stepper.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Ant Design",
+        "Mantine",
+        "Origin UI"
+      ],
+      "bloodFit": "D",
+      "description": "Multi-step progress rail highlighting the current step."
+    },
+    {
+      "name": "toast",
+      "namespace": "serum.components",
+      "category": "feedback",
+      "files": [
+        "src/components/toast.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui (sonner)",
+        "Mantine",
+        "HeroUI"
+      ],
+      "bloodFit": "D",
+      "description": "Transient notification with title, detail, tone and an optional action button."
+    },
+    {
+      "name": "sheet",
+      "namespace": "serum.components",
+      "category": "overlays",
+      "files": [
+        "src/components/sheet.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Awwwards Slide Up Case Study Viewer",
+        "shadcn/ui",
+        "Verve UI"
+      ],
+      "bloodFit": "D",
+      "description": "Bottom-edge overlay sheet with a body closure, spring entrance and a close message."
+    },
+    {
+      "name": "magnetic_button",
+      "namespace": "serum.components",
+      "category": "buttons",
+      "files": [
+        "src/components/magnetic_button.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI",
+        "ObsidianUI"
+      ],
+      "bloodFit": "A",
+      "description": "Hover-magnetic crimson CTA with animated arrow and scale spring"
+    },
+    {
+      "name": "spotlight_card",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/spotlight_card.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI",
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Layered glow card with lit state and fade-enter accent wash"
+    },
+    {
+      "name": "floating_dock",
+      "namespace": "serum.components",
+      "category": "navigation",
+      "files": [
+        "src/components/floating_dock.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Vengeance UI",
+        "ObsidianUI"
+      ],
+      "bloodFit": "A",
+      "description": "Elevated capsule dock with magnified active item and accent dot"
+    },
+    {
+      "name": "spotlight_navbar",
+      "namespace": "serum.components",
+      "category": "navigation",
+      "files": [
+        "src/components/spotlight_navbar.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Vengeance UI",
+        "ObsidianUI"
+      ],
+      "bloodFit": "A",
+      "description": "Top nav with sliding choice plate and crimson underline"
+    },
+    {
+      "name": "marquee",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/marquee.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI",
+        "Aceternity UI"
+      ],
+      "bloodFit": "A",
+      "description": "Phase-driven horizontal marquee strip with animated offset"
+    },
+    {
+      "name": "number_ticker",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/number_ticker.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI",
+        "Tremor"
+      ],
+      "bloodFit": "A",
+      "description": "Tabular monospace animated KPI counter with label"
+    },
+    {
+      "name": "flip_words",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/flip_words.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI"
+      ],
+      "bloodFit": "A",
+      "description": "Rotating word headline with fade-enter transition and caret"
+    },
+    {
+      "name": "glow_border",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/glow_border.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Accent hairline border with animated top light sweep"
+    },
+    {
+      "name": "kinetic_loader",
+      "namespace": "serum.components",
+      "category": "feedback",
+      "files": [
+        "src/components/kinetic_loader.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Vengeance UI"
+      ],
+      "bloodFit": "A",
+      "description": "Staggered three-bar kinetic loading indicator"
+    },
+    {
+      "name": "animated_accordion",
+      "namespace": "serum.components",
+      "category": "navigation",
+      "files": [
+        "src/components/animated_accordion.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Radix UI"
+      ],
+      "bloodFit": "A",
+      "description": "Expandable disclosure rows with fade-enter detail panel"
+    },
+    {
+      "name": "switch_toggle",
+      "namespace": "serum.components",
+      "category": "inputs",
+      "files": [
+        "src/components/switch_toggle.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "ui.kit.switch"
+      ],
+      "bloodFit": "D",
+      "description": "Spring-translated knob toggle with Blood accent track"
+    },
+    {
+      "name": "ai_composer",
+      "namespace": "serum.components",
+      "category": "inputs",
+      "files": [
+        "src/components/ai_composer.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Kokonut UI"
+      ],
+      "bloodFit": "A",
+      "description": "Prompt composer surface with model pill and ready-gated send button"
+    },
+    {
+      "name": "file_tree",
+      "namespace": "serum.components",
+      "category": "navigation",
+      "files": [
+        "src/components/file_tree.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Untitled UI React"
+      ],
+      "bloodFit": "D",
+      "description": "Indented path tree with folder markers and crimson selection bar"
+    },
+    {
+      "name": "code_block",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/code_block.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "ObsidianUI"
+      ],
+      "bloodFit": "D",
+      "description": "Monospaced code surface with language pill and copy action"
+    },
+    {
+      "name": "liquid_button",
+      "namespace": "serum.components",
+      "category": "buttons",
+      "files": [
+        "src/components/liquid_button.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Vengeance UI"
+      ],
+      "bloodFit": "A",
+      "description": "Organic ink-blob button with phase-driven displacement and press recoil"
+    },
+    {
+      "name": "ascii_glitch_ripple",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/ascii_glitch_ripple.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Vengeance UI"
+      ],
+      "bloodFit": "A",
+      "description": "Deterministic character-scramble wave ripple across text"
+    },
+    {
+      "name": "highlight_grid",
+      "namespace": "serum.components",
+      "category": "navigation",
+      "files": [
+        "src/components/highlight_grid.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Vengeance UI"
+      ],
+      "bloodFit": "A",
+      "description": "Grid with an accent highlight plate gliding behind the active cell"
+    },
+    {
+      "name": "animated_beam",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/animated_beam.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Traveling crimson light dot connecting two labeled endpoints"
+    },
+    {
+      "name": "typing_animation",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/typing_animation.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Character-by-character typed reveal with blinking accent caret"
+    },
+    {
+      "name": "animated_list",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/animated_list.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Staggered fade-enter list with crimson index dots"
+    },
+    {
+      "name": "sparkles_text",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/sparkles_text.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Semibold headline with three orbiting accent sparkles"
+    },
+    {
+      "name": "slide_to_confirm",
+      "namespace": "serum.components",
+      "category": "inputs",
+      "files": [
+        "src/components/slide_to_confirm.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Kokonut UI"
+      ],
+      "bloodFit": "A",
+      "description": "Slide-to-confirm knob with crimson fill and confirm message"
+    },
+    {
+      "name": "bento_grid",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/bento_grid.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI"
+      ],
+      "bloodFit": "A",
+      "description": "Two-column staggered bento cells with spotlight-accented panels"
+    },
+    {
+      "name": "hover_reveal_list",
+      "namespace": "serum.components",
+      "category": "navigation",
+      "files": [
+        "src/components/hover_reveal_list.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "ObsidianUI"
+      ],
+      "bloodFit": "A",
+      "description": "Row list paired with an elevated fade-enter preview panel"
+    },
+    {
+      "name": "toast_stack",
+      "namespace": "serum.components",
+      "category": "feedback",
+      "files": [
+        "src/components/toast_stack.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Sonner",
+        "shadcn/ui"
+      ],
+      "bloodFit": "A",
+      "description": "Layered toast cards with depth scale and opacity falloff"
+    },
+    {
+      "name": "pulse_rings",
+      "namespace": "serum.components",
+      "category": "feedback",
+      "files": [
+        "src/components/pulse_rings.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI",
+        "Aceternity UI"
+      ],
+      "bloodFit": "A",
+      "description": "Concentric expanding accent rings driven by a tick counter"
+    },
+    {
+      "name": "tilt_card",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/tilt_card.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI"
+      ],
+      "bloodFit": "A",
+      "description": "Aceternity 3D Card Effect: perspective card where title, artwork and buttons lift on separate depth layers with spring tilt and glare."
+    },
+    {
+      "name": "ascii_art",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/ascii_art.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI"
+      ],
+      "bloodFit": "A",
+      "description": "Aceternity ASCII Art: image-luminance character art with standard/blocks/binary charsets and fade, typewriter or matrix reveal."
+    },
+    {
+      "name": "cards_block",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/cards_block.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI"
+      ],
+      "bloodFit": "D",
+      "description": "Aceternity Cards blocks: rich media cards (Content Card and Background Overlay Card) with author meta, scenic backdrop and hover darken/swap."
+    },
+    {
+      "name": "text_hover_effect",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/text_hover_effect.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI"
+      ],
+      "bloodFit": "A",
+      "description": "Aceternity Text Hover Effect: large outlined display text with draw-in stroke and a cursor-following rainbow gradient reveal mask."
+    },
+    {
+      "name": "comet_card",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/comet_card.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI"
+      ],
+      "bloodFit": "A",
+      "description": "Aceternity Comet Card: spring-physics pointer tilt, 20px depth translation, scale lift and radial glare with deep layered shadows."
+    },
+    {
+      "name": "container_text_flip",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/container_text_flip.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI"
+      ],
+      "bloodFit": "A",
+      "description": "Aceternity Container Text Flip: pill container whose width springs to fit cycling words with staggered per-letter blur-in transitions."
+    },
+    {
+      "name": "draggable_card",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/draggable_card.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI"
+      ],
+      "bloodFit": "A",
+      "description": "Aceternity Draggable Card: tiltable polaroid cards with pointer 3D lean, drag velocity fling, spring settle, bounds bounce and glare."
+    },
+    {
+      "name": "footer_four_grids",
+      "namespace": "serum.components",
+      "category": "blocks",
+      "files": [
+        "src/components/footer_four_grids.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Aceternity UI"
+      ],
+      "bloodFit": "D",
+      "description": "Aceternity Simple Footer With Four Grids: logo and tagline beside four link columns, horizontal divider and copyright bar."
+    },
+    {
+      "name": "backlight",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/backlight.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Magic UI Backlight: ambient bias lighting — a blurred, saturated glow cast behind media, with adjustable blur and intensity."
+    },
+    {
+      "name": "dither_grid",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/dither_grid.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Magic UI Dither: Bayer-matrix ordered dither of an evolving field (horizon, glow, aurora) with pointer illumination."
+    },
+    {
+      "name": "particle_field",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/particle_field.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Magic UI Floating 3D Particles: polar-orbiting particles with upward drift and 3D perspective FOV scaling."
+    },
+    {
+      "name": "magic_card",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/magic_card.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "A",
+      "description": "Magic UI Magic Card: cursor-following radial gradient border and interior spotlight wash, plus blurred trailing orb mode."
+    },
+    {
+      "name": "glass_folder_cards",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/glass_folder_cards.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "21st.dev"
+      ],
+      "bloodFit": "A",
+      "description": "21st.dev Glass Folder Cards: frosted-glass folders that lean toward the pointer, fan out clickable files when opened and accept drop-in additions."
+    },
+    {
+      "name": "collapsible_sidebar",
+      "namespace": "serum.components",
+      "category": "blocks",
+      "files": [
+        "src/components/collapsible_sidebar.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "21st.dev"
+      ],
+      "bloodFit": "A",
+      "description": "Aceternity / 21st.dev Sidebar: expands from a 60px icon rail to a 300px labeled sidebar on hover beside a dashboard shell."
+    },
+    {
+      "name": "widget_grid",
+      "namespace": "serum.components",
+      "category": "blocks",
+      "files": [
+        "src/components/widget_grid.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "21st.dev"
+      ],
+      "bloodFit": "A",
+      "description": "21st.dev Draggable Widget Grid: metric dashboard bento with sm/wide widgets and drag-to-rearrange with automatic spring layout reflow."
+    },
+    {
+      "name": "calendar_grid",
+      "namespace": "serum.components",
+      "category": "blocks",
+      "files": [
+        "src/components/calendar_grid.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "21st.dev"
+      ],
+      "bloodFit": "A",
+      "description": "21st.dev Glass Calendar: frosted glass panel over vivid wallpaper with a horizontally scrolling day strip and gliding selection pill."
+    },
+    {
+      "name": "folder_stack",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/folder_stack.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "21st.dev"
+      ],
+      "bloodFit": "A",
+      "description": "21st.dev 3D Folder: manila back, tab and shine-coated front panel that opens in 3D on hover to fan out project cards."
+    },
+    {
+      "name": "border_beam",
+      "namespace": "serum.components",
+      "category": "surfaces",
+      "files": [
+        "src/components/border_beam.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "21st.dev"
+      ],
+      "bloodFit": "A",
+      "description": "21st.dev Border Beam: traveling, hue-shifting colorful glow around the border of a card or chat composer, with mono/colorful modes."
+    },
+    {
+      "name": "circle_menu",
+      "namespace": "serum.components",
+      "category": "navigation",
+      "files": [
+        "src/components/circle_menu.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "21st.dev"
+      ],
+      "bloodFit": "A",
+      "description": "21st.dev Circle Menu: central +/× trigger that spring-expands circular icon items around a 360° orbit with staggered motion and hover labels."
+    },
+    {
+      "name": "terminal_window",
+      "namespace": "serum.components",
+      "category": "blocks",
+      "files": [
+        "src/components/terminal_window.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "D",
+      "description": "macOS-style terminal window with traffic-light chrome, typewriter command entry, colored output and blinking cursor."
+    },
+    {
+      "name": "code_diff",
+      "namespace": "serum.components",
+      "category": "display",
+      "files": [
+        "src/components/code_diff.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "Magic UI"
+      ],
+      "bloodFit": "D",
+      "description": "GitHub-style code diff with dual line-number gutters, green/red line bands, syntax tinting and collapsible hunks."
+    },
+    {
+      "name": "empty_state",
+      "namespace": "serum.components",
+      "category": "feedback",
+      "files": [
+        "src/components/empty_state.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "inspiredBy": [
+        "shadcn/ui",
+        "Untitled UI React"
+      ],
+      "bloodFit": "D",
+      "description": "Empty state card with accent icon tile, supporting copy, primary/secondary actions and an animated empty-to-populated transition."
+    }
+  ]
+}

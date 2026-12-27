@@ -1,0 +1,10 @@
+{
+  "name": "data_table",
+  "namespace": "serum.components",
+  "category": "data",
+  "files": ["src/components/datatable.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["shadcn/ui", "Untitled UI React", "Mantine", "Ant Design"],
+  "bloodFit": "D",
+  "description": "Compact data grid with headers, rows and a selection callback over stable keys."
+}

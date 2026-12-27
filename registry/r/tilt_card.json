@@ -1,0 +1,17 @@
+{
+  "name": "tilt_card",
+  "namespace": "serum.components",
+  "category": "surfaces",
+  "files": [
+    "src/components/tilt_card.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "Aceternity UI"
+  ],
+  "bloodFit": "A",
+  "description": "Aceternity 3D Card Effect: perspective card where title, artwork and buttons lift on separate depth layers with spring tilt and glare."
+}

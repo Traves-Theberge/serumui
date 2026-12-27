@@ -1,0 +1,17 @@
+{
+  "name": "backlight",
+  "namespace": "serum.components",
+  "category": "display",
+  "files": [
+    "src/components/backlight.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "Magic UI"
+  ],
+  "bloodFit": "A",
+  "description": "Magic UI Backlight: ambient bias lighting — a blurred, saturated glow cast behind media, with adjustable blur and intensity."
+}

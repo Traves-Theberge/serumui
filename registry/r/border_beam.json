@@ -1,0 +1,17 @@
+{
+  "name": "border_beam",
+  "namespace": "serum.components",
+  "category": "surfaces",
+  "files": [
+    "src/components/border_beam.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "21st.dev"
+  ],
+  "bloodFit": "A",
+  "description": "21st.dev Border Beam: traveling, hue-shifting colorful glow around the border of a card or chat composer, with mono/colorful modes."
+}

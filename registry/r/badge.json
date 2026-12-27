@@ -1,0 +1,10 @@
+{
+  "name": "badge",
+  "namespace": "serum.components",
+  "category": "badges",
+  "files": ["src/components/badge.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["shadcn/ui", "HeroUI", "Mantine"],
+  "bloodFit": "D",
+  "description": "Capsule label in Accent, Neutral, Ok, Warn, Danger and Link tones mapped to semantic palette roles."
+}

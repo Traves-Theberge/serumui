@@ -1,0 +1,10 @@
+{
+  "name": "ai_composer",
+  "namespace": "serum.components",
+  "category": "inputs",
+  "files": ["src/components/ai_composer.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Kokonut UI"],
+  "bloodFit": "A",
+  "description": "Prompt composer surface with model pill and ready-gated send button"
+}

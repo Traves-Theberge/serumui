@@ -1,0 +1,17 @@
+{
+  "name": "comet_card",
+  "namespace": "serum.components",
+  "category": "surfaces",
+  "files": [
+    "src/components/comet_card.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "Aceternity UI"
+  ],
+  "bloodFit": "A",
+  "description": "Aceternity Comet Card: spring-physics pointer tilt, 20px depth translation, scale lift and radial glare with deep layered shadows."
+}

@@ -1,0 +1,10 @@
+{
+  "name": "glow_border",
+  "namespace": "serum.components",
+  "category": "surfaces",
+  "files": ["src/components/glow_border.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Magic UI"],
+  "bloodFit": "A",
+  "description": "Accent hairline border with animated top light sweep"
+}

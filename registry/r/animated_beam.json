@@ -1,0 +1,10 @@
+{
+  "name": "animated_beam",
+  "namespace": "serum.components",
+  "category": "display",
+  "files": ["src/components/animated_beam.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Magic UI"],
+  "bloodFit": "A",
+  "description": "Traveling crimson light dot connecting two labeled endpoints"
+}

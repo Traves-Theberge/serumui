@@ -1,0 +1,10 @@
+{
+  "name": "card",
+  "namespace": "serum.components",
+  "category": "surfaces",
+  "files": ["src/components/card.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["shadcn/ui", "Mantine", "Verve UI"],
+  "bloodFit": "D",
+  "description": "Hairline-bordered surface with title, subtitle and a body closure for nested content."
+}

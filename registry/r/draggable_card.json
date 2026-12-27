@@ -1,0 +1,17 @@
+{
+  "name": "draggable_card",
+  "namespace": "serum.components",
+  "category": "surfaces",
+  "files": [
+    "src/components/draggable_card.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "Aceternity UI"
+  ],
+  "bloodFit": "A",
+  "description": "Aceternity Draggable Card: tiltable polaroid cards with pointer 3D lean, drag velocity fling, spring settle, bounds bounce and glare."
+}

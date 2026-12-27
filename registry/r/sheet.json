@@ -1,0 +1,10 @@
+{
+  "name": "sheet",
+  "namespace": "serum.components",
+  "category": "overlays",
+  "files": ["src/components/sheet.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Awwwards Slide Up Case Study Viewer", "shadcn/ui", "Verve UI"],
+  "bloodFit": "D",
+  "description": "Bottom-edge overlay sheet with a body closure, spring entrance and a close message."
+}

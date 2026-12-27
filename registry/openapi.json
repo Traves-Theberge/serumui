@@ -1,0 +1,58 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Serum component registry",
+    "version": "0.1.0",
+    "description": "Machine-readable registry for Serum, a Blood-themed component library written in Blood v0.0.23. Designed for coding agents and CLI installers."
+  },
+  "servers": [
+    { "url": "https://raw.githubusercontent.com/blood-lang/serum/main" },
+    { "url": "http://127.0.0.1:8080" }
+  ],
+  "paths": {
+    "/llms.txt": {
+      "get": {
+        "summary": "Compact agent-facing index of Serum",
+        "operationId": "getLlms",
+        "responses": { "200": { "description": "Plain-text index" } }
+      }
+    },
+    "/registry.json": {
+      "get": {
+        "summary": "Full component index",
+        "operationId": "getIndex",
+        "responses": { "200": { "description": "Registry index JSON" } }
+      }
+    },
+    "/registry/r/{name}.json": {
+      "get": {
+        "summary": "Fetch one component manifest",
+        "operationId": "getComponent",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "enum": [
+              "button", "shimmer_button", "confirm_button", "icon_button",
+              "badge", "status_dot", "card", "kbd", "ruler", "equaliser",
+              "progress_bar", "skeleton", "command_palette", "data_table",
+              "stat_card", "sparkline", "tabs", "stepper", "toast", "sheet"
+            ] }
+          }
+        ],
+        "responses": { "200": { "description": "Component manifest JSON" } }
+      }
+    },
+    "/src/{file}": {
+      "get": {
+        "summary": "Fetch a Blood source file",
+        "operationId": "getSource",
+        "parameters": [
+          { "name": "file", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Blood source text" } }
+      }
+    }
+  }
+}

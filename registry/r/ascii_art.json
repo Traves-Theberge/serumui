@@ -1,0 +1,17 @@
+{
+  "name": "ascii_art",
+  "namespace": "serum.components",
+  "category": "display",
+  "files": [
+    "src/components/ascii_art.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "Aceternity UI"
+  ],
+  "bloodFit": "A",
+  "description": "Aceternity ASCII Art: image-luminance character art with standard/blocks/binary charsets and fade, typewriter or matrix reveal."
+}

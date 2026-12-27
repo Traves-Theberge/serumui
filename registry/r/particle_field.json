@@ -1,0 +1,17 @@
+{
+  "name": "particle_field",
+  "namespace": "serum.components",
+  "category": "display",
+  "files": [
+    "src/components/particle_field.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "Magic UI"
+  ],
+  "bloodFit": "A",
+  "description": "Magic UI Floating 3D Particles: polar-orbiting particles with upward drift and 3D perspective FOV scaling."
+}

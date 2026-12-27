@@ -1,0 +1,10 @@
+{
+  "name": "confirm_button",
+  "namespace": "serum.components",
+  "category": "buttons",
+  "files": ["src/components/button.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Kokonut UI", "React Bits"],
+  "bloodFit": "D",
+  "description": "Two-step arm/confirm control for destructive actions, driven by an armed flag and separate arm and confirm messages."
+}

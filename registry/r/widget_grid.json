@@ -1,0 +1,17 @@
+{
+  "name": "widget_grid",
+  "namespace": "serum.components",
+  "category": "blocks",
+  "files": [
+    "src/components/widget_grid.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "21st.dev"
+  ],
+  "bloodFit": "A",
+  "description": "21st.dev Draggable Widget Grid: metric dashboard bento with sm/wide widgets and drag-to-rearrange with automatic spring layout reflow."
+}

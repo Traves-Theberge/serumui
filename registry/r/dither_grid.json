@@ -1,0 +1,17 @@
+{
+  "name": "dither_grid",
+  "namespace": "serum.components",
+  "category": "display",
+  "files": [
+    "src/components/dither_grid.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "inspiredBy": [
+    "Magic UI"
+  ],
+  "bloodFit": "A",
+  "description": "Magic UI Dither: Bayer-matrix ordered dither of an evolving field (horizon, glow, aurora) with pointer illumination."
+}

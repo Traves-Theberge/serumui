@@ -1,0 +1,10 @@
+{
+  "name": "shimmer_button",
+  "namespace": "serum.components",
+  "category": "buttons",
+  "files": ["src/components/button.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["Magic UI"],
+  "bloodFit": "A",
+  "description": "CTA with a light-sweep shimmer when active, translated from CSS animation into ui.Style tracks and pkg/motion springs."
+}

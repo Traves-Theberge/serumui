@@ -1,0 +1,10 @@
+{
+  "name": "hover_reveal_list",
+  "namespace": "serum.components",
+  "category": "navigation",
+  "files": ["src/components/hover_reveal_list.blood"],
+  "requires": ["ui", "motion"],
+  "inspiredBy": ["ObsidianUI"],
+  "bloodFit": "A",
+  "description": "Row list paired with an elevated fade-enter preview panel"
+}
