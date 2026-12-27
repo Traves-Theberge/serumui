@@ -1,149 +1,114 @@
-# Serum
+<div align="center">
 
-**Serum** is a Blood-themed component library for the [Blood](https://blood-lang.org) programming language (`v0.0.23`), built on `pkg/ui` and `ui.kit`. Positioning: *shadcn/ui for Blood* — copy-paste components you own, a live Blood gallery, headless interaction tests, and an agent-friendly registry.
+# SERUM
 
-> **Warning:** Blood is early pre-alpha and changes without backward compatibility before 1.0. Its ownership checker has known gaps and its cryptography/TLS are unaudited; do not use them in production. Windows `pkg/ui` is experimental — develop against headless tests, `ui.web` and macOS/Linux CI.
+**Native, copy-paste UI component library and registry for the [Blood](https://blood-lang.org) programming language.**
 
-Everything here is **Blood**, not React/CSS. See `CONTRACT.md` for exact signatures and `API-CONTRACT.md` for the verified `v0.0.23` UI API.
+Built on `pkg/ui` and `ui.kit` — 68 components, 6 Blood-family palettes, spring motion, and an agent-ready registry.
 
-The docs/gallery website lives in `site/`. Serve this directory over HTTP and open `/site/` for categorized sidebar navigation, interactive previews, real `.blood` source in the Code tab, live theme-pack switching, and ⌘K search:
+[**Live Showcase →**](https://serumui.pages.dev) · [**Components**](https://serumui.pages.dev/site/#/components/button) · [**Theme Palettes**](https://serumui.pages.dev/site/#/docs/theming) · [**Registry Spec**](https://serumui.pages.dev/site/#/docs/registry)
 
-```sh
-python -m http.server 8765 --bind 127.0.0.1
-# http://127.0.0.1:8765/site/
-```
+![Blood v0.0.23](https://img.shields.io/badge/Blood-v0.0.23-e02424?style=flat-square&labelColor=0e0e10)
+![Components](https://img.shields.io/badge/Components-68-f3f1ed?style=flat-square&labelColor=0e0e10)
+![Palettes](https://img.shields.io/badge/Palettes-6-e02424?style=flat-square&labelColor=0e0e10)
+![License](https://img.shields.io/badge/License-MIT-7ccd8e?style=flat-square&labelColor=0e0e10)
 
-## Design rationale
+</div>
 
-1. **Official Blood palette.** Serum anchors on `pkg/ui/tokens/theme.blood` rather than inventing a foreign color system: OKLCH dark accent `#e8605b` (L .660, C .170, H 25), light accent `#c52b30`, `#080b0f`/`#0f1216` base ladder, hairline borders, measured spring motion. Crimson is reserved for primary actions, active indicators, progress fills, focus rings and danger states.
-2. **Awwwards translation (27 Dec 2026 element corpus).** Ruler Navigation → `ruler`; Slide Up Case Study Viewer → `sheet`/`command_palette`; Sound Toggle with Equaliser → `equaliser`. Motion follows the corpus's symmetric in-out easing via `pkg/motion` springs (`motion.SETTLE`, `motion.SNAP.enter`) and `v.spring_size()`, never keyframe strings. No gaudy neon, WebGL or CSS-3D.
-3. **28 component libraries synthesized.** shadcn/ui (registry/CLI philosophy, Kbd), Magic UI (shimmer button), Aceternity UI (spotlight/bento framing), ObsidianUI & Vengeance UI (agent-friendly `/r/{name}.json` + `llms.txt`, notch/spotlight nav), Kokonut UI (hold / slide-to-confirm), Tremor (`stat_card`, sparklines), Untitled UI React / Mantine / Ant (dense desktop ergonomics, `data_table`), Radix / Base UI / React Aria (keyboard, focus, `v.describe` semantics).
+---
+
+## Why Serum
+
+- **Pure Blood, zero CSS** — Every component is a typed `fn(mut v: ui.View<Msg>, ...)` draw helper written in Blood (`v0.0.23`), using `pkg/motion` springs and `ui.Style` tracks.
+- **Official Blood Palette** — Anchored on `pkg/ui/tokens/theme.blood` OKLCH tokens across 6 cohesive Blood-family theme packs.
+- **Copy-Paste Ownership** — Install only the components you need via `registry/add.py` with zero runtime dependency on Serum.
+- **Agent-Ready Discovery** — Ships `registry.json`, per-component `/registry/r/{name}.json` manifests, `llms.txt`, and an OpenAPI 3.1 spec.
+
+> **Pre-alpha notice:** Blood (`v0.0.23`) is early pre-alpha with breaking changes expected before 1.0 and experimental Windows `pkg/ui` support. Develop against headless scene tests (`blood test`), `ui.web`, and macOS/Linux CI.
+
+---
 
 ## Quickstart
 
 ```sh
 blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb
 blood pkg add motion
+python3 registry/add.py --registry . --out ./src button tabs ruler
 blood test
-blood run serum.gallery.main
 ```
 
-Copy `src/tokens.blood`, `src/theme.blood`, `src/motion.blood` and the components you need from `src/components/` into your project. Every component takes `p: serum.Palette` from `serum.palette(theme, pack)`:
+Pass any `serum.Palette` from `serum.palette(theme, pack)` into any component:
 
 ```blood
 let p = serum.palette(ui.tokens.Theme.Dark, .CrimsonNocturne)
-serum.components.button(mut v, "publish", "Publish", serum.components.ButtonSpec { kind: .Primary, size: .Md }, p, .Publish)
+serum.components.button(
+    mut v, "publish", "Publish",
+    serum.components.ButtonSpec { kind: .Primary, size: .Md },
+    p, .Publish
+)
 ```
 
-`gallery/package.blood` declares `serum` as a local path dependency (`source: .Path { path: "../" }`); if you run the gallery standalone, add a `workspace.blood` with `Workspace { members: ["gallery", "."] }` or adjust the dependency after `blood check`.
+---
 
-## Components (68)
+## Component Categories (68)
 
-| Component | Category | Origin | Blood fit |
+Browse interactive previews, live theme switching, and full `.blood` source on [**serumui.pages.dev**](https://serumui.pages.dev/site/#/components/button).
+
+| Category | Count | Highlights | Explore |
 |---|---|---|---|
-| `button` | buttons | shadcn/ui, Untitled UI React, Mantine | D |
-| `shimmer_button` | buttons | Magic UI | A |
-| `confirm_button` | buttons | Kokonut UI, React Bits | D |
-| `icon_button` | buttons | shadcn/ui, Untitled UI React, Mantine | D |
-| `badge` | badges | shadcn/ui, HeroUI, Mantine | D |
-| `status_dot` | indicators | shadcn/ui, Verve UI | D |
-| `card` | surfaces | shadcn/ui, Mantine, Verve UI | D |
-| `kbd` | typography | shadcn/ui, HeroUI, Aceternity UI | D |
-| `ruler` | navigation | Awwwards Ruler Navigation | A |
-| `equaliser` | feedback | Awwwards Sound Toggle with Equaliser | A |
-| `progress_bar` | indicators | shadcn/ui, Mantine, Verve UI | D |
-| `skeleton` | feedback | shadcn/ui, Mantine, HeroUI | D |
-| `command_palette` | overlays | shadcn/ui, ObsidianUI, Mantine Spotlight | D |
-| `data_table` | data | shadcn/ui, Untitled UI React, Mantine, Ant Design | D |
-| `stat_card` | data | Tremor, Ant Design, Untitled UI React | D |
-| `sparkline` | data | Tremor | A |
-| `tabs` | navigation | shadcn/ui, Radix UI, Animate UI | D |
-| `stepper` | navigation | Ant Design, Mantine, Origin UI | D |
-| `toast` | feedback | shadcn/ui (sonner), Mantine, HeroUI | D |
-| `sheet` | overlays | Awwwards Slide Up Case Study Viewer, shadcn/ui | D |
-| `magnetic_button` | buttons | Aceternity UI, ObsidianUI | A |
-| `spotlight_card` | surfaces | Aceternity UI, Magic UI | A |
-| `floating_dock` | navigation | Vengeance UI, ObsidianUI | A |
-| `spotlight_navbar` | navigation | Vengeance UI, ObsidianUI | A |
-| `marquee` | display | Magic UI, Aceternity UI | A |
-| `number_ticker` | display | Magic UI, Tremor | A |
-| `flip_words` | display | Aceternity UI | A |
-| `glow_border` | surfaces | Magic UI | A |
-| `kinetic_loader` | feedback | Vengeance UI | A |
-| `animated_accordion` | navigation | shadcn/ui, Radix UI | A |
-| `switch_toggle` | inputs | shadcn/ui, ui.kit.switch | D |
-| `ai_composer` | inputs | Kokonut UI | A |
-| `file_tree` | navigation | shadcn/ui, Untitled UI React | D |
-| `code_block` | display | shadcn/ui, ObsidianUI | D |
-| `liquid_button` | buttons | Vengeance UI | A |
-| `ascii_glitch_ripple` | display | Vengeance UI | A |
-| `highlight_grid` | navigation | Vengeance UI | A |
-| `animated_beam` | display | Magic UI | A |
-| `typing_animation` | display | Magic UI | A |
-| `animated_list` | display | Magic UI | A |
-| `sparkles_text` | display | Magic UI | A |
-| `slide_to_confirm` | inputs | Kokonut UI | A |
-| `bento_grid` | surfaces | Aceternity UI | A |
-| `hover_reveal_list` | navigation | ObsidianUI | A |
-| `toast_stack` | feedback | Sonner, shadcn/ui | A |
-| `pulse_rings` | feedback | Magic UI, Aceternity UI | A |
-| `tilt_card` | surfaces | Aceternity UI | A |
-| `ascii_art` | display | Aceternity UI | A |
-| `cards_block` | surfaces | Aceternity UI | D |
-| `text_hover_effect` | display | Aceternity UI | A |
-| `comet_card` | surfaces | Aceternity UI | A |
-| `container_text_flip` | display | Aceternity UI | A |
-| `draggable_card` | surfaces | Aceternity UI | A |
-| `footer_four_grids` | blocks | Aceternity UI | D |
-| `backlight` | display | Magic UI | A |
-| `dither_grid` | display | Magic UI | A |
-| `particle_field` | display | Magic UI | A |
-| `magic_card` | surfaces | Magic UI | A |
-| `glass_folder_cards` | surfaces | 21st.dev | A |
-| `collapsible_sidebar` | blocks | 21st.dev | A |
-| `widget_grid` | blocks | 21st.dev | A |
-| `calendar_grid` | blocks | 21st.dev | A |
-| `folder_stack` | surfaces | 21st.dev | A |
-| `border_beam` | surfaces | 21st.dev | A |
-| `circle_menu` | navigation | 21st.dev | A |
-| `terminal_window` | blocks | Magic UI | D |
-| `code_diff` | display | Magic UI | D |
-| `empty_state` | feedback | shadcn/ui, Untitled UI React | D |
+| **Buttons** | 6 | `button`, `shimmer_button`, `confirm_button`, `icon_button`, `magnetic_button`, `liquid_button` | [View →](https://serumui.pages.dev/site/#/components/liquid_button) |
+| **Display** | 23 | `badge`, `ruler`, `equaliser`, `marquee`, `number_ticker`, `ascii_glitch_ripple`, `code_block`, `code_diff`, `dither_grid` | [View →](https://serumui.pages.dev/site/#/components/ascii_glitch_ripple) |
+| **Surfaces** | 12 | `card`, `spotlight_card`, `glow_border`, `bento_grid`, `tilt_card`, `comet_card`, `magic_card`, `border_beam` | [View →](https://serumui.pages.dev/site/#/components/spotlight_card) |
+| **Navigation** | 10 | `tabs`, `stepper`, `command_palette`, `floating_dock`, `spotlight_navbar`, `file_tree`, `circle_menu` | [View →](https://serumui.pages.dev/site/#/components/floating_dock) |
+| **Feedback** | 6 | `toast`, `toast_stack`, `sheet`, `kinetic_loader`, `pulse_rings`, `empty_state` | [View →](https://serumui.pages.dev/site/#/components/toast_stack) |
+| **Data** | 3 | `data_table`, `stat_card`, `sparkline` | [View →](https://serumui.pages.dev/site/#/components/stat_card) |
+| **Inputs & AI** | 3 | `switch_toggle`, `ai_composer`, `slide_to_confirm` | [View →](https://serumui.pages.dev/site/#/components/slide_to_confirm) |
+| **Blocks** | 5 | `terminal_window`, `calendar_grid`, `widget_grid`, `collapsible_sidebar`, `footer_four_grids` | [View →](https://serumui.pages.dev/site/#/components/terminal_window) |
 
-`D` = maps directly to `pkg/ui`/`ui.kit`; `A` = adapted with `v.canvas` or springs.
+---
 
-## Theme packs
+## Theme Packs
 
-| Pack | Mode | Accent | Surfaces | Use |
-|---|---|---|---|---|
-| `CrimsonNocturne` (default) | Dark | `#e8605b` | official `ui.Theme.dark()` ladder | Primary identity, matches Blood docs |
-| `ArterialLight` | Light | `#c52b30` | official `ui.Theme.light()` ladder | Daylight desktop apps |
-| `SlateLab` | Dark | `#e8605b` | `#0a0d12` → `#252c36` | Developer tools, data-dense UIs |
-| `Ember` | Dark | `#f0663e` | `#100c0b` → `#2b211d` | Media / creative tools |
-| `HighContrast` | Dark | `#ff6b63` | `#000000` → `#1a1a1a`, 2pt borders | Accessibility-first |
-| `PlasmaNord` | Dark | `#d96b8a` | `#0e1218` → `#28303c` | Calm, long-session apps |
+Every pack exposes the same `serum.Palette` semantic roles (`bg`, `sunken`, `surface`, `raised`, `overlay`, `selected`, `border`, `subtle`, `text`, `muted`, `faint`, `accent`, `accent_soft`, `link`, `ok`, `warn`, `danger`, `border_w`):
 
-All packs expose the same `serum.Palette` roles: `bg`, `sunken`, `surface`, `raised`, `overlay`, `selected`, `border`, `subtle`, `text`, `muted`, `faint`, `accent`, `accent_soft`, `link`, `ok`, `warn`, `danger`, `border_w`.
+| Pack | Mode | Accent | Use case |
+|---|---|---|---|
+| `CrimsonNocturne` | Dark | `#e8605b` | Primary Blood identity (default) |
+| `ArterialLight` | Light | `#c52b30` | Daylight desktop & editorial apps |
+| `SlateLab` | Dark | `#e8605b` | Developer tools & data-dense UIs |
+| `Ember` | Dark | `#f0663e` | Media & creative tooling |
+| `HighContrast` | Dark | `#ff6b63` | Accessibility-first (`2pt` borders) |
+| `PlasmaNord` | Dark | `#d96b8a` | Calm long-session interfaces |
 
-## Registry & agent usage
+---
 
-`registry.json` indexes all 68 components; `registry/r/{name}.json` holds one manifest per component with `files`, `category`, `requires`, `inspiredBy`, `bloodFit` and `description`. `llms.txt` is a compact index for coding agents.
+## Registry & Agent Usage
 
-```text
-https://raw.githubusercontent.com/blood-lang/serum/main/registry.json
-https://raw.githubusercontent.com/blood-lang/serum/main/registry/r/{name}.json
-https://raw.githubusercontent.com/blood-lang/serum/main/registry/openapi.json
-```
+| Endpoint | Purpose |
+|---|---|
+| [`/registry.json`](https://serumui.pages.dev/registry.json) | Index of all 68 components |
+| [`/registry/r/{name}.json`](https://serumui.pages.dev/registry/r/button.json) | Per-component manifest (`files`, `requires`, `inspiredBy`) |
+| [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact index for coding agents |
+| [`/registry/openapi.json`](https://serumui.pages.dev/registry/openapi.json) | OpenAPI 3.1 registry schema |
 
-Copy components with the included installer (works with a local path or a remote URL):
+Install from a local checkout or remote registry:
 
 ```sh
-python3 registry/add.py button tabs ruler
-python3 registry/add.py --registry . --out ./src button tabs
+python3 registry/add.py --registry . --out ./src button stat_card spotlight_card
+python3 registry/add.py --list
 ```
 
-Replace the base URL with your published repository when self-hosting. Follow the exact signatures in `CONTRACT.md` and `API-CONTRACT.md`; do not invent UI API. Use `blood check` and `blood test` to verify changes. Gallery shortcuts: `Cmd/Ctrl+L` toggles light/dark, `Escape` closes the sheet.
+---
 
-## Licensing & attribution
+## Local Development
 
-Serum is MIT licensed. Inspiration and interaction patterns are translated from MIT/Apache-2.0 libraries and credited in each manifest's `inspiredBy`; keep those credits when copying components. Take **inspiration and patterns**, translate into Blood with an original API/name, and **never copy demo media or another library's brand assets**. Do not resell or redistribute React Bits (MIT + Commons Clause) or AGPL-3.0 coss ui components, and do not copy paid/proprietary libraries (Verve UI, Aceternity blocks/templates, Magic UI Pro, Kokonut Pro, HeroUI Pro, MUI X Pro, Untitled UI Figma/templates).
+```sh
+python -m http.server 8765 --bind 127.0.0.1
+# Open http://127.0.0.1:8765/site/
+```
+
+See [DESIGN.md](DESIGN.md), [CONTRACT.md](CONTRACT.md), and [API-CONTRACT.md](API-CONTRACT.md) for architecture and exact `pkg/ui` signatures.
+
+## License & Attribution
+
+MIT Licensed. Interaction patterns are adapted from MIT/Apache-2.0 open-source libraries (credited per manifest in `inspiredBy`).
