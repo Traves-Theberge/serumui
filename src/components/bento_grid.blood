@@ -1,0 +1,72 @@
+// Two-column bento grid with up to eight clickable cells and accent spotlights.
+namespace serum.components
+
+pub fn bento_grid<Msg>(
+    mut v: ui.View<Msg>, key: str, titles: [str], subtitles: [str], accented: [bool],
+    p: serum.Palette, pick: |u64| -> Msg
+) {
+    let count = std.num.min(titles.len(), 8u64)
+    if count == 0u64 { return }
+
+    v.col(key, ui.Box { w: .Fill, h: .Hug, gap: 10.0 }) { mut v =>
+        for r in 0..4u64 {
+            let first = r * 2u64
+            if first < count {
+                v.row("row${r}", ui.Box { w: .Fill, h: .Hug, gap: 10.0 }) { mut v =>
+                    for c in 0..2u64 {
+                        let i = first + c
+                        if i < count {
+                            let is_acc: bool = if i < accented.len() { accented[i] } else { false }
+                            let has_sub: bool = if i < subtitles.len() {
+                                subtitles[i] != ""
+                            } else {
+                                false
+                            }
+                            let cell_sid = v.style(ui.Style {
+                                bg: .Some(p.surface)
+                                hover_bg: .Some(p.selected)
+                                border: .Some(if is_acc { p.accent.with_alpha(0.65) } else { p.border })
+                                border_w: p.border_w
+                                radius: 10.0
+                                pad: ui.Insets.all(14.0)
+                                animate: true
+                                fade_enter: is_acc
+                            })
+                            let wash_sid = v.style(ui.Style {
+                                bg: .Some(p.accent_soft)
+                                radius: 8.0
+                                opacity: 0.6
+                                animate: true
+                                fade_enter: true
+                                blocks_input: false
+                            })
+                            let title_sid = v.style(ui.Style {
+                                font: ui.Font.sized(14.0, ui.FACE_SEMIBOLD)
+                                color: .Some(p.text)
+                            })
+                            let sub_sid = v.style(ui.Style {
+                                font: ui.Font.sized(11.5, ui.FACE_REGULAR)
+                                color: .Some(if is_acc { p.link } else { p.muted })
+                            })
+                            v.stack("cell${i}", ui.Box { style: cell_sid, w: .Fill, h: .Fixed { pt: 92.0 } }) { mut v =>
+                                v.on_click(pick(i))
+                                v.describe(ui.SELECTABLE, "")
+                                if is_acc {
+                                    v.rect("wash", ui.Box { style: wash_sid, w: .Fill, h: .Fixed { pt: 40.0 } })
+                                    v.decorative()
+                                }
+                                v.col("body", ui.Box { w: .Fill, h: .Fill, gap: 4.0 }) { mut v =>
+                                    v.decorative()
+                                    v.text("title", titles[i], title_sid)
+                                    if has_sub {
+                                        v.text("subtitle", subtitles[i], sub_sid)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

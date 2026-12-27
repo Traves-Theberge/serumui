@@ -1,0 +1,139 @@
+// Aceternity Cards blocks native model: scenic full-bleed canvas cards with
+// avatar header, bottom title/description over a darkened scrim, and hover lift.
+namespace serum.components
+
+priv fn cb_fill_quad(mut c: ui.canvas.Ctx, x0: f32, y0: f32, x1: f32, y1: f32, top_c: ui.Color, bot_c: ui.Color) {
+    let p00 = ui.canvas.Pt.new(x0, y0)
+    let p10 = ui.canvas.Pt.new(x1, y0)
+    let p01 = ui.canvas.Pt.new(x0, y1)
+    let p11 = ui.canvas.Pt.new(x1, y1)
+    c.tri(p00, p10, p11, top_c, top_c, bot_c, 0u32)
+    c.tri(p00, p11, p01, top_c, bot_c, bot_c, 0u32)
+}
+
+priv fn cb_ridge(mut c: ui.canvas.Ctx, w: f32, h: f32, base_y: f32, seed: u64, ink: ui.Color) {
+    let segs: u64 = 8u64
+    let sw = w / 8.0
+    for s in 0..segs {
+        let x0 = s.to_f32() * sw
+        let x1 = x0 + sw
+        let h0 = ((s + seed * 3u64) % 5u64).to_f32() * 7.5
+        let h1 = (((s + 1u64) + seed * 3u64) % 5u64).to_f32() * 7.5
+        let y0 = base_y - h0
+        let y1 = base_y - h1
+        c.tri(
+            ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, y1), ui.canvas.Pt.new(x1, h),
+            ink, ink, ink, 0u32
+        )
+        c.tri(
+            ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x1, h), ui.canvas.Pt.new(x0, h),
+            ink, ink, ink, 0u32
+        )
+    }
+}
+
+priv fn cb_paint_scene(mut c: ui.canvas.Ctx, variant: u64, accent: ui.Color) {
+    let w: f32 = 232.0
+    let h: f32 = 214.0
+    let top_col = if variant == 0u64 { ui.Color.from_rgb(0x0f1e42u32, 1.0) } else { ui.Color.from_rgb(0x1b1033u32, 1.0) }
+    let hor_col = if variant == 0u64 { accent } else { ui.Color.mix_srgb(accent, ui.Color.from_rgb(0xffb36bu32, 1.0), 0.45) }
+    // Gouraud sky gradient bands
+    for i in 0..10u64 {
+        let t0 = i.to_f32() / 10.0
+        let t1 = (i + 1u64).to_f32() / 10.0
+        cb_fill_quad(mut c, 0.0, i.to_f32() * 14.5, w, (i.to_f32() + 1.0) * 14.5,
+            ui.Color.mix_srgb(top_col, hor_col, t0), ui.Color.mix_srgb(top_col, hor_col, t1))
+    }
+    // Glowing sun/moon (12-triangle fan)
+    let cx: f32 = if variant == 0u64 { 158.0 } else { 84.0 }
+    let cy: f32 = 78.0
+    let r: f32 = 22.0
+    for k in 0..12u64 {
+        let a0 = k.to_f32() * 0.5235988
+        let a1 = (k + 1u64).to_f32() * 0.5235988
+        c.tri_solid(
+            ui.canvas.Pt.new(cx, cy),
+            ui.canvas.Pt.new(cx + std.f32.cos(a0) * r, cy + std.f32.sin(a0) * r),
+            ui.canvas.Pt.new(cx + std.f32.cos(a1) * r, cy + std.f32.sin(a1) * r),
+            ui.Color.mix_srgb(ui.Color.from_rgb(0xfff5e6u32, 1.0), accent, 0.2),
+            0u32
+        )
+    }
+    cb_ridge(mut c, w, h, 150.0, variant + 1u64, ui.Color.mix_srgb(top_col, accent, 0.34))
+    cb_ridge(mut c, w, h, 174.0, variant + 4u64, ui.Color.mix_srgb(top_col, accent, 0.16))
+    cb_ridge(mut c, w, h, 198.0, variant + 8u64, ui.Color.from_rgb(0x0b0f1eu32, 1.0))
+    // Lake reflection accent bars
+    c.line(ui.canvas.Pt.new(cx - 24.0, 192.0), ui.canvas.Pt.new(cx + 24.0, 192.0),
+        ui.canvas.StrokeStyle { width: 1.5, ink: accent.with_alpha(0.65) })
+}
+
+pub fn cards_block<Msg>(
+    mut v: ui.View<Msg>, key: str, titles: [str], bodies: [str], p: serum.Palette
+) {
+    let count = std.num.min(std.num.min(titles.len(), bodies.len()), 3u64)
+    if count == 0u64 { return }
+
+    let label_sid = v.style(ui.Style {
+        font: ui.Font.sized(9.5, ui.FACE_TABULAR_MONO)
+        color: .Some(p.muted)
+    })
+    let title_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.5, ui.FACE_BOLD)
+        color: .Some(ui.Color.from_rgb(0xffffffu32, 1.0))
+        hover_color: .Some(ui.Color.from_rgb(0xffffffu32, 1.0))
+    })
+    let body_sid = v.style(ui.Style {
+        font: ui.Font.sized(10.5, ui.FACE_REGULAR)
+        color: .Some(ui.Color.from_rgb(0xe5e7ebu32, 1.0))
+    })
+    let scrim_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0x05070eu32, 0.68))
+        blocks_input: false
+    })
+
+    v.row(key, ui.Box { w: .Fill, h: .Fixed { pt: 232.0 }, gap: 12.0 }) { mut v =>
+        for i in 0..count {
+            let card_sid = v.style(ui.Style {
+                bg: .Some(p.sunken)
+                border: .Some(p.border)
+                border_w: p.border_w
+                radius: 16.0
+                clip_children: true
+                hover_bg: .Some(p.raised)
+                shadow_blur: 18.0
+                shadow_dy: 8.0
+                shadow_alpha: 0.34
+                animate: true
+            })
+            let av_sid = v.style(ui.Style {
+                bg: .Some(p.accent)
+                corners: .Capsule
+                border: .Some(ui.Color.from_rgb(0xffffffu32, 0.8))
+                border_w: 1.5
+            })
+            v.col("wrap${i}", ui.Box { w: .Fill, h: .Hug, gap: 6.0 }) { mut v =>
+                v.text("cap${i}", if i == 0u64 { "Content Card" } else if i == 1u64 { "Background Overlay" } else { "Content Card 03" }, label_sid)
+                v.stack("card${i}", ui.Box { w: .Fill, h: .Fixed { pt: 206.0 }, style: card_sid }) { mut v =>
+                    v.canvas("scene", ui.Size { w: 232.0, h: 214.0 }, |mut c, _| {
+                        cb_paint_scene(mut c, i, p.accent)
+                    })
+                    // Bottom scrim + content layered above artwork
+                    v.col("scrim_col", ui.Box { w: .Fill, h: .Fill, justify: .End }) { mut v =>
+                        v.decorative()
+                        v.rect("scrim", ui.Box { w: .Fill, h: .Fixed { pt: 92.0 }, style: scrim_sid })
+                    }
+                    v.col("content", ui.Box { w: .Fill, h: .Fill, justify: .SpaceBetween, pad: ui.Insets.all(12.0) }) { mut v =>
+                        v.row("top", ui.Box { w: .Fill, h: .Hug, gap: 8.0, align: .Center }) { mut v =>
+                            v.rect("avatar", ui.Box { w: .Fixed { pt: 24.0 }, h: .Fixed { pt: 24.0 }, style: av_sid })
+                            v.text("meta", "4 min read", body_sid)
+                        }
+                        v.col("bottom", ui.Box { w: .Fill, h: .Hug, gap: 4.0 }) { mut v =>
+                            v.text("title", titles[i], title_sid)
+                            v.text("body", bodies[i], body_sid)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

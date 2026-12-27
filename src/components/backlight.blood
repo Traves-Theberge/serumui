@@ -1,0 +1,159 @@
+// Magic UI Backlight: ambient blurred/saturated glow duplicate behind crisp 16:10 media.
+namespace serum.components
+
+pub fn backlight<Msg>(mut v: ui.View<Msg>, key: str, label: str, intensity: f32, p: serum.Palette) {
+    let t: f32 = if std.f32.is_finite(intensity) {
+        std.num.clamp<f32>(intensity, 0.0, 1.0)
+    } else {
+        0.0
+    }
+    let warm = ui.Color.mix_srgb(p.accent, ui.Color.from_rgb(0xff2a85u32, 1.0), 0.55)
+    let violet = ui.Color.from_rgb(0x6b21efu32, 1.0)
+    let sun_col = ui.Color.from_rgb(0xffc46bu32, 1.0)
+    let media_w: f32 = 236.0
+    let media_h: f32 = 148.0
+    let frame_w: f32 = 312.0
+    let frame_h: f32 = 220.0
+    let lead_x = (frame_w - media_w) * 0.5
+    let top_y = (frame_h - media_h) * 0.5 - 4.0
+    let caption: str = if label == "" { "SERUM STUDIO" } else { label }
+
+    let sky_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.mix_srgb(violet, warm, 0.35 + 0.45 * t))
+        radius: 14.0
+        border: .Some(p.border.with_alpha(0.9))
+        border_w: 1.0
+        clip_children: true
+        shadow_blur: 28.0 + 54.0 * t
+        shadow_dy: 10.0
+        shadow_alpha: 0.35 + 0.45 * t
+        animate: true
+    })
+    let sun_sid = v.style(ui.Style {
+        bg: .Some(sun_col.with_alpha(0.85 + 0.15 * t))
+        corners: .Capsule
+        shadow_blur: 24.0 + 30.0 * t
+        shadow_alpha: 0.55 + 0.35 * t
+        blocks_input: false
+    })
+    let band_sid = v.style(ui.Style {
+        bg: .Some(warm.with_alpha(0.34 + 0.2 * t))
+        radius: 12.0
+        blocks_input: false
+    })
+    let mtn_far_sid = v.style(ui.Style {
+        bg: .Some(violet.with_alpha(0.88))
+        radius: 10.0
+        blocks_input: false
+    })
+    let mtn_near_sid = v.style(ui.Style {
+        bg: .Some(p.bg)
+        radius: 8.0
+        blocks_input: false
+    })
+    let caption_sid = v.style(ui.Style {
+        bg: .Some(p.bg.with_alpha(0.68))
+        radius: 6.0
+        font: ui.Font.aligned(10.0, ui.FACE_SEMIBOLD, .Center)
+        color: .Some(p.text)
+        blocks_input: false
+    })
+    let floor_sid = v.style(ui.Style {
+        bg: .Some(warm.with_alpha(0.22 * t))
+        corners: .Capsule
+        shadow_blur: 22.0 + 20.0 * t
+        shadow_alpha: 0.4 * t
+        opacity: 0.4 + 0.6 * t
+        blocks_input: false
+    })
+
+    v.stack(key, ui.Box { w: .Fixed { pt: frame_w }, h: .Fixed { pt: frame_h } }) { mut v =>
+        for i in 0..3u64 {
+            let grow = i.to_f32() * 18.0
+            let gw = media_w + 26.0 + grow
+            let gh = media_h + 26.0 + grow * 0.8
+            let gx = std.num.clamp<f32>((frame_w - gw) * 0.5, 0.0, 36.0)
+            let gy = std.num.clamp<f32>(top_y - 12.0, 0.0, 24.0)
+            let col = if i == 0u64 { warm } else if i == 1u64 { p.accent } else { violet }
+            let halo_sid = v.style(ui.Style {
+                bg: .Some(col.with_alpha((0.16 + 0.16 * t) * (1.0 - i.to_f32() * 0.25)))
+                radius: 26.0 + i.to_f32() * 8.0
+                opacity: 0.35 + 0.65 * t
+                shadow_blur: 34.0 + 44.0 * t
+                shadow_dy: 8.0
+                shadow_alpha: 0.4 * t
+                animate: true
+                fade_enter: true
+                blocks_input: false
+            })
+            v.col("halo_l${i}", ui.Box.fill()) { mut v =>
+                v.decorative()
+                v.spacer("ht", .Fill, .Fixed { pt: gy })
+                v.row("hlr${i}", ui.Box { w: .Fill, h: .Fixed { pt: gh } }) { mut v =>
+                    v.decorative()
+                    v.spacer("hl", .Fixed { pt: gx }, .Fill)
+                    v.rect("halo", ui.Box { style: halo_sid, w: .Fixed { pt: gw }, h: .Fixed { pt: gh } })
+                    v.decorative()
+                    v.spacer("hr", .Fill, .Fill)
+                }
+            }
+        }
+        v.col("floor_layer", ui.Box.fill()) { mut v =>
+            v.decorative()
+            v.spacer("ft", .Fill, .Fixed { pt: frame_h - 34.0 })
+            v.row("fr", ui.Box { w: .Fill, h: .Fixed { pt: 20.0 } }) { mut v =>
+                v.decorative()
+                v.spacer("fl", .Fixed { pt: 44.0 }, .Fill)
+                v.rect("floor_glow", ui.Box { w: .Fixed { pt: frame_w - 88.0 }, h: .Fixed { pt: 16.0 }, style: floor_sid })
+                v.decorative()
+                v.spacer("fr2", .Fill, .Fill)
+            }
+        }
+        v.col("media_layer", ui.Box.fill()) { mut v =>
+            v.decorative()
+            v.spacer("mt", .Fill, .Fixed { pt: top_y })
+            v.row("mr", ui.Box { w: .Fill, h: .Fixed { pt: media_h } }) { mut v =>
+                v.decorative()
+                v.spacer("ml", .Fixed { pt: lead_x }, .Fill)
+                v.stack("media", ui.Box { w: .Fixed { pt: media_w }, h: .Fixed { pt: media_h }, style: sky_sid }) { mut v =>
+                    v.rect("horizon_band", ui.Box { w: .Fill, h: .Fixed { pt: 62.0 }, style: band_sid })
+                    v.decorative()
+                    v.col("sun_l", ui.Box.fill()) { mut v =>
+                        v.decorative()
+                        v.spacer("st", .Fixed { pt: 48.0 }, .Fixed { pt: 52.0 })
+                        v.row("sr", ui.Box { w: .Fill, h: .Fixed { pt: 52.0 } }) { mut v =>
+                            v.decorative()
+                            v.spacer("sl", .Fill, .Fill)
+                            v.rect("sun", ui.Box { w: .Fixed { pt: 52.0 }, h: .Fixed { pt: 52.0 }, style: sun_sid })
+                            v.decorative()
+                            v.spacer("sr2", .Fill, .Fill)
+                        }
+                    }
+                    v.col("mtn_far_l", ui.Box.fill()) { mut v =>
+                        v.decorative()
+                        v.spacer("mft", .Fill, .Fixed { pt: media_h - 58.0 })
+                        v.rect("mtn_far", ui.Box { w: .Fill, h: .Fixed { pt: 58.0 }, style: mtn_far_sid })
+                    }
+                    v.col("mtn_near_l", ui.Box.fill()) { mut v =>
+                        v.decorative()
+                        v.spacer("mnt", .Fill, .Fixed { pt: media_h - 36.0 })
+                        v.rect("mtn_near", ui.Box { w: .Fixed { pt: 150.0 }, h: .Fixed { pt: 36.0 }, style: mtn_near_sid })
+                    }
+                    v.col("cap_pos", ui.Box.fill()) { mut v =>
+                        v.decorative()
+                        v.spacer("ct", .Fill, .Fixed { pt: media_h - 32.0 })
+                        v.row("cap_row", ui.Box { w: .Fill, h: .Fixed { pt: 22.0 } }) { mut v =>
+                            v.decorative()
+                            v.spacer("cap_l", .Fill, .Fill)
+                            v.text_box("caption", caption, .Fixed { pt: 124.0 }, .Fixed { pt: 22.0 }, caption_sid)
+                            v.spacer("cap_r", .Fill, .Fill)
+                            v.decorative()
+                        }
+                    }
+                }
+                v.decorative()
+                v.spacer("mr2", .Fill, .Fill)
+            }
+        }
+    }
+}

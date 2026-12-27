@@ -1,0 +1,46 @@
+/// Accent hairline surface with an animated light capsule sweeping its top edge.
+namespace serum.components
+
+pub fn glow_border<Msg>(
+    mut v: ui.View<Msg>, key: str, title: str, p: serum.Palette,
+    body: |mut ui.View<Msg>| -> ()
+) {
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        border: .Some(p.accent.with_alpha(0.55))
+        border_w: std.num.max<f32>(p.border_w, 1.0)
+        radius: 10.0
+        pad: ui.Insets.all(16.0)
+        animate: true
+    })
+    let light_sid = v.style(ui.Style {
+        bg: .Some(p.accent.with_alpha(0.75))
+        corners: .Capsule
+        opacity: 0.92
+        animate: true
+        fade_enter: true
+        blocks_input: false
+    })
+    let title_sid = v.style(ui.Style {
+        font: ui.Font.sized(14.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.text)
+    })
+    let light_w = std.num.clamp<f32>(title.len().to_f32() * 4.0 + 44.0, 48.0, 180.0)
+
+    v.stack(key, ui.Box { style: shell_sid, w: .Fill, h: .Hug }) { mut v =>
+        v.row("glow_edge", ui.Box { w: .Fill, h: .Fixed { pt: 2.0 }, align: .Center }) { mut v =>
+            v.decorative()
+            v.spacer("lead", .Fill, .Fixed { pt: 2.0 })
+            v.rect("light", ui.Box { style: light_sid, w: .Fixed { pt: light_w }, h: .Fixed { pt: 2.0 } })
+            v.decorative()
+            v.spacer("tail", .Fill, .Fixed { pt: 2.0 })
+        }
+        v.col("content", ui.Box { w: .Fill, h: .Hug, gap: 10.0 }) { mut v =>
+            v.spacer("edge_clear", .Fixed { pt: 0.0 }, .Fixed { pt: 6.0 })
+            if title != "" {
+                v.text("title", title, title_sid)
+            }
+            body(mut v)
+        }
+    }
+}

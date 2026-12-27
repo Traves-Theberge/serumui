@@ -1,0 +1,124 @@
+// Border Beam: smooth multi-hue perimeter beam (core + soft trail + bloom) walking by phase.
+namespace serum.components
+
+priv fn bb_perim_x(d: f32, w: f32, h: f32) -> f32 {
+    if d < w {
+        d
+    } else if d < w + h {
+        w
+    } else if d < 2.0 * w + h {
+        2.0 * w + h - d
+    } else {
+        0.0
+    }
+}
+
+priv fn bb_perim_y(d: f32, w: f32, h: f32) -> f32 {
+    if d < w {
+        0.0
+    } else if d < w + h {
+        d - w
+    } else if d < 2.0 * w + h {
+        h
+    } else {
+        2.0 * (w + h) - d
+    }
+}
+
+pub fn border_beam<Msg>(mut v: ui.View<Msg>, key: str, title: str, phase: f32, p: serum.Palette, body: |mut ui.View<Msg>| -> ()) {
+    let ph: f32 = if std.f32.is_finite(phase) { std.num.clamp<f32>(phase, 0.0, 100000.0) } else { 0.0 }
+    let frac = ph - ph.to_u64().to_f32()
+    let shell_w: f32 = 348.0
+    let shell_h: f32 = 172.0
+    let per = 2.0 * (shell_w + shell_h)
+    let c0 = ui.Color.from_rgb(0xff3264u32, 1.0)
+    let c1 = ui.Color.from_rgb(0x288cffu32, 1.0)
+    let c2 = ui.Color.from_rgb(0x32c850u32, 1.0)
+    let c3 = ui.Color.from_rgb(0x6446ffu32, 1.0)
+
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0x1d1d1du32, 1.0))
+        border: .Some(p.border.with_alpha(0.7))
+        border_w: 1.0
+        radius: 20.0
+        clip_children: true
+        shadow_blur: 24.0
+        shadow_dy: 12.0
+        shadow_alpha: 0.4
+        animate: true
+    })
+    let title_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.0, ui.FACE_MEDIUM)
+        color: .Some(ui.Color.from_rgb(0x6d7078u32, 1.0))
+    })
+    let chip_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0xffffffu32, 0.06))
+        corners: .Capsule
+        font: ui.Font.aligned(11.0, ui.FACE_MEDIUM, .Center)
+        color: .Some(ui.Color.from_rgb(0xcaccd2u32, 1.0))
+    })
+
+    v.stack(key, ui.Box { w: .Fixed { pt: shell_w }, h: .Fixed { pt: shell_h }, style: shell_sid }) { mut v =>
+        // Trailing soft trail + bright head + bloom, parameterized along the 4 perimeter edges.
+        for j in 0..9u64 {
+            let fade = 1.0 - j.to_f32() / 9.0
+            let var_s0 = frac - j.to_f32() * 0.012
+            let var_s = if var_s0 < 0.0 { var_s0 + 1.0 } else { var_s0 }
+            let dist = var_s * per
+            let px = bb_perim_x(dist, shell_w, shell_h)
+            let py = bb_perim_y(dist, shell_w, shell_h)
+            let horiz = dist < shell_w || (dist >= shell_w + shell_h && dist < 2.0 * shell_w + shell_h)
+            let thick: f32 = if j == 0u64 { 3.0 } else { 2.4 }
+            let seg_len = (54.0 - j.to_f32() * 4.5) * (0.5 + 0.5 * fade)
+            let seg_w = if horiz { seg_len } else { thick }
+            let seg_h = if horiz { thick } else { seg_len }
+            let x0 = std.num.clamp<f32>(px - seg_w * 0.5, 0.0, shell_w - seg_w)
+            let y0 = std.num.clamp<f32>(py - seg_h * 0.5, 0.0, shell_h - seg_h)
+            let hue = var_s * 4.0
+            let hi = hue - hue.to_u64().to_f32()
+            let bcol = if hue < 1.0 {
+                ui.Color.mix_srgb(c0, c1, hi)
+            } else if hue < 2.0 {
+                ui.Color.mix_srgb(c1, c2, hi)
+            } else if hue < 3.0 {
+                ui.Color.mix_srgb(c2, c3, hi)
+            } else {
+                ui.Color.mix_srgb(c3, c0, hi)
+            }
+            let beam_sid = v.style(ui.Style {
+                bg: .Some(bcol.with_alpha(0.2 + 0.8 * fade))
+                corners: .Capsule
+                opacity: 0.35 + 0.65 * fade
+                shadow_blur: 6.0 + 10.0 * fade
+                shadow_dy: 0.0
+                shadow_alpha: 0.65 * fade
+                blocks_input: false
+            })
+            v.col("beam_l${j}", ui.Box.fill()) { mut v =>
+                v.decorative()
+                v.spacer("bt", .Fill, .Fixed { pt: y0 })
+                v.row("br${j}", ui.Box { w: .Fill, h: .Fixed { pt: seg_h } }) { mut v =>
+                    v.decorative()
+                    v.spacer("bl", .Fixed { pt: x0 }, .Fill)
+                    v.rect("seg", ui.Box { w: .Fixed { pt: seg_w }, h: .Fixed { pt: seg_h }, style: beam_sid })
+                    v.decorative()
+                    v.spacer("br2", .Fill, .Fill)
+                }
+            }
+        }
+        // Composer card interior.
+        v.col("content", ui.Box { w: .Fill, h: .Fill, gap: 12.0, pad: ui.Insets.xy(16.0, 14.0) }) { mut v =>
+            v.row("top_row", ui.Box { w: .Fill, h: .Fixed { pt: 26.0 }, gap: 8.0 }) { mut v =>
+                v.text_box("at_chip", "@", .Fixed { pt: 26.0 }, .Fixed { pt: 24.0 }, chip_sid)
+                v.text_box("title", if title == "" { "Build anything..." } else { title }, .Fill, .Fixed { pt: 24.0 }, title_sid)
+            }
+            body(mut v)
+            v.row("bottom_row", ui.Box { w: .Fill, h: .Fixed { pt: 26.0 }, gap: 8.0 }) { mut v =>
+                v.text_box("agent_pill", "Agent", .Fixed { pt: 58.0 }, .Fixed { pt: 24.0 }, chip_sid)
+                v.text_box("auto_pill", "Auto", .Fixed { pt: 52.0 }, .Fixed { pt: 24.0 }, chip_sid)
+                v.spacer("grow", .Fill, .Fill)
+                v.text_box("send", "↑", .Fixed { pt: 28.0 }, .Fixed { pt: 26.0 }, chip_sid)
+            }
+        }
+    }
+}

@@ -1,0 +1,137 @@
+// Aceternity DraggableCard native model: bounded arena frame holding a raised
+// photography polaroid offset by clamped dx/dy with spring settle, velocity sheen, and photo art.
+namespace serum.components
+
+priv fn dc_quad(mut c: ui.canvas.Ctx, x0: f32, y0: f32, x1: f32, y1: f32, a: ui.Color, b: ui.Color) {
+    let p00 = ui.canvas.Pt.new(x0, y0)
+    let p10 = ui.canvas.Pt.new(x1, y0)
+    let p01 = ui.canvas.Pt.new(x0, y1)
+    let p11 = ui.canvas.Pt.new(x1, y1)
+    c.tri(p00, p10, p11, a, a, b, 0u32)
+    c.tri(p00, p11, p01, a, b, b, 0u32)
+}
+
+priv fn dc_paint_arena(mut c: ui.canvas.Ctx, w: f32, h: f32, grid_col: ui.Color) {
+    for i in 1..10u64 {
+        let x = i.to_f32() * (w / 10.0)
+        c.line(ui.canvas.Pt.new(x, 0.0), ui.canvas.Pt.new(x, h), ui.canvas.StrokeStyle { width: 0.6, ink: grid_col })
+    }
+    for j in 1..7u64 {
+        let y = j.to_f32() * (h / 7.0)
+        c.line(ui.canvas.Pt.new(0.0, y), ui.canvas.Pt.new(w, y), ui.canvas.StrokeStyle { width: 0.6, ink: grid_col })
+    }
+}
+
+priv fn dc_paint_photo(mut c: ui.canvas.Ctx, accent: ui.Color) {
+    let w: f32 = 148.0
+    let h: f32 = 132.0
+    let sky_top = ui.Color.from_rgb(0x1e3a5fu32, 1.0)
+    let sky_bot = ui.Color.mix_srgb(ui.Color.from_rgb(0x7cc4d4u32, 1.0), accent, 0.22)
+    for i in 0..6u64 {
+        let t0 = i.to_f32() / 6.0
+        let t1 = (i + 1u64).to_f32() / 6.0
+        dc_quad(mut c, 0.0, i.to_f32() * 14.0, w, (i.to_f32() + 1.0) * 14.5,
+            ui.Color.mix_srgb(sky_top, sky_bot, t0), ui.Color.mix_srgb(sky_top, sky_bot, t1))
+    }
+    // Crimson sun disc fan
+    for k in 0..12u64 {
+        let a0 = k.to_f32() * 0.5235988
+        let a1 = (k + 1u64).to_f32() * 0.5235988
+        c.tri_solid(ui.canvas.Pt.new(96.0, 40.0),
+            ui.canvas.Pt.new(96.0 + std.f32.cos(a0) * 16.0, 40.0 + std.f32.sin(a0) * 16.0),
+            ui.canvas.Pt.new(96.0 + std.f32.cos(a1) * 16.0, 40.0 + std.f32.sin(a1) * 16.0),
+            accent, 0u32)
+    }
+    // Distant snow peaks
+    let far = ui.Color.from_rgb(0xdceef7u32, 1.0)
+    c.tri_solid(ui.canvas.Pt.new(0.0, 92.0), ui.canvas.Pt.new(36.0, 44.0), ui.canvas.Pt.new(76.0, 92.0), far, 0u32)
+    c.tri_solid(ui.canvas.Pt.new(48.0, 92.0), ui.canvas.Pt.new(86.0, 38.0), ui.canvas.Pt.new(132.0, 92.0), far, 0u32)
+    c.tri_solid(ui.canvas.Pt.new(96.0, 92.0), ui.canvas.Pt.new(128.0, 56.0), ui.canvas.Pt.new(148.0, 92.0), far, 0u32)
+    // Fjord water
+    dc_quad(mut c, 0.0, 90.0, w, h, ui.Color.from_rgb(0x2ba6b8u32, 1.0), ui.Color.from_rgb(0x0d4f6eu32, 1.0))
+    // Icebergs
+    c.tri_solid(ui.canvas.Pt.new(16.0, 108.0), ui.canvas.Pt.new(32.0, 88.0), ui.canvas.Pt.new(56.0, 108.0),
+        ui.Color.from_rgb(0xf0fbffu32, 1.0), 0u32)
+    c.tri_solid(ui.canvas.Pt.new(88.0, 114.0), ui.canvas.Pt.new(108.0, 92.0), ui.canvas.Pt.new(134.0, 114.0),
+        ui.Color.from_rgb(0xd6f5ffu32, 1.0), 0u32)
+    c.line(ui.canvas.Pt.new(12.0, 120.0), ui.canvas.Pt.new(64.0, 120.0),
+        ui.canvas.StrokeStyle { width: 1.2, ink: ui.Color.from_rgb(0xb8f3ffu32, 0.5) })
+}
+
+pub fn draggable_card<Msg>(
+    mut v: ui.View<Msg>, key: str, title: str, dx: f32, dy: f32, p: serum.Palette
+) {
+    let rx: f32 = if std.f32.is_finite(dx) { dx } else { 0.0 }
+    let ry: f32 = if std.f32.is_finite(dy) { dy } else { 0.0 }
+    let arena_w: f32 = 340.0
+    let arena_h: f32 = 250.0
+    let card_w: f32 = 148.0
+    let card_h: f32 = 172.0
+    // Clamp card translation so the polaroid remains inside arena bounds
+    let cx = std.num.clamp<f32>(rx * 0.6, 6.0, arena_w - card_w - 6.0)
+    let cy = std.num.clamp<f32>(ry * 0.6, 6.0, arena_h - card_h - 6.0)
+    let vel_mag = std.num.clamp<f32>((rx.abs() + ry.abs()) / 120.0, 0.0, 1.0)
+
+    let frame_sid = v.style(ui.Style {
+        bg: .Some(p.sunken)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 16.0
+        clip_children: true
+    })
+    let card_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0xf4f4f5u32, 1.0))
+        border: .Some(ui.Color.from_rgb(0xffffffu32, 0.6))
+        border_w: 1.0
+        radius: 8.0
+        pad: ui.Insets.xy(9.0, 9.0)
+        shadow_blur: 24.0
+        shadow_dy: 12.0
+        shadow_alpha: 0.48
+        scale: 1.03
+        animate: true
+    })
+    let photo_box = v.style(ui.Style {
+        radius: 3.0
+        clip_children: true
+    })
+    let cap_sid = v.style(ui.Style {
+        font: ui.Font.aligned(13.0, ui.FACE_SEMIBOLD, .Center)
+        color: .Some(ui.Color.from_rgb(0x18181bu32, 1.0))
+    })
+    let glare_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0xffffffu32, vel_mag * 0.2))
+        radius: 8.0
+        animate: true
+        blocks_input: false
+    })
+
+    v.stack(key, ui.Box { w: .Fixed { pt: arena_w }, h: .Fixed { pt: arena_h }, style: frame_sid }) { mut v =>
+        v.canvas("grid", ui.Size { w: arena_w, h: arena_h }, |mut c, _| {
+            dc_paint_arena(mut c, arena_w, arena_h, p.border.with_alpha(0.42))
+        })
+        v.col("card_rail", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+            v.decorative()
+            v.spacer("top_sp", .Fill, .Fixed { pt: cy })
+            v.row("card_row", ui.Box { w: .Fill, h: .Fixed { pt: card_h } }) { mut v =>
+                v.decorative()
+                v.spacer("left_sp", .Fixed { pt: cx }, .Fill)
+                v.stack("card", ui.Box { w: .Fixed { pt: card_w }, h: .Fixed { pt: card_h }, style: card_sid }) { mut v =>
+                    v.col("pola", ui.Box { w: .Fill, h: .Fill, gap: 8.0 }) { mut v =>
+                        v.decorative()
+                        v.stack("photo", ui.Box { w: .Fill, h: .Fixed { pt: 124.0 }, style: photo_box }) { mut v =>
+                            v.canvas("photo_art", ui.Size { w: 132.0, h: 124.0 }, |mut c, _| {
+                                dc_paint_photo(mut c, p.accent)
+                            })
+                        }
+                        v.text("caption", if title != "" { title } else { "Iceland" }, cap_sid)
+                    }
+                    // Pointer glare overlay while offset velocity is high
+                    v.rect("card_glare", ui.Box { w: .Fill, h: .Fill, style: glare_sid })
+                }
+                v.spacer("right_sp", .Fill, .Fill)
+            }
+            v.spacer("bot_sp", .Fill, .Fill)
+        }
+    }
+}

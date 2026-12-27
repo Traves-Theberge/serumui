@@ -1,0 +1,120 @@
+// Aceternity 3D Card Effect native model: layered depth plate offset by pointer
+// quadrant (tilt), directional specular sheen, and lifted content + hero depth layers.
+namespace serum.components
+
+pub fn tilt_card<Msg>(
+    mut v: ui.View<Msg>, key: str, title: str, subtitle: str, tilt: u64,
+    p: serum.Palette, body: |mut ui.View<Msg>| -> ()
+) {
+    let dir = tilt % 4u64
+    let qx: f32 = if dir == 0u64 || dir == 3u64 { -1.0 } else { 1.0 }
+    let qy: f32 = if dir == 0u64 || dir == 1u64 { -1.0 } else { 1.0 }
+    let plate_dx = qx * 10.0
+    let plate_dy = qy * 10.0
+    let base_x: f32 = 14.0
+    let base_y: f32 = 14.0
+    let left_off: f32 = if plate_dx < 0.0 { base_x + plate_dx } else { base_x }
+    let right_pad: f32 = if plate_dx > 0.0 { base_x - plate_dx } else { base_x }
+    let top_off: f32 = if plate_dy < 0.0 { base_y + plate_dy } else { base_y }
+
+    let dark_bg = ui.Color.mix_srgb(p.surface, ui.Color.from_rgb(0x101114u32, 1.0), 0.45)
+    let card_sid = v.style(ui.Style {
+        bg: .Some(dark_bg)
+        border: .Some(p.border.with_alpha(0.75))
+        border_w: p.border_w
+        radius: 16.0
+        pad: ui.Insets.all(20.0)
+        shadow_blur: 28.0
+        shadow_dy: 14.0
+        shadow_alpha: 0.46
+        scale: 1.02
+        animate: true
+    })
+    let plate_sid = v.style(ui.Style {
+        bg: .Some(p.accent.with_alpha(0.28))
+        border: .Some(p.accent.with_alpha(0.45))
+        border_w: p.border_w
+        radius: 16.0
+        animate: true
+        blocks_input: false
+    })
+    let hero_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.mix_srgb(p.accent, p.sunken, 0.42))
+        border: .Some(p.accent.with_alpha(0.6))
+        border_w: p.border_w
+        radius: 12.0
+        shadow_blur: 18.0
+        shadow_dy: 10.0
+        shadow_alpha: 0.42
+        scale: 1.04
+        animate: true
+    })
+    let sheen_sid = v.style(ui.Style {
+        bg: .Some(p.text.with_alpha(0.08))
+        radius: 10.0
+        animate: true
+        blocks_input: false
+    })
+    let kicker_sid = v.style(ui.Style {
+        font: ui.Font.sized(9.5, ui.FACE_TABULAR_MONO)
+        color: .Some(p.accent)
+    })
+    let title_sid = v.style(ui.Style {
+        font: ui.Font.sized(19.0, ui.FACE_BOLD)
+        color: .Some(p.text)
+        animate: true
+    })
+    let sub_sid = v.style(ui.Style {
+        font: ui.Font.sized(12.0, ui.FACE_REGULAR)
+        color: .Some(p.muted)
+    })
+    let sheen_left: f32 = if plate_dx < 0.0 { 22.0 } else { 150.0 }
+
+    v.stack(key, ui.Box { w: .Fill, max_w: 380.0, h: .Hug }) { mut v =>
+        // Offset depth plate behind the card (translateZ / depth separation)
+        v.col("plate_layer", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+            v.decorative()
+            v.spacer("plate_top", .Fill, .Fixed { pt: top_off + 12.0 })
+            v.row("plate_row", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+                v.decorative()
+                v.spacer("plate_left", .Fixed { pt: left_off + 10.0 }, .Fill)
+                v.rect("depth_plate", ui.Box { style: plate_sid, w: .Fill, h: .Fixed { pt: 186.0 } })
+                v.spacer("plate_right", .Fixed { pt: right_pad + 10.0 }, .Fill)
+            }
+        }
+        // Card body with lifted layers
+        v.col("card", ui.Box { w: .Fill, h: .Hug, gap: 10.0, style: card_sid }) { mut v =>
+            v.row("kicker_row", ui.Box { w: .Fill, h: .Hug, justify: .SpaceBetween }) { mut v =>
+                v.text("kicker", "3D CARD · PERSPECTIVE 1000", kicker_sid)
+                v.text("depth", "Z 50 / 80 / 30", kicker_sid)
+            }
+            if title != "" {
+                v.text("title", title, title_sid)
+            }
+            if subtitle != "" {
+                v.text("subtitle", subtitle, sub_sid)
+            }
+            // Hero visual depth block (translateZ 80 approximation via scale + deep shadow)
+            v.stack("hero_depth", ui.Box { w: .Fill, h: .Fixed { pt: 92.0 }, style: hero_sid }) { mut v =>
+                v.col("hero_sheen_rail", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+                    v.decorative()
+                    v.spacer("sh_top", .Fill, .Fixed { pt: 10.0 })
+                    v.row("sh_row", ui.Box { w: .Fill, h: .Fixed { pt: 4.0 } }) { mut v =>
+                        v.decorative()
+                        v.spacer("sh_left", .Fixed { pt: if qx < 0.0 { 14.0 } else { 90.0 } }, .Fill)
+                        v.rect("hero_glint", ui.Box { style: sheen_sid, w: .Fixed { pt: 72.0 }, h: .Fixed { pt: 4.0 } })
+                        v.spacer("sh_right", .Fill, .Fill)
+                    }
+                }
+            }
+            body(mut v)
+        }
+        // Directional pointer glare plate above card
+        v.row("glare_row", ui.Box { w: .Fill, h: .Fixed { pt: 18.0 } }) { mut v =>
+            v.decorative()
+            v.spacer("glare_lead", .Fixed { pt: sheen_left + plate_dx * 3.0 }, .Fill)
+            v.rect("glare_chip", ui.Box { style: sheen_sid, w: .Fixed { pt: 64.0 }, h: .Fixed { pt: 5.0 } })
+            v.spacer("glare_tail", .Fill, .Fill)
+        }
+    }
+}

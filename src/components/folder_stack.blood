@@ -1,0 +1,147 @@
+// 21st.dev 3d-folder (AnimatedFolder): manila back panel + tab, project cards fanning out above,
+// warm manila front panel overlapping the lower card edges.
+namespace serum.components
+
+pub fn folder_stack<Msg>(
+    mut v: ui.View<Msg>, key: str, labels: [str], active: u64,
+    p: serum.Palette, pick: |u64| -> Msg
+) {
+    let real_n = std.num.min(labels.len(), 4u64)
+    let has_labels = real_n > 0u64
+    let n: u64 = if has_labels { real_n } else { 3u64 }
+    let defaults: [str; 4] = ["Lumnia", "Prism", "Vertex", "Studio"]
+    let is_open = if has_labels { active < labels.len() } else { true }
+    let sel: u64 = if has_labels && is_open { active % real_n } else { 1u64 }
+
+    let manila_back = ui.Color.mix_srgb(ui.Color.from_rgb(0xd49d49u32, 1.0), p.warn, 0.15)
+    let manila_front = ui.Color.mix_srgb(ui.Color.from_rgb(0xebbc6bu32, 1.0), p.warn, 0.12)
+    let back_sid = v.style(ui.Style {
+        bg: .Some(manila_back)
+        radius: 14.0
+        shadow_blur: 16.0
+        shadow_dy: 8.0
+        shadow_alpha: 0.32
+        animate: true
+    })
+    let tab_sid = v.style(ui.Style { bg: .Some(manila_back), radius: 6.0 })
+    let paper_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.from_rgb(0xf6f2e8u32, 1.0))
+        border: .Some(ui.Color.from_rgb(0xd8d0beu32, 1.0))
+        border_w: 1.0
+        radius: 6.0
+    })
+    let front_sid = v.style(ui.Style {
+        bg: .Some(manila_front)
+        border: .Some(ui.Color.from_rgb(0xf7d38au32, 1.0).with_alpha(0.6))
+        border_w: 1.0
+        radius: 13.0
+        pad: ui.Insets.xy(14.0, 12.0)
+        shadow_blur: 14.0
+        shadow_dy: 6.0
+        shadow_alpha: 0.3
+        animate: true
+        scale: if is_open { 1.0 } else { 0.99 }
+    })
+    let fname_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.0, ui.FACE_SEMIBOLD)
+        color: .Some(ui.Color.from_rgb(0x3f2608u32, 1.0))
+    })
+    let fmeta_sid = v.style(ui.Style {
+        font: ui.Font.sized(10.0, ui.FACE_TABULAR_MONO)
+        color: .Some(ui.Color.from_rgb(0x6b4414u32, 1.0))
+    })
+
+    let spacing: f32 = if n <= 3u64 { 88.0 } else { 66.0 }
+    let span: f32 = (n - 1u64).to_f32() * spacing + 104.0
+    let start_x: f32 = (360.0 - span) / 2.0
+
+    v.stack(key, ui.Box { w: .Fixed { pt: 360.0 }, h: .Fixed { pt: 286.0 } }) { mut v =>
+        // Layer 1: manila back panel + tab
+        v.col("back_layer", ui.Box { w: .Fill, h: .Fill, pad: ui.Insets { left: 30.0, top: 86.0, right: 30.0, bottom: 40.0 } }) { mut v =>
+            v.row("tab_row", ui.Box { w: .Fill, h: .Fixed { pt: 15.0 } }) { mut v =>
+                v.rect("tab", ui.Box { w: .Fixed { pt: 96.0 }, h: .Fill, style: tab_sid })
+                v.decorative()
+                v.spacer("trest", .Fill, .Fill)
+            }
+            v.rect("back_body", ui.Box { w: .Fill, h: .Fill, style: back_sid })
+            v.decorative()
+        }
+        // Layer 2: inner papers peeking
+        v.col("papers_layer", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+            v.spacer("ptop", .Fill, .Fixed { pt: 94.0 })
+            v.row("prow", ui.Box { w: .Fill, h: .Fixed { pt: 34.0 } }) { mut v =>
+                v.spacer("plead", .Fill, .Fixed { pt: 44.0 })
+                v.rect("paper1", ui.Box { w: .Fixed { pt: 268.0 }, h: .Fill, style: paper_sid })
+                v.decorative()
+                v.spacer("ptail", .Fill, .Fill)
+            }
+        }
+        // Layer 3: project cards rising and fanning out (front panel drawn after overlaps their base)
+        for i in 0..n {
+            let is_sel = has_labels && is_open && i == sel
+            let stagger: f32 = (i % 2u64).to_f32() * 8.0
+            let top_y: f32 = if is_open {
+                (if is_sel { 10.0 } else { 26.0 }) + stagger * 0.5
+            } else {
+                64.0 + stagger
+            }
+            let left_x = std.num.clamp<f32>(start_x + i.to_f32() * spacing, 8.0, 248.0)
+            let card_sid = v.style(ui.Style {
+                bg: .Some(ui.Color.from_rgb(0xffffffu32, 1.0))
+                border: .Some(if is_sel { p.accent } else { ui.Color.from_rgb(0xe5e1d8u32, 1.0) })
+                border_w: if is_sel { 2.0 } else { 1.0 }
+                radius: 10.0
+                pad: ui.Insets.all(6.0)
+                shadow_blur: 14.0
+                shadow_dy: 6.0
+                shadow_alpha: 0.3
+                animate: true
+            })
+            let art_sid = v.style(ui.Style {
+                bg: .Some(if i % 3u64 == 0u64 {
+                    ui.Color.from_rgb(0xf97362u32, 1.0)
+                } else if i % 3u64 == 1u64 {
+                    ui.Color.from_rgb(0x5b5bd6u32, 1.0)
+                } else {
+                    ui.Color.from_rgb(0x14b8a6u32, 1.0)
+                })
+                radius: 6.0
+            })
+            let plabel: str = if has_labels { labels[i] } else { defaults[i] }
+            let ptxt_sid = v.style(ui.Style {
+                bg: .Some(ui.Color.clear())
+                font: ui.Font.aligned(10.0, ui.FACE_SEMIBOLD, .Center)
+                color: .Some(ui.Color.from_rgb(0x18181bu32, 1.0))
+                radius: 5.0
+            })
+            v.col("card_pos${i}", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+                v.spacer("ctop", .Fill, .Fixed { pt: top_y })
+                v.row("crow", ui.Box { w: .Fill, h: .Fixed { pt: 112.0 } }) { mut v =>
+                    v.spacer("clead", .Fill, .Fixed { pt: left_x })
+                    v.col("card${i}", ui.Box { w: .Fixed { pt: 104.0 }, h: .Fixed { pt: 110.0 }, style: card_sid, gap: 5.0 }) { mut v =>
+                        v.rect("art", ui.Box { w: .Fill, h: .Fixed { pt: 64.0 }, style: art_sid })
+                        v.decorative()
+                        if has_labels {
+                            v.button_box("pick", plabel, .Fill, .Fixed { pt: 22.0 }, ptxt_sid, pick(i))
+                        } else {
+                            v.text_box("plabel", plabel, .Fill, .Fixed { pt: 22.0 }, ptxt_sid)
+                        }
+                    }
+                    v.spacer("ctail", .Fill, .Fill)
+                }
+            }
+        }
+        // Layer 4: front manila panel overlapping lower card portion
+        v.col("front_layer", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+            v.spacer("ftop", .Fill, .Fixed { pt: 136.0 })
+            v.row("frow", ui.Box { w: .Fill, h: .Fixed { pt: 112.0 } }) { mut v =>
+                v.spacer("flead", .Fill, .Fixed { pt: 30.0 })
+                v.col("front_panel", ui.Box { w: .Fixed { pt: 300.0 }, h: .Fixed { pt: 110.0 }, style: front_sid, gap: 4.0 }) { mut v =>
+                    v.text("brand", "Branding", fname_sid)
+                    v.text("meta", "${n} projects · 3d folder", fmeta_sid)
+                }
+                v.spacer("ftail", .Fill, .Fill)
+            }
+        }
+    }
+}
