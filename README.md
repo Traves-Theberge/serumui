@@ -1,6 +1,6 @@
 <div align="center">
 
-# SERUM
+# SERUMUI
 
 **Native, copy-paste UI component library and registry for the [Blood](https://blood-lang.org) programming language.**
 
@@ -17,11 +17,11 @@ Built on `pkg/ui` and `ui.kit` — 68 components, 6 Blood-family palettes, sprin
 
 ---
 
-## Why Serum
+## Why SerumUI
 
 - **Pure Blood, zero CSS** — Every component is a typed `fn(mut v: ui.View<Msg>, ...)` draw helper written in Blood (`v0.0.23`), using `pkg/motion` springs and `ui.Style` tracks.
 - **Official Blood Palette** — Anchored on `pkg/ui/tokens/theme.blood` OKLCH tokens across 6 cohesive Blood-family theme packs.
-- **Copy-Paste Ownership** — Install only the components you need via `registry/add.py` with zero runtime dependency on Serum.
+- **Copy-Paste Ownership** — Install only the components you need via `registry/add.py` with zero runtime dependency on SerumUI.
 - **Agent-Ready Discovery** — Ships `registry.json`, per-component `/registry/r/{name}.json` manifests, `llms.txt`, and an OpenAPI 3.1 spec.
 
 > **Pre-alpha notice:** Blood (`v0.0.23`) is early pre-alpha with breaking changes expected before 1.0 and experimental Windows `pkg/ui` support. Develop against headless scene tests (`blood test`), `ui.web`, and macOS/Linux CI.

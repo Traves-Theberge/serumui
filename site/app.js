@@ -459,7 +459,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
           <div class="ab-canvas">
             <div class="ab-watermark" id="abWatermark">${esc(spComp.replace(/_/g, " "))}</div>
             <div class="ab-top-meta">
-              <span id="abMetaName">SERUM / ${esc(spComp.toUpperCase())}</span>
+              <span id="abMetaName">SERUMUI / ${esc(spComp.toUpperCase())}</span>
               <span id="abMetaPack">${esc(S.packs[pack].label)}</span>
             </div>
 
@@ -898,7 +898,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       if (inner) inner.innerHTML = specimenStageHTML();
       const bl = $("#abBottomLink"); if (bl) bl.href = `#/components/${spComp}`;
       if (wm) wm.textContent = spComp.replace(/_/g, " ");
-      if (mn) mn.textContent = `SERUM / ${spComp.toUpperCase()}`;
+      if (mn) mn.textContent = `SERUMUI / ${spComp.toUpperCase()}`;
       if (mp) mp.textContent = S.packs[pack].label;
       if (dim) dim.textContent = `${spVariant} · R${spRadius}`;
       if (link) link.href = `#/components/${spComp}`;
@@ -1363,7 +1363,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       const rows = [["01","Native","Compiles to machine code via LLVM"],["02","Typed","Effects and ownership checked at build time"],["03","Agent-ready","llms.txt + JSON registry for every component"]];
       $("#cblock", d).innerHTML = rows.map((r) => `<div class="cb-card"><span class="k">${r[0]}</span><h3>${r[1]}</h3><p>${r[2]}</p></div>`).join("");
     } else if (slug === "text_hover_effect") {
-      const text = "SERUM", el = $("#thov", d);
+      const text = "SERUMUI", el = $("#thov", d);
       const draw = (idx) => { el.innerHTML = text.split("").map((ch, i) => `<span class="${Math.abs(i - idx) <= 1 ? "on" : ""}" data-i="${i}">${ch}</span>`).join(""); };
       draw(2);
       $$("#thov span", d).forEach((s) => s.addEventListener("mouseenter", () => draw(+s.dataset.i)));
@@ -1381,7 +1381,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       card.addEventListener("pointerup", () => dragging = false);
     } else if (slug === "footer_four_grids") {
       const groups = [["Product",["Components","Themes","Registry"]],["Docs",["Introduction","Installation","Theming"]],["Community",["GitHub","Discussions","X / Twitter"]]];
-      $("#f4", d).innerHTML = `<div class="f4-top"><div class="f4-brand"><b>◈ Serum</b><p class="muted">Precision UI, built in Blood.</p></div>${groups.map((g) => `<div><div class="k">${g[0]}</div>${g[1].map((l) => `<div class="f4-link">${l}</div>`).join("")}</div>`).join("")}</div><div class="f4-bot">© 2026 Serum · MIT · Built for Blood v0.0.23</div>`;
+      $("#f4", d).innerHTML = `<div class="f4-top"><div class="f4-brand"><b>◈ SerumUI</b><p class="muted">Precision UI, built in Blood.</p></div>${groups.map((g) => `<div><div class="k">${g[0]}</div>${g[1].map((l) => `<div class="f4-link">${l}</div>`).join("")}</div>`).join("")}</div><div class="f4-bot">© 2026 SerumUI · MIT · Built for Blood v0.0.23</div>`;
     } else if (slug === "backlight") {
       let level = 0; const levels = [0.35, 0.7, 1.0];
       $("#blBtn", d).addEventListener("click", () => { level = (level + 1) % 3; $("#bl", d).style.setProperty("--i", levels[level]); });
@@ -1487,9 +1487,9 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
     const totalCount = flatNames().length;
     if (id === "introduction") return `
       <span class="eyebrow">GETTING STARTED</span><h1 class="page">Introduction</h1>
-      <p class="lead">Serum is a copy-paste component library for the Blood programming language, built on top of official <span class="mono">pkg/ui</span> and <span class="mono">ui.kit</span>.</p>
-      <h2>Why Serum exists</h2>
-      <p class="muted">Blood v0.0.23 already ships ~24 basic widgets in <span class="mono">ui.kit</span>. What's missing is the layer above: a coherent design system, higher-level components, an examples gallery, and a registry agents can consume. Serum is that layer.</p>
+      <p class="lead">SerumUI is a copy-paste component library for the Blood programming language, built on top of official <span class="mono">pkg/ui</span> and <span class="mono">ui.kit</span>.</p>
+      <h2>Why SerumUI exists</h2>
+      <p class="muted">Blood v0.0.23 already ships ~24 basic widgets in <span class="mono">ui.kit</span>. What's missing is the layer above: a coherent design system, higher-level components, an examples gallery, and a registry agents can consume. SerumUI is that layer.</p>
       <div class="grid2" style="margin-top:18px">
         <div class="card"><div class="k">Design</div><h3 style="margin-top:6px">Blood's own palette</h3><p>Colors come straight from <span class="mono">pkg/ui/tokens/theme.blood</span> — #080b0f surfaces, #e8605b accent, #c52b30 in light mode. No CSS variables in your Blood app; <span class="mono">p: serum.Palette</span> is passed to every component.</p></div>
         <div class="card"><div class="k">Architecture</div><h3 style="margin-top:6px">Message-driven draw helpers</h3><p>Components are <span class="mono">fn draw&lt;Msg&gt;(mut v: ui.View&lt;Msg&gt;, ...)</span> functions with frame-stable keys, typed messages, and <span class="mono">pkg/motion</span> springs. No JSX, no DOM, no CSS.</p></div>
@@ -1511,7 +1511,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
 unzip blood.zip -d blood
 ./blood/bin/blood.exe --version</pre></div>
       <p class="muted" style="font-size:12.5px;margin-top:10px">Native compile and test require Clang 16+ and Windows SDK / MSVC Build Tools. <span class="mono">blood check</span> and <span class="mono">blood lint</span> work without them.</p>
-      <h2>2. Add Serum components</h2>
+      <h2>2. Add SerumUI components</h2>
       <div class="cmd-bar"><span class="prompt">$</span><code>python registry/add.py --registry . --out src button tabs ruler</code><button class="copy-btn" data-copy="python registry/add.py --registry . --out src button tabs ruler">Copy</button></div>
       <p class="muted" style="font-size:12.5px;margin-top:10px">The installer always pulls <span class="mono">src/tokens.blood</span>, <span class="mono">src/theme.blood</span> and <span class="mono">src/motion.blood</span>, plus the source files of the selected components. List everything with <span class="mono">--list</span>.</p>
       <h2>3. Declare dependencies</h2>
@@ -1539,7 +1539,7 @@ blood test</pre></div>
       </tbody></table>`;
     return `
       <span class="eyebrow">GETTING STARTED</span><h1 class="page">Registry &amp; CLI</h1>
-      <p class="lead">Serum ships a copy-paste registry so both humans and coding agents can discover and install components without a package manager lock-in.</p>
+      <p class="lead">SerumUI ships a copy-paste registry so both humans and coding agents can discover and install components without a package manager lock-in.</p>
       <h2>Endpoints</h2>
       <table class="api"><thead><tr><th>Path</th><th>Purpose</th></tr></thead><tbody>
         <tr><td>/registry.json</td><td class="muted">Index of all ${totalCount} components, version, namespace</td></tr>
