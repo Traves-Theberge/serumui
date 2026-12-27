@@ -1,0 +1,72 @@
+// Capsule slide-to-confirm with a crimson fill and a clickable translated knob.
+namespace serum.components
+
+pub fn slide_to_confirm<Msg>(
+    mut v: ui.View<Msg>, key: str, label: str, progress: f32, p: serum.Palette, move confirm: Msg
+) {
+    let raw: f32 = if std.f32.is_finite(progress) { progress } else { 0.0 }
+    let t: f32 = std.num.clamp<f32>(raw, 0.0, 1.0)
+    let track_w: f32 = 220.0
+    let track_h: f32 = 46.0
+    let knob_d: f32 = 38.0
+    let fill_w: f32 = 4.0 + t * (track_w - 8.0)
+    let knob_dx: f32 = 4.0 + t * (track_w - knob_d - 8.0)
+
+    let track_sid = v.style(ui.Style {
+        bg: .Some(p.bg)
+        border: .Some(p.border)
+        border_w: p.border_w
+        corners: .Capsule
+        animate: true
+    })
+    let fill_sid = v.style(ui.Style {
+        bg: .Some(p.accent_soft)
+        corners: .Capsule
+        animate: true
+        blocks_input: false
+    })
+    let label_sid = v.style(ui.Style {
+        font: ui.Font.aligned(13.0, ui.FACE_SEMIBOLD, .Center)
+        color: .Some(p.text)
+        blocks_input: false
+    })
+    let knob_sid = v.style(ui.Style {
+        bg: .Some(p.accent)
+        corners: .Capsule
+        shadow_blur: 8.0
+        shadow_dy: 2.0
+        shadow_alpha: 0.3
+        animate: true
+    })
+    let arrow_sid = v.style(ui.Style {
+        font: ui.Font.aligned(20.0, ui.FACE_SEMIBOLD, .Center)
+        color: .Some(p.bg)
+    })
+
+    v.stack(key, ui.Box { w: .Fixed { pt: track_w }, h: .Fixed { pt: track_h }, style: track_sid }) { mut v =>
+        v.row("fill_rail", ui.Box { w: .Fill, h: .Fill, align: .Center }) { mut v =>
+            v.decorative()
+            v.spacer("fill_left", .Fixed { pt: 2.0 }, .Fill)
+            v.rect("fill", ui.Box { style: fill_sid, w: .Fixed { pt: fill_w }, h: .Fixed { pt: track_h - 8.0 } })
+            v.decorative()
+        }
+        v.row("label_rail", ui.Box { w: .Fill, h: .Fill, align: .Center }) { mut v =>
+            v.decorative()
+            if label != "" {
+                v.text("label", label, label_sid)
+            }
+        }
+        v.row("knob_rail", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+            v.spacer("knob_shift", .Fixed { pt: knob_dx }, .Fill)
+            v.col("knob_holder", ui.Box { w: .Fixed { pt: knob_d }, h: .Fill }) { mut v =>
+                v.decorative()
+                v.spacer("knob_top", .Fill, .Fixed { pt: 4.0 })
+                v.stack("knob", ui.Box { w: .Fixed { pt: knob_d }, h: .Fixed { pt: knob_d }, style: knob_sid }) { mut v =>
+                    v.on_click(move confirm)
+                    v.describe(ui.SELECTABLE, "")
+                    v.text("arrow", "›", arrow_sid)
+                }
+            }
+        }
+    }
+}

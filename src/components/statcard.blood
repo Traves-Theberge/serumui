@@ -1,0 +1,45 @@
+namespace serum.components
+
+pub fn stat_card<Msg>(
+    mut v: ui.View<Msg>, key: str, label: str, value: str, delta: str, positive: bool,
+    p: serum.Palette
+) {
+    // Tremor-inspired KPI card: muted 11.5pt label, 24pt readout, tone-coded delta pill.
+    let card_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 8.0
+        pad: ui.Insets.all(16.0)
+    })
+    let label_sid = v.style(ui.Style {
+        font: ui.Font.sized(11.5, ui.FACE_MEDIUM)
+        color: .Some(p.muted)
+    })
+    // Tabular mono keeps digits aligned across adjacent cards; ui.FACE_SEMIBOLD is
+    // used for the delta pill and for callers that prefer a heavier readout face.
+    let value_sid = v.style(ui.Style {
+        font: ui.Font.sized(24.0, ui.FACE_TABULAR_MONO)
+        color: .Some(p.text)
+    })
+    let tone = if positive { p.ok } else { p.danger }
+    let pill_sid = v.style(ui.Style {
+        bg: .Some(tone.with_alpha(0.14))
+        radius: 6.0
+        pad: ui.Insets.xy(7.0, 3.0)
+    })
+    let delta_sid = v.style(ui.Style {
+        font: ui.Font.sized(11.5, ui.FACE_SEMIBOLD)
+        color: .Some(tone)
+    })
+
+    v.col(key, ui.Box { style: card_sid, w: .Fill, h: .Hug, gap: 8.0 }) { mut v =>
+        v.text("label", label, label_sid)
+        v.text("value", value, value_sid)
+        if delta != "" {
+            v.row("delta", ui.Box { style: pill_sid, h: .Hug }) { mut v =>
+                v.text("pill", delta, delta_sid)
+            }
+        }
+    }
+}

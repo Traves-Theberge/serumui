@@ -1,0 +1,54 @@
+/// Raised prompt panel with a faint placeholder, model pill and ready-gated send action.
+namespace serum.components
+
+pub fn ai_composer<Msg>(
+    mut v: ui.View<Msg>, key: str, placeholder: str, model: str, ready: bool,
+    p: serum.Palette, move send: Msg
+) {
+    let panel_sid = v.style(ui.Style {
+        bg: .Some(p.raised)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 12.0
+        pad: ui.Insets.all(14.0)
+    })
+    let prompt_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.0, ui.FACE_REGULAR)
+        color: .Some(p.faint)
+        pad: ui.Insets.xy(2.0, 4.0)
+    })
+    let pill_sid = v.style(ui.Style {
+        bg: .Some(p.sunken)
+        border: .Some(p.border.with_alpha(0.45))
+        border_w: p.border_w
+        corners: .Capsule
+        pad: ui.Insets.xy(10.0, 4.0)
+        font: ui.Font.sized(11.0, ui.FACE_MEDIUM)
+        color: .Some(p.muted)
+    })
+    let send_sid = v.style(ui.Style {
+        bg: .Some(if ready { p.accent } else { p.selected })
+        color: .Some(if ready { p.text } else { p.faint })
+        corners: .Capsule
+        pad: ui.Insets.xy(14.0, 6.0)
+        font: ui.Font.aligned(12.0, ui.FACE_SEMIBOLD, .Center)
+        animate: true
+    })
+    let shown = if placeholder.is_empty() { "Ask anything..." } else { placeholder }
+    let shown_model = if model.is_empty() { "serum" } else { model }
+
+    v.col(key, ui.Box { style: panel_sid, w: .Fill, h: .Hug, gap: 12.0 }) { mut v =>
+        v.text("placeholder", shown, prompt_sid)
+        v.row("footer", ui.Box { w: .Fill, h: .Hug, align: .Center }) { mut v =>
+            v.text("model", shown_model, pill_sid)
+            v.spacer("flex", .Fill, .Fill)
+            if ready {
+                v.button_box("send", "Send", .Fixed { pt: 74.0 }, .Fixed { pt: 28.0 }, send_sid, move send)
+            } else {
+                let _ = move send
+                v.text_box("send", "Send", .Fixed { pt: 74.0 }, .Fixed { pt: 28.0 }, send_sid)
+                v.describe(ui.DISABLED, "")
+            }
+        }
+    }
+}
