@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://serum-ui.pages.dev/sitemap.xml
+Sitemap: https://serumui.pages.dev/sitemap.xml
