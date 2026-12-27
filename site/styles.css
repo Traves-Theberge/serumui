@@ -182,6 +182,26 @@ header.top.scrolled {
 }
 .search-trigger:hover { color: var(--text); border-color: var(--accent); }
 
+.gh-star {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 2px;
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+.gh-star:hover { color: var(--text); border-color: var(--accent); }
+.gh-star svg { transition: fill .2s, stroke .2s, transform .25s var(--ease-dna); }
+.gh-star:hover svg { fill: var(--accent); stroke: var(--accent); transform: scale(1.12); }
+.gh-count { color: var(--text); padding-left: 4px; border-left: 1px solid var(--rule); }
+
 .pack-wrap { position: relative; }
 .pack-btn {
   display: inline-flex;
@@ -323,7 +343,7 @@ html.is-light #bloodCanvas { opacity: 0.42; }
 }
 .mon-line .accent-stop { color: var(--accent); }
 
-/* Atomus SOTD + Awwwards Figma Selection Box around focal editorial serif word */
+/* Editorial selection box around focal serif word */
 .sel-frame {
   position: relative;
   display: inline-flex;
@@ -486,7 +506,7 @@ html.is-light #bloodCanvas { opacity: 0.42; }
 }
 .hb-scroll strong { font-size: 18px; color: var(--text); font-weight: 500; letter-spacing: -0.02em; }
 
-/* ═══════════ SECTION 2: ATOMUS INTERACTIVE ARTBOARD SPECIMEN ═══════════ */
+/* ═══════════ SECTION 2: INTERACTIVE ARTBOARD SPECIMEN ═══════════ */
 .aw-specimen-sec {
   padding: 96px 28px;
   border-bottom: 1px solid var(--rule);
@@ -611,7 +631,7 @@ html.is-light #bloodCanvas { opacity: 0.42; }
   color: inherit;
 }
 
-/* Floating Atomus-style live Inspector Rail */
+/* Floating live Inspector Rail */
 .ab-inspector {
   background: var(--surface);
   color: var(--text);

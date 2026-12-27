@@ -448,7 +448,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
         </div>
       </section>
 
-      <!-- ══════════════ 02 · ATOMUS INTERACTIVE ARTBOARD SPECIMEN ══════════════ -->
+      <!-- ══════════════ 02 · INTERACTIVE ARTBOARD SPECIMEN ══════════════ -->
       <section class="aw-specimen-sec">
         <div class="sec-kicker-row">
           <span><b>(01)</b> Interactive Specimen</span>
@@ -527,7 +527,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       <section class="aw-manifesto">
         <div class="sec-kicker-row">
           <span><b>(02)</b> Philosophy</span>
-          <span>Not ported from the web</span>
+          <span>Native typed layout</span>
         </div>
 
         <p class="mf-text">
@@ -714,7 +714,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#e02424";
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle molten arterial pulse orb (Bequant inspired — deep & sharp, never muddy pink)
+      // Subtle molten arterial pulse orb (deep & sharp, never muddy pink)
       const cx = w * (0.5 + (mouse.x - 0.5) * 0.28);
       const cy = h * (0.48 + (mouse.y - 0.5) * 0.22);
       const rad = Math.min(w, h) * 0.46;
@@ -727,7 +727,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       ctx.arc(cx, cy, rad, 0, Math.PI * 2);
       ctx.fill();
 
-      // Typefinder-inspired concentric precision calibration rings
+      // Concentric precision calibration rings
       const rings = 5;
       for (let i = 1; i <= rings; i++) {
         const rr = (Math.min(w, h) * 0.14 * i) + Math.sin(t * 2 + i * 0.9) * 14;
@@ -819,7 +819,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
     cleanups.push(() => window.removeEventListener("scroll", onScroll));
     onScroll();
 
-    // 3. Interactive Atomus Specimen Artboard
+    // 3. Interactive Specimen Artboard
     let spTimer = null;
     const bindSpecimenInner = () => {
       if (spTimer) { clearInterval(spTimer); spTimer = null; }
@@ -1065,7 +1065,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       const items = cat.items.filter((slug) => {
         if (!f) return true;
         const c = S.components[slug];
-        return (c.title + " " + c.category + " " + c.description + " " + (c.inspiredBy || []).join(" ")).toLowerCase().includes(f);
+        return (c.title + " " + c.category + " " + c.description).toLowerCase().includes(f);
       });
       if (!items.length) return;
       h += `<div class="nav-group"><div class="nav-title">${cat.label} <span>${items.length}</span></div>`;
@@ -1133,7 +1133,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       case "ascii_art": return `<div class="stage-inner" id="d" style="max-width:560px"><pre class="ascii" id="ascii"></pre></div>`;
       case "cards_block": return `<div class="stage-inner" id="d" style="max-width:660px"><div class="cblock" id="cblock"></div></div>`;
       case "text_hover_effect": return `<div class="stage-inner" id="d" style="gap:18px"><div class="thov mono" id="thov"></div><div class="mono faint" style="font-size:11px">Move cursor across the letters</div></div>`;
-      case "comet_card": return `<div class="stage-inner" id="d" style="max-width:420px"><div class="cometc" id="cometC"><i></i><i></i><i></i><div class="k">ACETERNITY · COMET CARD</div><h3 style="font-size:16px;margin-top:4px">Signal in motion</h3><p class="muted" style="font-size:12px;margin:6px 0 0">Animated crimson streaks across a surface</p></div></div>`;
+      case "comet_card": return `<div class="stage-inner" id="d" style="max-width:420px"><div class="cometc" id="cometC"><i></i><i></i><i></i><div class="k">SERUM · COMET CARD</div><h3 style="font-size:16px;margin-top:4px">Signal in motion</h3><p class="muted" style="font-size:12px;margin:6px 0 0">Animated crimson streaks across a surface</p></div></div>`;
       case "container_text_flip": return `<div class="stage-inner" id="d"><div class="cflip" id="cflip"><span id="cfText">Blood native</span></div><button class="btn secondary sm" id="cfBtn">Flip container</button></div>`;
       case "draggable_card": return `<div class="stage-inner" id="d"><div class="dragframe" id="dragFrame"><div class="dragcard" id="dragCard"><span>⠿</span> Drag me</div></div><div class="mono faint" style="font-size:11px" data-out>dx 0 · dy 0</div></div>`;
       case "footer_four_grids": return `<div class="stage-inner flat" id="d" style="max-width:680px"><div class="f4" id="f4"></div></div>`;
@@ -1208,7 +1208,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       $("#sheetOpen", d).addEventListener("click", () => $("#sheetPanel", d).classList.remove("hidden"));
       $("#sheetClose", d).addEventListener("click", () => $("#sheetPanel", d).classList.add("hidden"));
     } else if (slug === "data_table") {
-      const rows = [["Button", "shadcn / Untitled UI", "D"], ["Ruler", "Awwwards", "A"], ["Command palette", "ObsidianUI", "A"], ["Stat card", "Tremor", "D"]];
+      const rows = [["Button", "Core interaction", "D"], ["Ruler", "Hairline scale", "A"], ["Command palette", "Fuzzy index", "A"], ["Stat card", "Metric summary", "D"]];
       let sel = 0;
       const draw = () => {
         $("#dt tbody", d).innerHTML = rows.map((r, i) => `<tr class="${i === sel ? "sel" : ""}" data-i="${i}"><td>${r[0]}</td><td class="muted">${r[1]}</td><td class="mono">${r[2]}</td></tr>`).join("");
@@ -1462,7 +1462,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       <div class="crumb"><span>Components</span><span>/</span><span>${cat.label}</span><span>/</span><span class="on">${c.title}</span></div>
       <h1 class="page">${c.title}</h1>
       <p class="lead">${esc(c.description)}</p>
-      <div class="badges"><span class="pill accent">${c.fit} · ${c.fit === "D" ? "Direct" : "Adaptable"}</span><span class="pill">${esc(c.file)}</span>${(c.inspiredBy || []).map((x) => `<span class="pill">inspired by ${esc(x)}</span>`).join("")}</div>
+      <div class="badges"><span class="pill accent">${c.fit} · ${c.fit === "D" ? "Direct" : "Adaptable"}</span><span class="pill">${esc(c.file)}</span></div>
       <div class="tabs-line" id="viewTabs"><button class="${!codeMode ? "on" : ""}" data-m="preview">Preview</button><button class="${codeMode ? "on" : ""}" data-m="code">Code</button><div class="right"><span class="mono faint" style="font-size:11px">Blood v0.0.23</span></div></div>
       ${codeMode ? `
         <div class="code-wrap" style="margin-top:16px"><div class="code-head"><span>${esc(c.file)}</span><span class="grow"></span><a class="copy-btn" href="../${esc(c.file)}" target="_blank">Raw ↗</a><button class="copy-btn" id="copySource">Copy</button></div><pre class="code-lines" id="sourceCode"><span class="ln">Loading source…</span></pre></div>
@@ -1539,11 +1539,11 @@ blood test</pre></div>
       </tbody></table>`;
     return `
       <span class="eyebrow">GETTING STARTED</span><h1 class="page">Registry &amp; CLI</h1>
-      <p class="lead">Serum ships a shadcn-style registry so both humans and coding agents can discover and install components without a package manager lock-in.</p>
+      <p class="lead">Serum ships a copy-paste registry so both humans and coding agents can discover and install components without a package manager lock-in.</p>
       <h2>Endpoints</h2>
       <table class="api"><thead><tr><th>Path</th><th>Purpose</th></tr></thead><tbody>
         <tr><td>/registry.json</td><td class="muted">Index of all ${totalCount} components, version, namespace</td></tr>
-        <tr><td>/registry/r/{name}.json</td><td class="muted">Per-component manifest: files, requires, inspiredBy, bloodFit</td></tr>
+        <tr><td>/registry/r/{name}.json</td><td class="muted">Per-component manifest: files, requires, category, bloodFit</td></tr>
         <tr><td>/llms.txt</td><td class="muted">Agent-facing index with component summaries and install instructions</td></tr>
         <tr><td>/registry/openapi.json</td><td class="muted">OpenAPI 3.1 description of the registry endpoints</td></tr>
         <tr><td>/registry/add.py</td><td class="muted">Working copy-paste installer (local dir or remote URL)</td></tr>
@@ -1695,6 +1695,18 @@ ${flatNames().join(" · ")}</pre></div>
         fmw.style.setProperty("--fx", (e.clientX - r.left) + "px");
         fmw.style.setProperty("--fy", (e.clientY - r.top) + "px");
       });
+    }
+    const sc = $("#ghStarCount");
+    if (sc) {
+      const cached = sessionStorage.getItem("serum.stars");
+      const showStars = (n) => { if (typeof n === "number" && !Number.isNaN(n)) { sc.textContent = String(n); sc.classList.remove("hidden"); } };
+      if (cached !== null) showStars(+cached);
+      else fetch("https://api.github.com/repos/rishabhx29/serum").then((r) => r.ok ? r.json() : null).then((d) => {
+        if (d && typeof d.stargazers_count === "number") {
+          sessionStorage.setItem("serum.stars", String(d.stargazers_count));
+          showStars(d.stargazers_count);
+        }
+      }).catch(() => {});
     }
     window.addEventListener("hashchange", render);
     applyPack(pack);
