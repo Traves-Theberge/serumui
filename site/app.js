@@ -430,14 +430,14 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
 
         <div class="hero-bar">
           <div class="hb-cell">
-            <p>Copy-paste UI registry engineered natively for the Blood language — typed messages, spring physics, zero CSS.</p>
+            <p>A copy-paste UI library written in Blood. Typed messages, spring motion, zero CSS.</p>
           </div>
           <div class="hb-cell hb-metrics">
             <div class="hb-m"><strong>${total}</strong><span>Components</span></div>
             <div class="hb-m"><strong>06</strong><span>Palettes</span></div>
             <div class="hb-m"><strong>00</strong><span>CSS Deps</span></div>
           </div>
-          <a class="hb-cta" href="#/components/button">
+          <a class="hb-cta" href="#/components/featured">
             <span>Explore ${total}</span>
             <span>↗</span>
           </a>
@@ -471,7 +471,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
             </div>
 
             <div class="ab-code-strip">
-              <span id="abCodeText">LIVE INTERACTIVE SPECIMEN — ADJUST CONTROLS</span>
+              <span id="abCodeText">Live interactive specimen. Adjust controls.</span>
               <a id="abBottomLink" href="#/components/${spComp}" style="font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:1px">Inspect ↗</a>
             </div>
           </div>
@@ -523,104 +523,31 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
         </div>
       </section>
 
-      <!-- ══════════════ 02B · FEATURED COMPONENTS ══════════════ -->
+      <!-- ══════════════ 02 · FEATURED COMPONENTS ══════════════ -->
       <section class="aw-featured-sec" id="featuredSection">
         <div class="sec-kicker-row">
           <span><b>(02)</b> Featured Components</span>
-          <span>07 interactive primitives &amp; blocks</span>
+          <span>07 live interactive components</span>
         </div>
 
         <div class="feat-top">
           <h2>Featured <em>components</em></h2>
-          <a class="feat-all-link" href="#/components/button">Browse all ${total} →</a>
+          <a class="feat-all-link" href="#/components/featured">Open featured gallery →</a>
         </div>
 
         <div class="feat-grid">
-          <article class="feat-card fc-5">
-            <div class="feat-hd"><span><b>01</b> Display</span><span>Container Text Flip</span></div>
-            <div class="feat-stage">
-              <div class="fc-cflip" id="fcFlip" role="button" tabindex="0"><span id="fcFlipTxt">Blood native</span></div>
-              <button class="fc-pill-btn" id="fcFlipBtn" type="button">Flip container ↻</button>
-            </div>
-            <div class="feat-foot">
-              <div><h3>Container Text Flip</h3><p class="feat-sub">Smoothly morphing container widths &amp; labels.</p></div>
-              <a href="#/components/container_text_flip">Open ↗</a>
-            </div>
-          </article>
-
-          <article class="feat-card fc-7">
-            <div class="feat-hd"><span><b>02</b> Display</span><span>Dither Grid</span></div>
-            <div class="feat-stage">
-              <div class="fc-dither" id="fcDither"></div>
-            </div>
-            <div class="feat-foot">
-              <div><h3>Dither Grid</h3><p class="feat-sub">4×4 Bayer halftone matrix rendered without GLSL.</p></div>
-              <a href="#/components/dither_grid">Open ↗</a>
-            </div>
-          </article>
-
-          <article class="feat-card fc-4">
-            <div class="feat-hd"><span><b>03</b> Surfaces</span><span>Comet Card</span></div>
-            <div class="feat-stage">
-              <div class="cometc fc-comet" id="fcComet">
-                <i></i><i></i><i></i>
-                <div class="k">SERUMUI · COMET</div>
-                <h4 style="font-size:15px;margin:6px 0 4px">Signal in motion</h4>
-                <p class="muted" style="font-size:12px;margin:0">Animated crimson streaks across a surface.</p>
+          ${FEATURED_SHOWCASE.map((item, i) => {
+            const c = S.components[item.slug];
+            if (!c) return "";
+            return `<article class="feat-card ${item.span}">
+              <div class="feat-hd"><span><b>${String(i + 1).padStart(2, "0")}</b> ${esc(c.category)}</span><span>${esc(c.title)}</span></div>
+              <div class="feat-stage">${featuredMountHTML(item.slug)}</div>
+              <div class="feat-foot">
+                <div><h3>${esc(c.title)}</h3><p class="feat-sub">${esc(item.sub)}</p></div>
+                <a href="#/components/${item.slug}">Open ↗</a>
               </div>
-            </div>
-            <div class="feat-foot">
-              <div><h3>Comet Card</h3><p class="feat-sub">Diagonal arterial light trails.</p></div>
-              <a href="#/components/comet_card">Open ↗</a>
-            </div>
-          </article>
-
-          <article class="feat-card fc-4">
-            <div class="feat-hd"><span><b>04</b> Surfaces</span><span>Draggable Card</span></div>
-            <div class="feat-stage">
-              <div class="dragframe fc-dragframe" id="fcDragFrame">
-                <div class="dragcard" id="fcDragCard"><span>⠿</span> Drag me</div>
-              </div>
-              <span class="mono faint" id="fcDragOut" style="font-size:10.5px">dx 0 · dy 0</span>
-            </div>
-            <div class="feat-foot">
-              <div><h3>Draggable Card</h3><p class="feat-sub">Bounded pointer-captured surface.</p></div>
-              <a href="#/components/draggable_card">Open ↗</a>
-            </div>
-          </article>
-
-          <article class="feat-card fc-4">
-            <div class="feat-hd"><span><b>05</b> Surfaces</span><span>Glass Folder Cards</span></div>
-            <div class="feat-stage">
-              <div class="gfcards fc-gfcards" id="fcGlassFolders"></div>
-            </div>
-            <div class="feat-foot">
-              <div><h3>Glass Folder Cards</h3><p class="feat-sub">Layered translucent tab stack.</p></div>
-              <a href="#/components/glass_folder_cards">Open ↗</a>
-            </div>
-          </article>
-
-          <article class="feat-card fc-6">
-            <div class="feat-hd"><span><b>06</b> Blocks</span><span>Collapsible Sidebar</span></div>
-            <div class="feat-stage">
-              <div class="cside fc-cside" id="fcSidebar"></div>
-            </div>
-            <div class="feat-foot">
-              <div><h3>Collapsible Sidebar</h3><p class="feat-sub">Expandable navigation rail with active state.</p></div>
-              <a href="#/components/collapsible_sidebar">Open ↗</a>
-            </div>
-          </article>
-
-          <article class="feat-card fc-6">
-            <div class="feat-hd"><span><b>07</b> Blocks</span><span>Calendar Grid</span></div>
-            <div class="feat-stage">
-              <div class="cal fc-cal" id="fcCal"></div>
-            </div>
-            <div class="feat-foot">
-              <div><h3>Calendar Grid</h3><p class="feat-sub">Interactive date matrix with day selection.</p></div>
-              <a href="#/components/calendar_grid">Open ↗</a>
-            </div>
-          </article>
+            </article>`;
+          }).join("")}
         </div>
       </section>
 
@@ -632,7 +559,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
         </div>
 
         <p class="mf-text">
-          Sixty-eight native components built on <em>typed effects</em>, compile-time ownership, and Blood’s own <em>OKLCH palette</em> — copied straight into your repository.
+          Sixty-eight native components built with <em>typed effects</em>, compile-time ownership, and Blood’s <em>OKLCH palette</em>. Copy the source straight into your repo.
         </p>
 
         <div class="mf-stats">
@@ -874,6 +801,67 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
     const g = parseInt(h.slice(2, 4), 16);
     const b = parseInt(h.slice(4, 6), 16);
     return `rgba(${r},${g},${b},${a})`;
+  }
+
+  const FEATURED_SHOWCASE = [
+    { slug: "container_text_flip", span: "fc-5", sub: "Morphing pill container with timed and click-to-advance word flips." },
+    { slug: "dither_grid", span: "fc-7", sub: "Real-time Bayer ordered dither canvas with Horizon, Glow, and Aurora modes." },
+    { slug: "comet_card", span: "fc-5", sub: "3D spring-tilt card with radial glare and depth translation." },
+    { slug: "glass_folder_cards", span: "fc-7", sub: "Frosted SVG folders with fan-out files and interactive file creation." },
+    { slug: "draggable_card", span: "fc-12", sub: "Draggable Polaroid photo stack with inertia, bounds bounce, and 3D tilt." },
+    { slug: "collapsible_sidebar", span: "fc-6", sub: "Hover-to-expand navigation rail (60px to 300px) with pin toggle." },
+    { slug: "calendar_grid", span: "fc-6", sub: "Glassmorphic horizontal date strip with gliding active pill and events." }
+  ];
+
+  function featuredMountHTML(slug) {
+    const raw = (window.V04_DEMOS && window.V04_DEMOS[slug]) ? window.V04_DEMOS[slug].html() : demoHTML(slug);
+    return `<div class="feat-mount" data-feat-mount="${slug}">${raw.replace(/\bid="d"/g, 'data-feat-root="1"')}</div>`;
+  }
+
+  function mountFeaturedDemos(container) {
+    const cleanups = [];
+    $$("[data-feat-mount]", container).forEach((holder) => {
+      const slug = holder.dataset.featMount;
+      const root = holder.querySelector("[data-feat-root]") || holder.firstElementChild;
+      if (root && window.V04_DEMOS && window.V04_DEMOS[slug]) {
+        const c = window.V04_DEMOS[slug].mount(root, () => {});
+        if (typeof c === "function") cleanups.push(c);
+      }
+    });
+    return () => cleanups.forEach((fn) => { try { fn(); } catch (_) {} });
+  }
+
+  function featuredPageHTML() {
+    const totalCount = flatNames().length;
+    return `
+      <div class="crumb"><span>Components</span><span>/</span><span class="on">Featured</span></div>
+      <h1 class="page">Featured components</h1>
+      <p class="lead">Seven interactive components from the SerumUI library running live below. Pick any card to inspect its source, signature, and install command, or browse all ${totalCount} components from the sidebar.</p>
+      <div class="badges">
+        <span class="pill accent">07 Featured</span>
+        <span class="pill">${totalCount} Total</span>
+        <span class="pill">${S.packs[pack].label} · ${S.packs[pack].dark ? "Dark" : "Light"}</span>
+      </div>
+      <div class="feat-docs-list">
+        ${FEATURED_SHOWCASE.map((item, i) => {
+          const c = S.components[item.slug];
+          if (!c) return "";
+          return `<section class="feat-docs-card" id="feat-${item.slug}">
+            <div class="feat-docs-hd">
+              <div>
+                <div class="meta"><b>${String(i + 1).padStart(2, "0")}</b><span>${esc(c.category)}</span></div>
+                <h3>${esc(c.title)}</h3>
+              </div>
+              <a href="#/components/${item.slug}">Docs &amp; source ↗</a>
+            </div>
+            <div class="feat-docs-body">${featuredMountHTML(item.slug)}</div>
+            <div class="feat-docs-foot">
+              <span>${esc(item.sub)}</span>
+              <span class="mono faint" style="font-size:11px;white-space:nowrap">${esc(c.file)}</span>
+            </div>
+          </section>`;
+        }).join("")}
+      </div>`;
   }
 
   function bindHome(view) {
@@ -1146,115 +1134,8 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       });
     }
 
-    // 6. Featured Components Section (7 live interactive widgets)
-    const fcFlip = $("#fcFlip", view), fcFlipTxt = $("#fcFlipTxt", view), fcFlipBtn = $("#fcFlipBtn", view);
-    if (fcFlip && fcFlipTxt) {
-      const words = ["Blood native", "pkg/ui", "Zero CSS", "Typed UI"];
-      let fi = 0;
-      const doFlip = () => {
-        fi = (fi + 1) % words.length;
-        fcFlip.classList.add("flip");
-        setTimeout(() => {
-          fcFlipTxt.textContent = words[fi];
-          fcFlip.classList.remove("flip");
-        }, 175);
-      };
-      fcFlip.addEventListener("click", doFlip);
-      fcFlipBtn?.addEventListener("click", doFlip);
-      timers.push(setInterval(doFlip, 2600));
-    }
-
-    const fcDither = $("#fcDither", view);
-    if (fcDither) {
-      const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-      const cols = 16, rows = 8;
-      let tick = 0, mx = -1, my = -1;
-      fcDither.innerHTML = Array.from({ length: cols * rows }, () => "<i></i>").join("");
-      const cells = $$("i", fcDither);
-      const drawDither = () => {
-        cells.forEach((cell, i) => {
-          const r = Math.floor(i / cols), c = i % cols;
-          const near = mx >= 0 && Math.hypot(c - mx, r - my) < 2.4;
-          const on = near || ((bayer[r % 4][c % 4] + tick) % 16 < 5);
-          cell.classList.toggle("on", on);
-        });
-        tick++;
-      };
-      fcDither.addEventListener("pointermove", (e) => {
-        const rect = fcDither.getBoundingClientRect();
-        mx = ((e.clientX - rect.left) / rect.width) * cols;
-        my = ((e.clientY - rect.top) / rect.height) * rows;
-      });
-      fcDither.addEventListener("pointerleave", () => { mx = -1; my = -1; });
-      drawDither();
-      timers.push(setInterval(drawDither, 180));
-    }
-
-    const fcComet = $("#fcComet", view);
-    if (fcComet) {
-      let ct = 0;
-      timers.push(setInterval(() => {
-        ct++;
-        $$("i", fcComet).forEach((s, i) => s.style.setProperty("--p", String((ct + i * 2) % 8)));
-      }, 150));
-    }
-
-    const fcDragCard = $("#fcDragCard", view), fcDragFrame = $("#fcDragFrame", view), fcDragOut = $("#fcDragOut", view);
-    if (fcDragCard && fcDragFrame) {
-      let dragging = false, sx = 0, sy = 0, dx = 0, dy = 0;
-      fcDragCard.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        fcDragCard.setPointerCapture(e.pointerId);
-        sx = e.clientX - dx;
-        sy = e.clientY - dy;
-      });
-      fcDragCard.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const r = fcDragFrame.getBoundingClientRect();
-        dx = Math.max(-r.width / 2 + 56, Math.min(r.width / 2 - 56, e.clientX - sx));
-        dy = Math.max(-r.height / 2 + 24, Math.min(r.height / 2 - 24, e.clientY - sy));
-        fcDragCard.style.transform = `translate(${dx}px,${dy}px)`;
-        if (fcDragOut) fcDragOut.textContent = `dx ${Math.round(dx)} · dy ${Math.round(dy)}`;
-      });
-      fcDragCard.addEventListener("pointerup", () => { dragging = false; });
-    }
-
-    const fcGlass = $("#fcGlassFolders", view);
-    if (fcGlass) {
-      const labels = ["Tokens", "Components", "Gallery", "Registry"];
-      let active = 1;
-      const drawGlass = () => {
-        fcGlass.innerHTML = labels.map((l, i) => `<button class="gf-tab ${i === active ? "on" : ""}" data-i="${i}" style="--i:${i}" type="button">${l}</button>`).join("") + `<div class="gf-body">${labels[active]}.blood</div>`;
-        $$(".gf-tab", fcGlass).forEach((b) => b.addEventListener("click", () => { active = +b.dataset.i; drawGlass(); }));
-      };
-      drawGlass();
-    }
-
-    const fcSide = $("#fcSidebar", view);
-    if (fcSide) {
-      const items = ["Overview", "Components", "Themes", "Registry", "Settings"];
-      const sym = ["◈", "▤", "◐", "⌘", "⚙"];
-      let active = 1, expanded = true;
-      const drawSide = () => {
-        fcSide.classList.toggle("collapsed", !expanded);
-        fcSide.innerHTML = `<div class="cs-top"><b>◈</b>${expanded ? "<span>SerumUI</span>" : ""}<button id="fcSideToggle" type="button" title="Toggle">${expanded ? "«" : "»"}</button></div>` +
-          items.map((l, i) => `<button class="cs-row ${i === active ? "on" : ""}" data-i="${i}" type="button"><span>${sym[i]}</span>${expanded ? `<b>${l}</b>` : ""}</button>`).join("");
-        $("#fcSideToggle", fcSide)?.addEventListener("click", () => { expanded = !expanded; drawSide(); });
-        $$(".cs-row", fcSide).forEach((b) => b.addEventListener("click", () => { active = +b.dataset.i; drawSide(); }));
-      };
-      drawSide();
-    }
-
-    const fcCal = $("#fcCal", view);
-    if (fcCal) {
-      const wd = ["M", "T", "W", "T", "F", "S", "S"];
-      let sel = 17;
-      const drawCal = () => {
-        fcCal.innerHTML = `<div class="cal-hd"><b>December 2026</b><span>‹ ›</span></div><div class="cal-wd">${wd.map((x) => `<span>${x}</span>`).join("")}</div><div class="cal-days">${Array.from({ length: 31 }, (_, i) => `<button class="${i + 1 === sel ? "on" : ""}" data-d="${i + 1}" type="button">${i + 1}</button>`).join("")}</div>`;
-        $$(".cal-days button", fcCal).forEach((b) => b.addEventListener("click", () => { sel = +b.dataset.d; drawCal(); }));
-      };
-      drawCal();
-    }
+    // 6. Mount actual V04_DEMOS inside Featured Components Section
+    cleanups.push(mountFeaturedDemos(view));
 
     homeCleanup = () => {
       timers.forEach((t) => clearInterval(t));
@@ -1270,6 +1151,20 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
     if (docs.length) {
       h += `<div class="nav-group"><div class="nav-title">Getting started <span>${docs.length}</span></div>`;
       docs.forEach(([id, d]) => h += `<button class="nav-item" data-h="#/docs/${id}">${d.title}</button>`);
+      h += `</div>`;
+    }
+    const featItems = FEATURED_SHOWCASE.map((x) => x.slug).filter((slug) => {
+      if (!f) return true;
+      const c = S.components[slug];
+      return c && (c.title + " " + c.category + " " + c.description + " featured").toLowerCase().includes(f);
+    });
+    if (featItems.length || !f) {
+      h += `<div class="nav-group"><div class="nav-title"><button class="nav-title-link" data-h="#/components/featured" type="button"><span>Featured</span><span>${featItems.length}</span></button></div>`;
+      if (!f || "overview featured".includes(f)) h += `<button class="nav-item" data-h="#/components/featured">Featured overview<span class="tag">★</span></button>`;
+      featItems.forEach((slug) => {
+        const c = S.components[slug];
+        h += `<button class="nav-item" data-h="#/components/${slug}">${c.title}<span class="tag">${c.fit}</span></button>`;
+      });
       h += `</div>`;
     }
     S.categories.forEach((cat) => {
@@ -1682,7 +1577,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       `}
       <h2 id="installation">Installation</h2>
       <div class="cmd-bar"><span class="prompt">$</span><code>${cmd}</code><button class="copy-btn" data-copy="${cmd}">Copy</button></div>
-      <p class="muted" style="font-size:12.5px;margin-top:10px">Or fetch the manifest at <span class="mono">registry/r/${slug}.json</span>. Components are copied into your project — no runtime dependency on Serum.</p>
+      <p class="muted" style="font-size:12.5px;margin-top:10px">Or fetch the manifest at <span class="mono">registry/r/${slug}.json</span>. Components are copied into your project with no runtime dependency on SerumUI.</p>
       <h2 id="usage">Usage</h2>
       <div class="code-wrap"><div class="code-head"><span>Blood · namespace serum.components</span><span class="grow"></span><button class="copy-btn" data-copy="${esc(c.usage)}">Copy</button></div><pre class="code-lines">${highlight(c.usage)}</pre></div>
       <h2 id="props">Signature &amp; parameters</h2>
@@ -1702,7 +1597,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       <h2>Why SerumUI exists</h2>
       <p class="muted">Blood v0.0.23 already ships ~24 basic widgets in <span class="mono">ui.kit</span>. What's missing is the layer above: a coherent design system, higher-level components, an examples gallery, and a registry agents can consume. SerumUI is that layer.</p>
       <div class="grid2" style="margin-top:18px">
-        <div class="card"><div class="k">Design</div><h3 style="margin-top:6px">Blood's own palette</h3><p>Colors come straight from <span class="mono">pkg/ui/tokens/theme.blood</span> — #080b0f surfaces, #e8605b accent, #c52b30 in light mode. No CSS variables in your Blood app; <span class="mono">p: serum.Palette</span> is passed to every component.</p></div>
+        <div class="card"><div class="k">Design</div><h3 style="margin-top:6px">Blood's own palette</h3><p>Colors come straight from <span class="mono">pkg/ui/tokens/theme.blood</span>: #080b0f surfaces, #e8605b accent, #c52b30 in light mode. No CSS variables in your Blood app; <span class="mono">p: serum.Palette</span> is passed to every component.</p></div>
         <div class="card"><div class="k">Architecture</div><h3 style="margin-top:6px">Message-driven draw helpers</h3><p>Components are <span class="mono">fn draw&lt;Msg&gt;(mut v: ui.View&lt;Msg&gt;, ...)</span> functions with frame-stable keys, typed messages, and <span class="mono">pkg/motion</span> springs. No JSX, no DOM, no CSS.</p></div>
       </div>
       <h2>What's included</h2>
@@ -1713,7 +1608,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
         <tr><td>Registry</td><td class="muted">registry/**</td><td class="muted">${totalCount} JSON manifests, add.py installer, OpenAPI spec, llms.txt</td></tr>
       </tbody></table>
       <h2>Pre-alpha warning</h2>
-      <p class="muted">Blood is pre-1.0 with no backward compatibility guarantees, an experimental Windows backend, and unaudited crypto/TLS. Serum targets <span class="mono">v0.0.23</span> — expect API churn and pin your toolchain.</p>`;
+      <p class="muted">Blood is pre-1.0 with no backward compatibility guarantees, an experimental Windows backend, and unaudited crypto/TLS. SerumUI targets <span class="mono">v0.0.23</span>, so pin your toolchain and expect API churn.</p>`;
     if (id === "installation") return `
       <span class="eyebrow">GETTING STARTED</span><h1 class="page">Installation</h1>
       <p class="lead">Set up the Blood v0.0.23 toolchain, then copy only the components you need into your own package.</p>
@@ -1770,6 +1665,7 @@ ${flatNames().join(" · ")}</pre></div>
   }
 
   function tocHTML(route) {
+    if (route.type === "featured") return `<div class="toc-title">Featured</div>${FEATURED_SHOWCASE.map((item) => `<a data-to="feat-${item.slug}">${S.components[item.slug]?.title || item.slug}</a>`).join("")}`;
     if (route.type === "component") return `<div class="toc-title">On this page</div><a data-to="viewTabs">Preview</a><a data-to="installation">Installation</a><a data-to="usage">Usage</a><a data-to="props">Signature &amp; parameters</a>`;
     if (route.type === "docs" && route.id === "theming") return `<div class="toc-title">On this page</div><a data-to="theme-packs">Theme packs</a><a data-to="blood-code">In your Blood code</a><a data-to="token-ref">Token reference</a>`;
     return "";
@@ -1777,6 +1673,7 @@ ${flatNames().join(" · ")}</pre></div>
 
   function parseRoute() {
     const h = location.hash || "#/";
+    if (h === "#/components" || h === "#/components/" || h === "#/components/featured") return { type: "featured" };
     let m = h.match(/^#\/components\/([a-z_]+)$/);
     if (m && S.components[m[1]]) return { type: "component", slug: m[1] };
     m = h.match(/^#\/docs\/([a-z_]+)$/);
@@ -1794,6 +1691,7 @@ ${flatNames().join(" · ")}</pre></div>
     if (homeCleanup) { homeCleanup(); homeCleanup = null; }
 
     if (isHome) view.innerHTML = homeHTML();
+    else if (route.type === "featured") view.innerHTML = featuredPageHTML();
     else if (route.type === "docs") view.innerHTML = docsHTML(route.id);
     else view.innerHTML = componentHTML(route.slug);
 
@@ -1802,11 +1700,11 @@ ${flatNames().join(" · ")}</pre></div>
       e.preventDefault();
       document.getElementById(a.dataset.to)?.scrollIntoView({ behavior: "smooth" });
     }));
-    $$(".nav-item").forEach((b) => b.classList.toggle("on", b.dataset.h === location.hash));
+    $$(".nav-item").forEach((b) => b.classList.toggle("on", b.dataset.h === location.hash || (route.type === "featured" && b.dataset.h === "#/components/featured")));
     $$(".topnav a").forEach((a) => {
       const k = a.dataset.k;
       const on = (route.type === "home" && k === "home")
-        || (route.type === "component" && k === "components")
+        || ((route.type === "component" || route.type === "featured") && k === "components")
         || (route.type === "docs" && route.id === "theming" && k === "theming")
         || (route.type === "docs" && route.id === "registry" && k === "registry")
         || (route.type === "docs" && route.id !== "theming" && route.id !== "registry" && k === "docs");
@@ -1817,6 +1715,8 @@ ${flatNames().join(" · ")}</pre></div>
 
     if (isHome) {
       bindHome(view);
+    } else if (route.type === "featured") {
+      demoCleanup = mountFeaturedDemos(view);
     } else if (route.type === "component") {
       $$("#viewTabs button").forEach((b) => b.addEventListener("click", () => { codeMode = b.dataset.m === "code"; render(); }));
       if (codeMode) {
