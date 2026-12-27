@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Copy-paste installer for the Serum Blood component registry.
+"""Copy-paste installer for the SerumUI Blood component registry.
 
 Usage:
     python3 registry/add.py button tabs
-    python3 registry/add.py --registry https://example.com/serum --out ./src/components command_palette
+    python3 registry/add.py --registry https://serumui.pages.dev --out ./src command_palette
     python3 registry/add.py --list
 
 The registry follows the shadcn/ui ownership model: it copies .blood sources
-into your project; there is no runtime dependency on Serum itself.
+into your project; there is no runtime dependency on SerumUI itself.
 """
 import argparse
 import json
@@ -15,7 +15,7 @@ import os
 import sys
 import urllib.request
 
-BASE = "https://raw.githubusercontent.com/blood-lang/serum/main"
+BASE = "https://serumui.pages.dev"
 
 
 def fetch(url):

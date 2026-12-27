@@ -1,6 +1,6 @@
-# Serum
+# SerumUI
 
-> Serum is a Blood-themed component library for the Blood programming language (v0.0.23), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes six Blood-family theme packs, a live gallery app (`serum.gallery.main`), headless interaction tests, and a machine-readable registry.
+> SerumUI is a Blood-themed, copy-paste UI component library and registry for the Blood programming language (v0.0.23), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes 69 components, six Blood-family theme packs, a live web showcase (https://serumui.pages.dev), a native gallery app (`serum.gallery.main`), headless interaction tests, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
 
 ## Install
 
@@ -20,13 +20,25 @@ blood run serum.gallery.main
 
 ## Registry
 
-Index: `https://raw.githubusercontent.com/blood-lang/serum/main/registry.json`
-Manifest pattern: `https://raw.githubusercontent.com/blood-lang/serum/main/registry/r/{name}.json`
+Live Showcase: `https://serumui.pages.dev/site/`
+GitHub: `https://github.com/rishabhx29/serumui`
+Index: `https://serumui.pages.dev/registry.json`
+OpenAPI: `https://serumui.pages.dev/registry/openapi.json`
+Manifest pattern: `https://serumui.pages.dev/registry/r/{name}.json`
+Raw GitHub mirror: `https://raw.githubusercontent.com/rishabhx29/serumui/main/registry.json`
+
+Quick copy-paste install via Python (no extra deps):
+
+```sh
+python3 registry/add.py --registry https://serumui.pages.dev --out ./src button tabs mechanical_keyboard
+```
 
 Each manifest lists `name`, `namespace` (`serum.components`), `category`, `files`, `requires`, `inspiredBy`, `bloodFit` (`D` = maps directly to `pkg/ui`, `A` = adapted via `v.canvas` or springs), and `description`.
-Replace the base URL with your published repository URL when self-hosting.
 
-## Components (68)
+## Components (69)
+
+### Keyboard
+- `mechanical_keyboard`: Sculpted 75% mechanical keyboard with Crimson, Classic, Dolch, and Scarlet colorways, chamfered keycaps, press travel, and `on_key` callback.
 
 ### Buttons
 - `button`: Primary/Secondary/Ghost/Danger variants, Sm/Md/Lg sizes, disabled and fill states.

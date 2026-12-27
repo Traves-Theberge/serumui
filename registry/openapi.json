@@ -1,18 +1,19 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Serum component registry",
-    "version": "0.1.0",
-    "description": "Machine-readable registry for Serum, a Blood-themed component library written in Blood v0.0.23. Designed for coding agents and CLI installers."
+    "title": "SerumUI component registry",
+    "version": "0.4.0",
+    "description": "Machine-readable registry for SerumUI, a Blood-themed copy-paste component library written in Blood v0.0.23. Designed for coding agents and CLI installers."
   },
   "servers": [
-    { "url": "https://raw.githubusercontent.com/blood-lang/serum/main" },
+    { "url": "https://serumui.pages.dev" },
+    { "url": "https://raw.githubusercontent.com/rishabhx29/serumui/main" },
     { "url": "http://127.0.0.1:8080" }
   ],
   "paths": {
     "/llms.txt": {
       "get": {
-        "summary": "Compact agent-facing index of Serum",
+        "summary": "Compact agent-facing index of SerumUI",
         "operationId": "getLlms",
         "responses": { "200": { "description": "Plain-text index" } }
       }
@@ -37,7 +38,19 @@
               "button", "shimmer_button", "confirm_button", "icon_button",
               "badge", "status_dot", "card", "kbd", "ruler", "equaliser",
               "progress_bar", "skeleton", "command_palette", "data_table",
-              "stat_card", "sparkline", "tabs", "stepper", "toast", "sheet"
+              "stat_card", "sparkline", "tabs", "stepper", "toast", "sheet",
+              "magnetic_button", "spotlight_card", "floating_dock", "spotlight_navbar",
+              "marquee", "number_ticker", "flip_words", "glow_border", "kinetic_loader",
+              "animated_accordion", "switch_toggle", "ai_composer", "file_tree",
+              "code_block", "liquid_button", "ascii_glitch_ripple", "highlight_grid",
+              "animated_beam", "typing_animation", "animated_list", "sparkles_text",
+              "slide_to_confirm", "bento_grid", "hover_reveal_list", "toast_stack",
+              "pulse_rings", "tilt_card", "ascii_art", "cards_block", "text_hover_effect",
+              "comet_card", "container_text_flip", "draggable_card", "footer_four_grids",
+              "backlight", "dither_grid", "particle_field", "magic_card",
+              "glass_folder_cards", "collapsible_sidebar", "widget_grid", "calendar_grid",
+              "folder_stack", "border_beam", "circle_menu", "terminal_window",
+              "code_diff", "empty_state", "mechanical_keyboard"
             ] }
           }
         ],

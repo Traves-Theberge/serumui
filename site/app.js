@@ -1704,13 +1704,13 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       <h2>Why SerumUI exists</h2>
       <p class="muted">Blood v0.0.23 already ships ~24 basic widgets in <span class="mono">ui.kit</span>. What's missing is the layer above: a coherent design system, higher-level components, an examples gallery, and a registry agents can consume. SerumUI is that layer.</p>
       <div class="grid2" style="margin-top:18px">
-        <div class="card"><div class="k">Design</div><h3 style="margin-top:6px">Blood's own palette</h3><p>Colors come straight from <span class="mono">pkg/ui/tokens/theme.blood</span>: #080b0f surfaces, #e8605b accent, #c52b30 in light mode. No CSS variables in your Blood app; <span class="mono">p: serum.Palette</span> is passed to every component.</p></div>
+        <div class="card"><div class="k">Agent-Ready</div><h3 style="margin-top:6px">Copy-paste via llms.txt &amp; add.py</h3><p>Point your coding agent at <a href="../llms.txt" target="_blank" style="color:var(--accent)">/llms.txt</a>, <a href="../registry.json" target="_blank" style="color:var(--accent)">/registry.json</a>, or <a href="../registry/openapi.json" target="_blank" style="color:var(--accent)">/registry/openapi.json</a> — or copy components directly with <span class="mono">registry/add.py</span>. Zero runtime dependency on SerumUI.</p></div>
         <div class="card"><div class="k">Architecture</div><h3 style="margin-top:6px">Message-driven draw helpers</h3><p>Components are <span class="mono">fn draw&lt;Msg&gt;(mut v: ui.View&lt;Msg&gt;, ...)</span> functions with frame-stable keys, typed messages, and <span class="mono">pkg/motion</span> springs. No JSX, no DOM, no CSS.</p></div>
       </div>
       <h2>What's included</h2>
       <table class="api"><thead><tr><th>Layer</th><th>Files</th><th>Contents</th></tr></thead><tbody>
         <tr><td>Theme</td><td class="muted">src/{tokens,theme,motion}.blood</td><td class="muted">6 packs, 17 semantic color roles, hairlines, hover pairs, motion helpers</td></tr>
-        <tr><td>Components</td><td class="muted">src/components/*.blood</td><td class="muted">${totalCount} components across 8 categories, 19 headless tests</td></tr>
+        <tr><td>Components</td><td class="muted">src/components/*.blood</td><td class="muted">${totalCount} components across ${S.categories.length} categories, 19 headless tests</td></tr>
         <tr><td>Gallery</td><td class="muted">gallery/src/main.blood</td><td class="muted">Native Blood window app with 3 tabs and live theme switching</td></tr>
         <tr><td>Registry</td><td class="muted">registry/**</td><td class="muted">${totalCount} JSON manifests, add.py installer, OpenAPI spec, llms.txt</td></tr>
       </tbody></table>
@@ -1954,12 +1954,12 @@ ${flatNames().join(" · ")}</pre></div>
     }
     const sc = $("#ghStarCount");
     if (sc) {
-      const cached = sessionStorage.getItem("serum.stars");
+      const cached = sessionStorage.getItem("serumui.stars");
       const showStars = (n) => { if (typeof n === "number" && !Number.isNaN(n)) { sc.textContent = String(n); sc.classList.remove("hidden"); } };
       if (cached !== null) showStars(+cached);
-      else fetch("https://api.github.com/repos/rishabhx29/serum").then((r) => r.ok ? r.json() : null).then((d) => {
+      else fetch("https://api.github.com/repos/rishabhx29/serumui").then((r) => r.ok ? r.json() : null).then((d) => {
         if (d && typeof d.stargazers_count === "number") {
-          sessionStorage.setItem("serum.stars", String(d.stargazers_count));
+          sessionStorage.setItem("serumui.stars", String(d.stargazers_count));
           showStars(d.stargazers_count);
         }
       }).catch(() => {});

@@ -4,16 +4,34 @@
 
 **Native, copy-paste UI component library and registry for the [Blood](https://blood-lang.org) programming language.**
 
-Built on `pkg/ui` and `ui.kit` — 68 components, 6 Blood-family palettes, spring motion, and an agent-ready registry.
+Built on `pkg/ui` and `ui.kit` — **69 copy-paste native components**, 6 Blood-family palettes, zero CSS runtime deps, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
 
-[**Live Showcase →**](https://serumui.pages.dev) · [**Components**](https://serumui.pages.dev/site/#/components/button) · [**Theme Palettes**](https://serumui.pages.dev/site/#/docs/theming) · [**Registry Spec**](https://serumui.pages.dev/site/#/docs/registry)
+[**Live Showcase →**](https://serumui.pages.dev) · [**Components**](https://serumui.pages.dev/site/#/components/featured) · [**Palettes**](https://serumui.pages.dev/site/#/docs/theming) · [**`llms.txt`**](https://serumui.pages.dev/llms.txt) · [**Registry Spec**](https://serumui.pages.dev/site/#/docs/registry)
 
 ![Blood v0.0.23](https://img.shields.io/badge/Blood-v0.0.23-e02424?style=flat-square&labelColor=0e0e10)
-![Components](https://img.shields.io/badge/Components-68-f3f1ed?style=flat-square&labelColor=0e0e10)
+![Components](https://img.shields.io/badge/Components-69-f3f1ed?style=flat-square&labelColor=0e0e10)
 ![Palettes](https://img.shields.io/badge/Palettes-6-e02424?style=flat-square&labelColor=0e0e10)
 ![License](https://img.shields.io/badge/License-MIT-7ccd8e?style=flat-square&labelColor=0e0e10)
 
 </div>
+
+---
+
+## Use with your coding agent (`llms.txt`)
+
+Drop one line into OpenCode, Claude Code, Codex, or T3 Code and let your agent pull native Blood UI directly into your repo with zero CSS:
+
+```text
+Read https://serumui.pages.dev/llms.txt and install the button, tabs, and mechanical_keyboard components into ./src using registry/add.py.
+```
+
+| Machine-Readable Endpoint | Purpose |
+|---|---|
+| [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact agent-facing index of all 69 components & install instructions |
+| [`/registry.json`](https://serumui.pages.dev/registry.json) | Full JSON index of all 69 components |
+| [`/registry/r/{name}.json`](https://serumui.pages.dev/registry/r/button.json) | Per-component manifest (`files`, `requires`, `bloodFit`, `inspiredBy`) |
+| [`/registry/openapi.json`](https://serumui.pages.dev/registry/openapi.json) | OpenAPI 3.1 registry schema |
+| [`registry/add.py`](registry/add.py) | Zero-dependency copy-paste CLI installer |
 
 ---
 
@@ -50,12 +68,13 @@ serum.components.button(
 
 ---
 
-## Component Categories (68)
+## Component Categories (69)
 
-Browse interactive previews, live theme switching, and full `.blood` source on [**serumui.pages.dev**](https://serumui.pages.dev/site/#/components/button).
+Browse interactive previews, live theme switching, and full `.blood` source on [**serumui.pages.dev**](https://serumui.pages.dev/site/#/components/featured).
 
 | Category | Count | Highlights | Explore |
 |---|---|---|---|
+| **Keyboard** | 1 | `mechanical_keyboard` (75% sculpted, Crimson/Classic/Dolch/Scarlet, typing sync) | [View →](https://serumui.pages.dev/site/#/components/mechanical_keyboard) |
 | **Buttons** | 6 | `button`, `shimmer_button`, `confirm_button`, `icon_button`, `magnetic_button`, `liquid_button` | [View →](https://serumui.pages.dev/site/#/components/liquid_button) |
 | **Display** | 23 | `badge`, `ruler`, `equaliser`, `marquee`, `number_ticker`, `ascii_glitch_ripple`, `code_block`, `code_diff`, `dither_grid` | [View →](https://serumui.pages.dev/site/#/components/ascii_glitch_ripple) |
 | **Surfaces** | 12 | `card`, `spotlight_card`, `glow_border`, `bento_grid`, `tilt_card`, `comet_card`, `magic_card`, `border_beam` | [View →](https://serumui.pages.dev/site/#/components/spotlight_card) |
@@ -86,7 +105,7 @@ Every pack exposes the same `serum.Palette` semantic roles (`bg`, `sunken`, `sur
 
 | Endpoint | Purpose |
 |---|---|
-| [`/registry.json`](https://serumui.pages.dev/registry.json) | Index of all 68 components |
+| [`/registry.json`](https://serumui.pages.dev/registry.json) | Index of all 69 components |
 | [`/registry/r/{name}.json`](https://serumui.pages.dev/registry/r/button.json) | Per-component manifest (`files`, `requires`, `inspiredBy`) |
 | [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact index for coding agents |
 | [`/registry/openapi.json`](https://serumui.pages.dev/registry/openapi.json) | OpenAPI 3.1 registry schema |
