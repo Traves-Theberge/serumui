@@ -4,12 +4,12 @@
 
 **Native, copy-paste UI component library and registry for the [Blood](https://blood-lang.org) programming language.**
 
-Built on `pkg/ui` and `ui.kit` — **69 copy-paste native components**, 6 Blood-family palettes, zero CSS runtime deps, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
+Built on `pkg/ui` and `ui.kit` — **71 copy-paste native components**, 6 Blood-family palettes, zero CSS runtime deps, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
 
 [**Live Showcase →**](https://serumui.pages.dev) · [**Components**](https://serumui.pages.dev/site/#/components/featured) · [**Palettes**](https://serumui.pages.dev/site/#/docs/theming) · [**`llms.txt`**](https://serumui.pages.dev/llms.txt) · [**Registry Spec**](https://serumui.pages.dev/site/#/docs/registry)
 
 ![Blood v0.0.25](https://img.shields.io/badge/Blood-v0.0.25-e02424?style=flat-square&labelColor=0e0e10)
-![Components](https://img.shields.io/badge/Components-69-f3f1ed?style=flat-square&labelColor=0e0e10)
+![Components](https://img.shields.io/badge/Components-71-f3f1ed?style=flat-square&labelColor=0e0e10)
 ![Palettes](https://img.shields.io/badge/Palettes-6-e02424?style=flat-square&labelColor=0e0e10)
 ![License](https://img.shields.io/badge/License-MIT-7ccd8e?style=flat-square&labelColor=0e0e10)
 
@@ -27,8 +27,8 @@ Read https://serumui.pages.dev/llms.txt and install the button, tabs, and mechan
 
 | Machine-Readable Endpoint | Purpose |
 |---|---|
-| [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact agent-facing index of all 69 components & install instructions |
-| [`/registry.json`](https://serumui.pages.dev/registry.json) | Full JSON index of all 69 components |
+| [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact agent-facing index of all 71 components & install instructions |
+| [`/registry.json`](https://serumui.pages.dev/registry.json) | Full JSON index of all 71 components |
 | [`/registry/r/{name}.json`](https://serumui.pages.dev/registry/r/button.json) | Per-component manifest (`files`, `requires`, `bloodFit`, `inspiredBy`) |
 | [`/registry/openapi.json`](https://serumui.pages.dev/registry/openapi.json) | OpenAPI 3.1 registry schema |
 | [`registry/add.py`](registry/add.py) | Zero-dependency copy-paste CLI installer |
@@ -68,7 +68,7 @@ serum.components.button(
 
 ---
 
-## Component Categories (69)
+## Component Categories (71)
 
 Browse interactive previews, live theme switching, and full `.blood` source on [**serumui.pages.dev**](https://serumui.pages.dev/site/#/components/featured).
 
@@ -81,7 +81,7 @@ Browse interactive previews, live theme switching, and full `.blood` source on [
 | **Navigation** | 10 | `tabs`, `stepper`, `command_palette`, `floating_dock`, `spotlight_navbar`, `file_tree`, `circle_menu` | [View →](https://serumui.pages.dev/site/#/components/floating_dock) |
 | **Feedback** | 6 | `toast`, `toast_stack`, `sheet`, `kinetic_loader`, `pulse_rings`, `empty_state` | [View →](https://serumui.pages.dev/site/#/components/toast_stack) |
 | **Data** | 3 | `data_table`, `stat_card`, `sparkline` | [View →](https://serumui.pages.dev/site/#/components/stat_card) |
-| **Inputs & AI** | 3 | `switch_toggle`, `ai_composer`, `slide_to_confirm` | [View →](https://serumui.pages.dev/site/#/components/slide_to_confirm) |
+| **Inputs & AI** | 5 | `switch_toggle`, `ai_composer`, `slide_to_confirm`, `text_editor`, `markdown_editor` | [View →](https://serumui.pages.dev/site/#/components/markdown_editor) |
 | **Blocks** | 5 | `terminal_window`, `calendar_grid`, `widget_grid`, `collapsible_sidebar`, `footer_four_grids` | [View →](https://serumui.pages.dev/site/#/components/terminal_window) |
 
 ---
@@ -105,7 +105,7 @@ Every pack exposes the same `serum.Palette` semantic roles (`bg`, `sunken`, `sur
 
 | Endpoint | Purpose |
 |---|---|
-| [`/registry.json`](https://serumui.pages.dev/registry.json) | Index of all 69 components |
+| [`/registry.json`](https://serumui.pages.dev/registry.json) | Index of all 71 components |
 | [`/registry/r/{name}.json`](https://serumui.pages.dev/registry/r/button.json) | Per-component manifest (`files`, `requires`, `inspiredBy`) |
 | [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact index for coding agents |
 | [`/registry/openapi.json`](https://serumui.pages.dev/registry/openapi.json) | OpenAPI 3.1 registry schema |

@@ -1,0 +1,236 @@
+/// Markdown editor with formatting toolbar, Write / Split / Preview modes, and native preview.
+/// Built on `ui.SharedDocument` + `View.editor_in_styled` with zero CSS dependencies.
+namespace serum.components
+
+@derive(Copy, Eq) pub enum MarkdownMode { Write, Split, Preview }
+@derive(Copy, Eq) pub enum MarkdownAction { Heading, Bold, Italic, Code, Quote, List, Link }
+
+/// Read-only markdown preview renderer over bounded line slices (`lines`, up to 64 rows).
+/// Handles headings (`#`, `##`, `###`), blockquotes (`>`), bullets (`- `, `* `),
+/// horizontal rules (`---`), and fenced code blocks (```).
+pub fn markdown_preview<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette) {
+    let count = std.num.min(lines.len(), 64u64)
+    let h1_sid = v.style(ui.Style {
+        font: ui.Font.sized(20.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.text)
+        pad: ui.Insets.xy(0.0, 2.0)
+    })
+    let h2_sid = v.style(ui.Style {
+        font: ui.Font.sized(16.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.text)
+        pad: ui.Insets.xy(0.0, 2.0)
+    })
+    let h3_sid = v.style(ui.Style {
+        font: ui.Font.sized(14.0, ui.FACE_SEMIBOLD)
+        color: .Some(p.text)
+        pad: ui.Insets.xy(0.0, 1.0)
+    })
+    let body_sid = v.style(ui.Style {
+        font: ui.Font.sized(13.0, ui.FACE_REGULAR)
+        color: .Some(p.text)
+    })
+    let muted_sid = v.style(ui.Style {
+        font: ui.Font.sized(12.5, ui.FACE_REGULAR)
+        color: .Some(p.muted)
+    })
+    let code_box_sid = v.style(ui.Style {
+        bg: .Some(p.sunken)
+        border: .Some(p.subtle.with_alpha(0.32))
+        border_w: p.border_w
+        radius: 6.0
+        pad: ui.Insets.xy(10.0, 4.0)
+    })
+    let code_sid = v.style(ui.Style {
+        font: ui.Font.sized(12.0, ui.FACE_TABULAR_MONO)
+        color: .Some(p.text)
+    })
+    let quote_bar_sid = v.style(ui.Style {
+        bg: .Some(p.accent)
+        radius: 2.0
+    })
+    let quote_box_sid = v.style(ui.Style {
+        bg: .Some(p.accent_soft)
+        radius: 6.0
+        pad: ui.Insets.xy(10.0, 5.0)
+    })
+    let dot_sid = v.style(ui.Style {
+        bg: .Some(p.accent)
+        corners: .Capsule
+    })
+    let rule_sid = v.style(ui.Style {
+        bg: .Some(p.border)
+    })
+
+    v.col(key, ui.Box { w: .Fill, h: .Hug, gap: 6.0, pad: ui.Insets.all(14.0) }) { mut v =>
+        if count == 0u64 {
+            v.text("empty", "Nothing to preview yet.", muted_sid)
+        }
+        let in_fence = false
+        for i in 0..count {
+            let line = lines[i]
+            if line.starts_with("```") {
+                in_fence = !in_fence
+            } else if in_fence {
+                v.row_ix(i, ui.Box { style: code_box_sid, w: .Fill, h: .Hug }) { mut v =>
+                    v.text("c", line, code_sid)
+                }
+            } else if line.is_empty() {
+                v.spacer("gap_${i}", .Fill, .Fixed { pt: 6.0 })
+            } else if line.starts_with("### ") {
+                v.row_ix(i, ui.Box { w: .Fill, h: .Hug }) { mut v =>
+                    v.text("h3", line[4u64..line.len()], h3_sid)
+                }
+            } else if line.starts_with("## ") {
+                v.row_ix(i, ui.Box { w: .Fill, h: .Hug }) { mut v =>
+                    v.text("h2", line[3u64..line.len()], h2_sid)
+                }
+            } else if line.starts_with("# ") {
+                v.row_ix(i, ui.Box { w: .Fill, h: .Hug }) { mut v =>
+                    v.text("h1", line[2u64..line.len()], h1_sid)
+                }
+            } else if line.starts_with("> ") {
+                v.row_ix(i, ui.Box { style: quote_box_sid, w: .Fill, h: .Hug, gap: 8.0, align: .Center }) { mut v =>
+                    v.rect("bar", ui.Box { style: quote_bar_sid, w: .Fixed { pt: 3.0 }, h: .Fixed { pt: 18.0 } })
+                    v.decorative()
+                    v.text("q", line[2u64..line.len()], muted_sid)
+                }
+            } else if line.starts_with("- ") || line.starts_with("* ") {
+                v.row_ix(i, ui.Box { w: .Fill, h: .Hug, gap: 8.0, align: .Center }) { mut v =>
+                    v.rect("dot", ui.Box { style: dot_sid, w: .Fixed { pt: 5.0 }, h: .Fixed { pt: 5.0 } })
+                    v.decorative()
+                    v.text("li", line[2u64..line.len()], body_sid)
+                }
+            } else if line.starts_with("---") {
+                v.rect("hr_${i}", ui.Box { style: rule_sid, w: .Fill, h: .Fixed { pt: p.border_w } })
+                v.decorative()
+            } else {
+                v.row_ix(i, ui.Box { w: .Fill, h: .Hug }) { mut v =>
+                    v.text("p", line, body_sid)
+                }
+            }
+        }
+    }
+}
+
+priv fn md_mode_index(mode: MarkdownMode) -> u64 {
+    match mode {
+        .Write => 0u64
+        .Split => 1u64
+        .Preview => 2u64
+    }
+}
+
+/// Interactive markdown editor with formatting toolbar and Write / Split / Preview mode tabs.
+/// The host handles `on_action` by applying edits to `doc` through `Scene.edit_document`.
+pub fn markdown_editor<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    title: str,
+    doc: ui.SharedDocument,
+    owner: ui.authority.Owner,
+    preview_lines: [str],
+    mode: MarkdownMode,
+    height: f32,
+    p: serum.Palette,
+    on_mode: |MarkdownMode| -> Msg,
+    on_action: |MarkdownAction| -> Msg
+) {
+    let h: f32 = if std.f32.is_finite(height) && height >= 120.0 { height } else { 280.0 }
+    let shown_title = if title.is_empty() { "README.md" } else { title }
+    let shell_sid = v.style(ui.Style {
+        bg: .Some(p.bg)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 10.0
+        clip_children: true
+    })
+    let bar_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        pad: ui.Insets.xy(10.0, 0.0)
+    })
+    let title_sid = v.style(ui.Style {
+        font: ui.Font.sized(12.0, ui.FACE_MEDIUM)
+        color: .Some(p.text)
+    })
+    let tool_sid = v.style(ui.Style {
+        bg: .Some(p.bg)
+        hover_bg: .Some(p.selected)
+        border: .Some(p.border.with_alpha(0.55))
+        border_w: p.border_w
+        radius: 5.0
+        pad: ui.Insets.xy(7.0, 3.0)
+        font: ui.Font.aligned(11.0, ui.FACE_TABULAR_MONO, .Center)
+        color: .Some(p.muted)
+    })
+    let hair_sid = v.style(ui.Style {
+        bg: .Some(p.subtle.with_alpha(0.30))
+    })
+    let preview_pane_sid = v.style(ui.Style {
+        bg: .Some(p.surface.with_alpha(0.55))
+    })
+    let footer_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        pad: ui.Insets.xy(12.0, 0.0)
+    })
+    let stat_sid = v.style(ui.Style {
+        font: ui.Font.sized(11.0, ui.FACE_TABULAR_MONO)
+        color: .Some(p.faint)
+    })
+
+    let show_editor = !(mode is .Preview)
+    let show_preview = !(mode is .Write)
+
+    v.col(key, ui.Box { style: shell_sid, w: .Fill, h: .Hug }) { mut v =>
+        // Top chrome: filename + formatting toolbar + Write/Split/Preview mode tabs
+        v.row("header", ui.Box { style: bar_sid, w: .Fill, h: .Fixed { pt: 44.0 }, align: .Center, gap: 6.0 }) { mut v =>
+            v.text("title", shown_title, title_sid)
+            v.spacer("lflex", .Fixed { pt: 8.0 }, .Fill)
+            v.button_box("act_h", "H", .Hug, .Fixed { pt: 24.0 }, tool_sid, on_action(.Heading))
+            v.button_box("act_b", "B", .Hug, .Fixed { pt: 24.0 }, tool_sid, on_action(.Bold))
+            v.button_box("act_i", "I", .Hug, .Fixed { pt: 24.0 }, tool_sid, on_action(.Italic))
+            v.button_box("act_code", "</>", .Hug, .Fixed { pt: 24.0 }, tool_sid, on_action(.Code))
+            v.button_box("act_q", ">", .Hug, .Fixed { pt: 24.0 }, tool_sid, on_action(.Quote))
+            v.button_box("act_li", "-", .Hug, .Fixed { pt: 24.0 }, tool_sid, on_action(.List))
+            v.button_box("act_link", "[]", .Hug, .Fixed { pt: 24.0 }, tool_sid, on_action(.Link))
+            v.spacer("rflex", .Fill, .Fill)
+            tabs(mut v, "mode", ["Write", "Split", "Preview"], md_mode_index(mode), 210.0, p, |i| {
+                if i == 0u64 { on_mode(.Write) } else if i == 1u64 { on_mode(.Split) } else { on_mode(.Preview) }
+            })
+        }
+        v.rect("top_rule", ui.Box { w: .Fill, h: .Fixed { pt: p.border_w }, style: hair_sid })
+        v.decorative()
+
+        // Main body: editor, preview, or split side-by-side
+        v.row("body", ui.Box { w: .Fill, h: .Fixed { pt: h }, align: .Start }) { mut v =>
+            if show_editor {
+                let editor_id = v.scope_id().child("md_input")
+                let editor_sid = v.style(ui.Style {
+                    bg: .Some(p.bg)
+                    color: .Some(p.text)
+                    font: ui.Font.sized(13.0, ui.FACE_TABULAR_MONO)
+                    pad: ui.Insets.all(12.0)
+                    focus_for: editor_id
+                })
+                v.editor_in_styled("md_input", shown_title, .Fill, .Fill, editor_sid, doc, owner)
+            }
+            if show_editor && show_preview {
+                v.rect("split_rule", ui.Box { w: .Fixed { pt: p.border_w }, h: .Fill, style: hair_sid })
+                v.decorative()
+            }
+            if show_preview {
+                v.col("preview_pane", ui.Box { style: preview_pane_sid, w: .Fill, h: .Fill }) { mut v =>
+                    markdown_preview(mut v, "preview", preview_lines, p)
+                }
+            }
+        }
+
+        // Status footer
+        v.rect("bot_rule", ui.Box { w: .Fill, h: .Fixed { pt: p.border_w }, style: hair_sid })
+        v.decorative()
+        v.row("footer", ui.Box { style: footer_sid, w: .Fill, h: .Fixed { pt: 28.0 }, align: .Center, gap: 14.0 }) { mut v =>
+            v.text("lines", "${preview_lines.len()} lines", stat_sid)
+            v.spacer("fflex", .Fill, .Fill)
+            v.text("fmt", "Markdown  ·  pkg/ui", stat_sid)
+        }
+    }
+}

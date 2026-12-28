@@ -1,0 +1,14 @@
+{
+  "name": "text_editor",
+  "namespace": "serum.components",
+  "category": "inputs",
+  "files": [
+    "src/components/text_editor.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "bloodFit": "D",
+  "description": "Multiline native text editor built on ui.SharedDocument and View.editor_in_styled with header chrome, mono/text toggle, read-only badge and line/char stats."
+}

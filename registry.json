@@ -971,6 +971,35 @@
       ],
       "bloodFit": "A",
       "description": "Interactive 75% sculpted mechanical keyboard with tapered keycaps, Classic/Crimson/Dolch/Scarlet colorways, physical key sync, and Web Audio switch clicks."
+    },
+    {
+      "name": "text_editor",
+      "namespace": "serum.components",
+      "category": "inputs",
+      "files": [
+        "src/components/text_editor.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "bloodFit": "D",
+      "description": "Multiline native text editor built on ui.SharedDocument and View.editor_in_styled with header chrome, mono/text toggle, read-only badge and line/char stats."
+    },
+    {
+      "name": "markdown_editor",
+      "namespace": "serum.components",
+      "category": "inputs",
+      "files": [
+        "src/components/markdown_editor.blood",
+        "src/components/tabs.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "bloodFit": "D",
+      "description": "Native markdown editor with formatting toolbar, Write/Split/Preview modes, ui.SharedDocument editing and a pure-Blood live preview renderer."
     }
   ]
 }

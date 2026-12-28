@@ -1,6 +1,6 @@
 # SerumUI
 
-> SerumUI is a Blood-themed, copy-paste UI component library and registry for the Blood programming language (v0.0.25), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes 69 components, six Blood-family theme packs, a live web showcase (https://serumui.pages.dev), a native gallery app (`serum.gallery.main`), headless interaction tests, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
+> SerumUI is a Blood-themed, copy-paste UI component library and registry for the Blood programming language (v0.0.25), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes 71 components, six Blood-family theme packs, a live web showcase (https://serumui.pages.dev), a native gallery app (`serum.gallery.main`), headless interaction tests, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
 
 ## Install
 
@@ -35,7 +35,7 @@ python3 registry/add.py --registry https://serumui.pages.dev --out ./src button 
 
 Each manifest lists `name`, `namespace` (`serum.components`), `category`, `files`, `requires`, `inspiredBy`, `bloodFit` (`D` = maps directly to `pkg/ui`, `A` = adapted via `v.canvas` or springs), and `description`.
 
-## Components (69)
+## Components (71)
 
 ### Keyboard
 - `mechanical_keyboard`: Sculpted 75% mechanical keyboard with Crimson, Classic, Dolch, and Scarlet colorways, chamfered keycaps, press travel, and `on_key` callback.
@@ -101,6 +101,8 @@ Each manifest lists `name`, `namespace` (`serum.components`), `category`, `files
 - `switch_toggle`: Spring-translated knob toggle with Blood accent track.
 - `ai_composer`: Prompt composer surface with model pill and ready-gated send button.
 - `slide_to_confirm`: Slide-to-confirm knob with crimson fill and confirm message.
+- `text_editor`: Multiline native text editor built on `ui.SharedDocument` and `View.editor_in_styled` with header chrome, mono/text mode, read-only badge and line/char stats.
+- `markdown_editor`: Native markdown editor with formatting toolbar, Write/Split/Preview modes, `ui.SharedDocument` editing and a pure-Blood live preview renderer.
 - `tilt_card`: Aceternity 3D Card Effect: perspective card where title, artwork and buttons lift on separate depth layers with spring tilt and glare.
 - `ascii_art`: Aceternity ASCII Art: image-luminance character art with standard/blocks/binary charsets and fade, typewriter or matrix reveal.
 - `cards_block`: Aceternity Cards blocks: rich media cards (Content Card and Background Overlay Card) with author meta, scenic backdrop and hover darken/swap.
