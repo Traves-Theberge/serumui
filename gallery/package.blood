@@ -2,7 +2,7 @@ Package {
     name: "serum.gallery"
     entry: "serum.gallery.main"
     deps: [
-        Dep { name: "serum", source: .Path { path: "../" } }
+        Dep { name: "serumui", source: .Path { path: "../" } }
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "motion", source: .Blood }
     ]
