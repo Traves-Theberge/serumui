@@ -11,10 +11,10 @@ pub enum KeyboardTheme {
 
 priv fn kb_colors(theme: KeyboardTheme, p: serum.Palette) -> (ui.Color, ui.Color, ui.Color, ui.Color) {
     match theme {
-        .Classic => (ui.Color.rgb(0xf5, 0x76, 0x44), ui.Color.rgb(0x73, 0x73, 0x73), ui.Color.rgb(0xf5, 0xf5, 0xf5), ui.Color.rgb(0x1f, 0x1f, 0x22)),
-        .Crimson => (p.accent, ui.Color.rgb(0x28, 0x24, 0x26), ui.Color.rgb(0xf3, 0xf1, 0xed), ui.Color.rgb(0x0b, 0x0a, 0x0c)),
-        .Dolch   => (ui.Color.rgb(0xd7, 0x3e, 0x42), ui.Color.rgb(0x3e, 0x3b, 0x4c), ui.Color.rgb(0x4f, 0x5e, 0x78), ui.Color.rgb(0x18, 0x17, 0x1e)),
-        .Scarlet => (ui.Color.rgb(0xe1, 0xe1, 0xe1), ui.Color.rgb(0xd5, 0x86, 0x8a), ui.Color.rgb(0xe4, 0xd7, 0xd7), ui.Color.rgb(0x22, 0x1a, 0x1c)),
+        .Classic => (ui.Color.srgb(0xf5, 0x76, 0x44, 1.0), ui.Color.srgb(0x73, 0x73, 0x73, 1.0), ui.Color.srgb(0xf5, 0xf5, 0xf5, 1.0), ui.Color.srgb(0x1f, 0x1f, 0x22, 1.0)),
+        .Crimson => (p.accent, ui.Color.srgb(0x28, 0x24, 0x26, 1.0), ui.Color.srgb(0xf3, 0xf1, 0xed, 1.0), ui.Color.srgb(0x0b, 0x0a, 0x0c, 1.0)),
+        .Dolch   => (ui.Color.srgb(0xd7, 0x3e, 0x42, 1.0), ui.Color.srgb(0x3e, 0x3b, 0x4c, 1.0), ui.Color.srgb(0x4f, 0x5e, 0x78, 1.0), ui.Color.srgb(0x18, 0x17, 0x1e, 1.0)),
+        .Scarlet => (ui.Color.srgb(0xe1, 0xe1, 0xe1, 1.0), ui.Color.srgb(0xd5, 0x86, 0x8a, 1.0), ui.Color.srgb(0xe4, 0xd7, 0xd7, 1.0), ui.Color.srgb(0x22, 0x1a, 0x1c, 1.0)),
     }
 }
 
@@ -26,7 +26,7 @@ priv fn keycap<Msg>(
     let outer_h = if pressed { 42.0 } else { 46.0 }
     let shell_sid = v.style(ui.Style {
         bg: .Some(bg.with_alpha(0.78))
-        border: .Some(ui.Color.rgba(0x00, 0x00, 0x00, 0.45))
+        border: .Some(ui.Color.srgb(0x00, 0x00, 0x00, 0.45))
         border_w: 1.0
         radius: 6.0
         pad: ui.Insets { top: travel, right: 3.0, bottom: 3.0, left: 3.0 }
@@ -34,7 +34,7 @@ priv fn keycap<Msg>(
     })
     let face_sid = v.style(ui.Style {
         bg: .Some(bg)
-        border: .Some(ui.Color.rgba(0x00, 0x00, 0x00, 0.35))
+        border: .Some(ui.Color.srgb(0x00, 0x00, 0x00, 0.35))
         border_w: 1.0
         radius: 5.0
     })
@@ -43,7 +43,8 @@ priv fn keycap<Msg>(
         color: .Some(fg)
     })
 
-    v.button(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: outer_h }, style: shell_sid }, move msg) { mut v =>
+    v.col(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: outer_h }, style: shell_sid }) { mut v =>
+        v.on_click(move msg)
         v.col("face", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, style: face_sid }) { mut v =>
             v.text("lbl", label, lbl_sid)
         }
@@ -55,9 +56,9 @@ pub fn mechanical_keyboard<Msg>(
     p: serum.Palette, on_key: |str| -> Msg
 ) {
     let (accent_bg, dark_bg, light_bg, chassis_bg) = kb_colors(theme, p)
-    let dark_fg = ui.Color.rgba(0xff, 0xff, 0xff, 0.86)
-    let light_fg = ui.Color.rgba(0x0c, 0x0c, 0x0e, 0.78)
-    let accent_fg = ui.Color.rgba(0x0c, 0x0c, 0x0e, 0.82)
+    let dark_fg = ui.Color.srgb(0xff, 0xff, 0xff, 0.86)
+    let light_fg = ui.Color.srgb(0x0c, 0x0c, 0x0e, 0.78)
+    let accent_fg = ui.Color.srgb(0x0c, 0x0c, 0x0e, 0.82)
 
     let chassis_sid = v.style(ui.Style {
         bg: .Some(chassis_bg)
@@ -70,8 +71,8 @@ pub fn mechanical_keyboard<Msg>(
         shadow_alpha: 0.45
     })
     let plate_sid = v.style(ui.Style {
-        bg: .Some(ui.Color.rgb(0x14, 0x14, 0x16))
-        border: .Some(ui.Color.rgba(0xff, 0xff, 0xff, 0.05))
+        bg: .Some(ui.Color.srgb(0x14, 0x14, 0x16, 1.0))
+        border: .Some(ui.Color.srgb(0xff, 0xff, 0xff, 0.05))
         border_w: 1.0
         radius: 10.0
         pad: ui.Insets.all(5.0)

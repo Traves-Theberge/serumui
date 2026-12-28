@@ -1,6 +1,6 @@
 # SerumUI
 
-> SerumUI is a Blood-themed, copy-paste UI component library and registry for the Blood programming language (v0.0.23), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes 69 components, six Blood-family theme packs, a live web showcase (https://serumui.pages.dev), a native gallery app (`serum.gallery.main`), headless interaction tests, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
+> SerumUI is a Blood-themed, copy-paste UI component library and registry for the Blood programming language (v0.0.25), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes 69 components, six Blood-family theme packs, a live web showcase (https://serumui.pages.dev), a native gallery app (`serum.gallery.main`), headless interaction tests, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
 
 ## Install
 
