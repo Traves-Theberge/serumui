@@ -8,7 +8,7 @@ Built on `pkg/ui` and `ui.kit` — **69 copy-paste native components**, 6 Blood-
 
 [**Live Showcase →**](https://serumui.pages.dev) · [**Components**](https://serumui.pages.dev/site/#/components/featured) · [**Palettes**](https://serumui.pages.dev/site/#/docs/theming) · [**`llms.txt`**](https://serumui.pages.dev/llms.txt) · [**Registry Spec**](https://serumui.pages.dev/site/#/docs/registry)
 
-![Blood v0.0.23](https://img.shields.io/badge/Blood-v0.0.23-e02424?style=flat-square&labelColor=0e0e10)
+![Blood v0.0.25](https://img.shields.io/badge/Blood-v0.0.25-e02424?style=flat-square&labelColor=0e0e10)
 ![Components](https://img.shields.io/badge/Components-69-f3f1ed?style=flat-square&labelColor=0e0e10)
 ![Palettes](https://img.shields.io/badge/Palettes-6-e02424?style=flat-square&labelColor=0e0e10)
 ![License](https://img.shields.io/badge/License-MIT-7ccd8e?style=flat-square&labelColor=0e0e10)
@@ -37,12 +37,12 @@ Read https://serumui.pages.dev/llms.txt and install the button, tabs, and mechan
 
 ## Why SerumUI
 
-- **Pure Blood, zero CSS** — Every component is a typed `fn(mut v: ui.View<Msg>, ...)` draw helper written in Blood (`v0.0.23`), using `pkg/motion` springs and `ui.Style` tracks.
+- **Pure Blood, zero CSS** — Every component is a typed `fn(mut v: ui.View<Msg>, ...)` draw helper written in Blood (`v0.0.25`), using `pkg/motion` springs and `ui.Style` tracks.
 - **Official Blood Palette** — Anchored on `pkg/ui/tokens/theme.blood` OKLCH tokens across 6 cohesive Blood-family theme packs.
 - **Copy-Paste Ownership** — Install only the components you need via `registry/add.py` with zero runtime dependency on SerumUI.
 - **Agent-Ready Discovery** — Ships `registry.json`, per-component `/registry/r/{name}.json` manifests, `llms.txt`, and an OpenAPI 3.1 spec.
 
-> **Pre-alpha notice:** Blood (`v0.0.23`) is early pre-alpha with breaking changes expected before 1.0 and experimental Windows `pkg/ui` support. Develop against headless scene tests (`blood test`), `ui.web`, and macOS/Linux CI.
+> **Pre-alpha notice:** Blood (`v0.0.25`) is early pre-alpha with breaking changes expected before 1.0 and experimental Windows `pkg/ui` support. Develop against headless scene tests (`blood test`), `ui.web`, and macOS/Linux CI.
 
 ---
 

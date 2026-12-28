@@ -3,7 +3,7 @@
   "info": {
     "title": "SerumUI component registry",
     "version": "0.4.0",
-    "description": "Machine-readable registry for SerumUI, a Blood-themed copy-paste component library written in Blood v0.0.23. Designed for coding agents and CLI installers."
+    "description": "Machine-readable registry for SerumUI, a Blood-themed copy-paste component library written in Blood v0.0.25. Designed for coding agents and CLI installers."
   },
   "servers": [
     { "url": "https://serumui.pages.dev" },
