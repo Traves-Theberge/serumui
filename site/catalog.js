@@ -14,7 +14,7 @@ window.SERUM = {
     { id: "nav",      label: "Navigation",   items: ["tabs","stepper","command_palette","floating_dock","spotlight_navbar","animated_accordion","file_tree","highlight_grid","hover_reveal_list","circle_menu"] },
     { id: "feedback", label: "Feedback",     items: ["toast","sheet","kinetic_loader","toast_stack","pulse_rings","empty_state"] },
     { id: "data",     label: "Data",         items: ["data_table","stat_card","sparkline"] },
-    { id: "inputs",   label: "Inputs & AI",  items: ["switch_toggle","ai_composer","slide_to_confirm"] },
+    { id: "inputs",   label: "Inputs & AI",  items: ["switch_toggle","ai_composer","slide_to_confirm","text_editor","markdown_editor"] },
     { id: "blocks",   label: "Blocks",       items: ["footer_four_grids","collapsible_sidebar","widget_grid","calendar_grid","terminal_window"] },
     { id: "keyboard", label: "Keyboard",     items: ["mechanical_keyboard"] }
   ],
@@ -577,6 +577,28 @@ window.SERUM = {
         ["on_key", "|str| -> Msg", "Callback emitted on key press"]
       ],
       usage: "serum.components.mechanical_keyboard(mut v, \"kb\", s.active_key, .Crimson, p, .KeyPress)"
+    },
+    text_editor: {
+      title: "Text editor", file: "src/components/text_editor.blood", category: "Inputs & AI", fit: "D",
+      description: "Multiline native text editor built directly on Blood v0.0.25 ui.SharedDocument and View.editor_in_styled, with header chrome, mono/text mode, read-only badge and UTF-8 line/char stats.",
+      signature: "pub fn text_editor<Msg>(mut v: ui.View<Msg>, key: str, label: str, doc: ui.SharedDocument, owner: ui.authority.Owner, text: str, cfg: TextEditorConfig, p: serum.Palette)",
+      props: [
+        ["doc, owner", "SharedDocument, Owner", "Authoritative document and mounted pane owner from pkg/ui/editor.blood"],
+        ["text", "str", "Committed text mirror used for live line and character counts"],
+        ["cfg", "TextEditorConfig", "title, height, mono, show_stats, read_only"]
+      ],
+      usage: "serum.components.text_editor(mut v, \"notes\", \"Notes\", s.doc, s.pane, s.text, TextEditorConfig.default(), p)"
+    },
+    markdown_editor: {
+      title: "Markdown editor", file: "src/components/markdown_editor.blood", category: "Inputs & AI", fit: "D",
+      description: "Native markdown editor with formatting toolbar (Heading, Bold, Italic, Code, Quote, List, Link), Write/Split/Preview modes and a pure-Blood live preview renderer.",
+      signature: "pub fn markdown_editor<Msg>(mut v: ui.View<Msg>, key: str, title: str, doc: ui.SharedDocument, owner: ui.authority.Owner, preview_lines: [str], mode: MarkdownMode, height: f32, p: serum.Palette, on_mode: |MarkdownMode| -> Msg, on_action: |MarkdownAction| -> Msg)",
+      props: [
+        ["mode", "MarkdownMode", "Write, Split, or Preview layout"],
+        ["preview_lines", "[str]", "Bounded line slice rendered by markdown_preview (up to 64 rows)"],
+        ["on_action", "|MarkdownAction| -> Msg", "Toolbar action emitted so the host commits ui.doc.Edit"]
+      ],
+      usage: "serum.components.markdown_editor(mut v, \"md\", \"README.md\", s.doc, s.pane, s.lines, s.mode, 300.0, p, .SetMode, .Format)"
     }
   },
   docs: {

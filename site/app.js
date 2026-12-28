@@ -1364,6 +1364,8 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       case "terminal_window": return `<div class="stage-inner" id="d" style="max-width:500px"><div class="term"><div class="term-hd"><i></i><i></i><i></i><span>serum — blood</span></div><pre id="termBody"></pre></div></div>`;
       case "code_diff": return `<div class="stage-inner" id="d" style="max-width:520px"><div class="diff" id="diff"></div></div>`;
       case "empty_state": return `<div class="stage-inner" id="d" style="max-width:420px"><div class="estate"><div class="glyph">◌</div><h3 style="font-size:15px;margin-top:6px">No projects yet</h3><p class="muted" style="font-size:12px;margin:6px 0 14px">Create your first workspace to start indexing.</p><button class="btn primary sm" id="esAction">New project</button></div><div class="mono faint" style="font-size:11px" data-out>Ready</div></div>`;
+      case "text_editor": return `<div class="stage-inner" id="d" style="max-width:600px"><div style="background:var(--bg);border:var(--bw) solid var(--border);border-radius:10px;overflow:hidden"><div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface);border-bottom:var(--bw) solid var(--border)"><span style="font-size:12px;font-weight:500">notes.blood</span><span style="flex:1"></span><button class="copy-btn" id="teMono">Mono</button><button class="copy-btn" id="teRo">Read-only</button></div><textarea id="teInput" rows="7" style="width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:0;outline:none;resize:vertical;padding:12px;font:13px/1.5 'JetBrains Mono',monospace">namespace app\n\n// Backed by ui.SharedDocument in Blood v0.0.25\n// Try typing or toggling Mono / Read-only above.\nlet greeting = "Hello, SerumUI"</textarea><div style="display:flex;gap:14px;padding:6px 12px;background:var(--surface);border-top:var(--bw) solid var(--border);font:11px 'JetBrains Mono',monospace;color:var(--faint)"><span id="teLines">5 lines</span><span id="teChars">0 chars</span><span style="flex:1"></span><span>UTF-8</span></div></div></div>`;
+      case "markdown_editor": return `<div class="stage-inner" id="d" style="max-width:740px"><div style="background:var(--bg);border:var(--bw) solid var(--border);border-radius:10px;overflow:hidden"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 10px;background:var(--surface);border-bottom:var(--bw) solid var(--border)"><span style="font-size:12px;font-weight:500;margin-right:6px">README.md</span><button class="copy-btn" data-md="H">H</button><button class="copy-btn" data-md="B">B</button><button class="copy-btn" data-md="I">I</button><button class="copy-btn" data-md="C">&lt;/&gt;</button><button class="copy-btn" data-md="Q">&gt;</button><button class="copy-btn" data-md="L">-</button><span style="flex:1"></span><button class="copy-btn" data-mode="write">Write</button><button class="copy-btn" data-mode="split">Split</button><button class="copy-btn" data-mode="preview">Preview</button></div><div id="mdGrid" style="display:grid;grid-template-columns:1fr 1fr;min-height:220px"><textarea id="mdInput" style="width:100%;height:100%;min-height:220px;box-sizing:border-box;background:var(--bg);color:var(--text);border:0;border-right:var(--bw) solid var(--border);outline:none;resize:none;padding:12px;font:12.5px/1.55 'JetBrains Mono',monospace"></textarea><div id="mdPrev" style="padding:12px 14px;background:color-mix(in srgb, var(--surface) 55%, transparent);font-size:13px;line-height:1.5;overflow:auto"></div></div><div style="display:flex;padding:6px 12px;background:var(--surface);border-top:var(--bw) solid var(--border);font:11px 'JetBrains Mono',monospace;color:var(--faint)"><span id="mdLines">0 lines</span><span style="flex:1"></span><span>Markdown · pkg/ui</span></div></div></div>`;
       default: return `<div class="muted">Preview unavailable</div>`;
     }
   }
@@ -1658,6 +1660,61 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       $("#diff", d).innerHTML = lines.map((l,i) => `<div class="dl ${l.trim().startsWith("+")?"add":l.trim().startsWith("-")?"del":""}"><span>${i+1}</span>${esc(l)}</div>`).join("");
     } else if (slug === "empty_state") {
       $("#esAction", d).addEventListener("click", () => out("message emitted: .NewProject"));
+    } else if (slug === "text_editor") {
+      const ta = $("#teInput", d), ln = $("#teLines", d), ch = $("#teChars", d), mb = $("#teMono", d), rb = $("#teRo", d);
+      let mono = true, ro = false;
+      const sync = () => {
+        const v = ta.value;
+        ln.textContent = (v ? v.split("\n").length : 1) + " lines";
+        ch.textContent = [...v].length + " chars";
+      };
+      mb.addEventListener("click", () => { mono = !mono; ta.style.fontFamily = mono ? "'JetBrains Mono',monospace" : "'Inter Tight',sans-serif"; mb.textContent = mono ? "Mono" : "Text"; });
+      rb.addEventListener("click", () => { ro = !ro; ta.readOnly = ro; ta.style.opacity = ro ? "0.7" : "1"; rb.style.color = ro ? "var(--warn)" : ""; });
+      ta.addEventListener("input", sync);
+      sync();
+    } else if (slug === "markdown_editor") {
+      const ta = $("#mdInput", d), pv = $("#mdPrev", d), grid = $("#mdGrid", d), ln = $("#mdLines", d);
+      const fence = String.fromCharCode(96, 96, 96);
+      ta.value = ["# SerumUI", "", "Native Blood editor with zero CSS.", "", "> Built on ui.SharedDocument + View.editor_in_styled.", "", "- Write, Split, and Preview modes", "- Six swappable palettes", "", "---", fence, "blood pkg add github:rishabhx29/serumui", fence].join("\n");
+      let mode = "split";
+      const renderMd = () => {
+        const rows = ta.value.split("\n");
+        ln.textContent = rows.length + " lines";
+        let html = "", inFence = false;
+        for (const row of rows.slice(0, 64)) {
+          if (row.startsWith(fence)) { inFence = !inFence; continue; }
+          if (inFence) html += `<div style="background:var(--sunken);border:var(--bw) solid var(--border);border-radius:5px;padding:4px 8px;margin:3px 0;font:12px 'JetBrains Mono',monospace">${esc(row)}</div>`;
+          else if (!row.trim()) html += `<div style="height:6px"></div>`;
+          else if (row.startsWith("### ")) html += `<div style="font-size:14px;font-weight:600;margin:4px 0">${esc(row.slice(4))}</div>`;
+          else if (row.startsWith("## ")) html += `<div style="font-size:16px;font-weight:600;margin:4px 0">${esc(row.slice(3))}</div>`;
+          else if (row.startsWith("# ")) html += `<div style="font-size:19px;font-weight:600;margin:2px 0 6px">${esc(row.slice(2))}</div>`;
+          else if (row.startsWith("> ")) html += `<div style="border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:4px 10px;border-radius:0 6px 6px 0;color:var(--muted);margin:4px 0">${esc(row.slice(2))}</div>`;
+          else if (row.startsWith("- ") || row.startsWith("* ")) html += `<div style="display:flex;align-items:center;gap:8px;margin:2px 0"><i style="width:5px;height:5px;border-radius:9px;background:var(--accent);flex:none"></i><span>${esc(row.slice(2))}</span></div>`;
+          else if (row.startsWith("---")) html += `<hr style="border:0;border-top:var(--bw) solid var(--border);margin:8px 0">`;
+          else html += `<div style="margin:2px 0">${esc(row)}</div>`;
+        }
+        pv.innerHTML = html || `<span class="muted">Nothing to preview yet.</span>`;
+      };
+      const setMode = (m) => {
+        mode = m;
+        ta.style.display = m === "preview" ? "none" : "block";
+        ta.style.borderRight = m === "split" ? "var(--bw) solid var(--border)" : "0";
+        pv.style.display = m === "write" ? "none" : "block";
+        grid.style.gridTemplateColumns = m === "split" ? "1fr 1fr" : "1fr";
+        $$("[data-mode]", d).forEach((b) => { b.style.borderColor = b.dataset.mode === m ? "var(--accent)" : ""; b.style.color = b.dataset.mode === m ? "var(--text)" : ""; });
+      };
+      const inserts = { H: "## Heading\n", B: "**bold**", I: "*italic*", C: "`code`", Q: "> quote\n", L: "- item\n" };
+      $$("[data-md]", d).forEach((b) => b.addEventListener("click", () => {
+        const s = ta.selectionStart, e = ta.selectionEnd, ins = inserts[b.dataset.md] || "";
+        ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
+        ta.focus();
+        ta.setSelectionRange(s + ins.length, s + ins.length);
+        renderMd();
+      }));
+      $$("[data-mode]", d).forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+      ta.addEventListener("input", renderMd);
+      setMode("split");
+      renderMd();
     }
   }
 
