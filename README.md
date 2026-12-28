@@ -1,64 +1,87 @@
 <div align="center">
 
-# SERUMUI
+<a href="https://serumui.pages.dev">
+  <img src="site/og-image.png" alt="SerumUI — Native UI component library for Blood" width="100%">
+</a>
+
+<br>
+
+# SerumUI
 
 **Native, copy-paste UI component library and registry for the [Blood](https://blood-lang.org) programming language.**
 
-Built on `pkg/ui` and `ui.kit` — **71 copy-paste native components**, 6 Blood-family palettes, zero CSS runtime deps, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
+71 components built on `pkg/ui` and `ui.kit`. Six Blood-family palettes. Zero CSS dependencies.
 
-[**Live Showcase →**](https://serumui.pages.dev) · [**Components**](https://serumui.pages.dev/site/#/components/featured) · [**Palettes**](https://serumui.pages.dev/site/#/docs/theming) · [**`llms.txt`**](https://serumui.pages.dev/llms.txt) · [**Registry Spec**](https://serumui.pages.dev/site/#/docs/registry)
+<br>
 
-![Blood v0.0.25](https://img.shields.io/badge/Blood-v0.0.25-e02424?style=flat-square&labelColor=0e0e10)
-![Components](https://img.shields.io/badge/Components-71-f3f1ed?style=flat-square&labelColor=0e0e10)
-![Palettes](https://img.shields.io/badge/Palettes-6-e02424?style=flat-square&labelColor=0e0e10)
-![License](https://img.shields.io/badge/License-MIT-7ccd8e?style=flat-square&labelColor=0e0e10)
+[![Blood v0.0.25](https://img.shields.io/badge/Blood-v0.0.25-e8605b?style=flat-square&labelColor=080b0f)](https://github.com/anomalyco/blood/releases/tag/v0.0.25)
+[![Components](https://img.shields.io/badge/Components-71-dee2e7?style=flat-square&labelColor=080b0f)](https://serumui.pages.dev/site/#/components/featured)
+[![Palettes](https://img.shields.io/badge/Palettes-6-e8605b?style=flat-square&labelColor=080b0f)](https://serumui.pages.dev/site/#/docs/theming)
+[![License: MIT](https://img.shields.io/badge/License-MIT-7ccd8e?style=flat-square&labelColor=080b0f)](LICENSE)
+
+[**Live Showcase**](https://serumui.pages.dev) &nbsp;&middot;&nbsp;
+[**Components**](https://serumui.pages.dev/site/#/components/featured) &nbsp;&middot;&nbsp;
+[**Palettes**](https://serumui.pages.dev/site/#/docs/theming) &nbsp;&middot;&nbsp;
+[**`llms.txt`**](https://serumui.pages.dev/llms.txt) &nbsp;&middot;&nbsp;
+[**Registry**](https://serumui.pages.dev/site/#/docs/registry)
 
 </div>
 
 ---
 
-## Use with your coding agent (`llms.txt`)
+## Overview
 
-Drop one line into OpenCode, Claude Code, Codex, or T3 Code and let your agent pull native Blood UI directly into your repo with zero CSS:
+SerumUI brings the copy-paste component ownership model to native Blood applications. Every component is a typed `fn(mut v: ui.View<Msg>, ...)` draw helper written in pure Blood using `ui.Style` tracks and `pkg/motion` springs — no CSS, no DOM wrapper, and no runtime dependency on SerumUI.
 
-```text
-Read https://serumui.pages.dev/llms.txt and install the button, tabs, and mechanical_keyboard components into ./src using registry/add.py.
+- **Desktop:** renders natively on the GPU through Blood's `pkg/ui` backends.
+- **Web:** runs through `ui.web` in WebAssembly with a lightweight DOM bridge for text input and accessibility.
+- **Showcase:** [`serumui.pages.dev`](https://serumui.pages.dev) provides an interactive browser preview so you can inspect components and swap palettes before compiling.
+
+> **Compatibility:** SerumUI targets **Blood `v0.0.25`**. Blood is pre-1.0 software with breaking changes expected before 1.0, and Windows `pkg/ui` support remains experimental. Verify changes against headless scene tests (`blood test`), `ui.web`, and macOS/Linux CI.
+
+---
+
+## Installation
+
+### Option 1 — Add the package
+
+```sh
+blood pkg add github:rishabhx29/serumui
 ```
 
-| Machine-Readable Endpoint | Purpose |
-|---|---|
-| [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact agent-facing index of all 71 components & install instructions |
-| [`/registry.json`](https://serumui.pages.dev/registry.json) | Full JSON index of all 71 components |
-| [`/registry/r/{name}.json`](https://serumui.pages.dev/registry/r/button.json) | Per-component manifest (`files`, `requires`, `bloodFit`, `inspiredBy`) |
-| [`/registry/openapi.json`](https://serumui.pages.dev/registry/openapi.json) | OpenAPI 3.1 registry schema |
-| [`registry/add.py`](registry/add.py) | Zero-dependency copy-paste CLI installer |
+### Option 2 — Copy only what you need (`registry/add.py`)
 
----
-
-## Why SerumUI
-
-- **Pure Blood, zero CSS** — Every component is a typed `fn(mut v: ui.View<Msg>, ...)` draw helper written in Blood (`v0.0.25`), using `pkg/motion` springs and `ui.Style` tracks.
-- **Official Blood Palette** — Anchored on `pkg/ui/tokens/theme.blood` OKLCH tokens across 6 cohesive Blood-family theme packs.
-- **Copy-Paste Ownership** — Install only the components you need via `registry/add.py` with zero runtime dependency on SerumUI.
-- **Agent-Ready Discovery** — Ships `registry.json`, per-component `/registry/r/{name}.json` manifests, `llms.txt`, and an OpenAPI 3.1 spec.
-
-> **Pre-alpha notice:** Blood (`v0.0.25`) is early pre-alpha with breaking changes expected before 1.0 and experimental Windows `pkg/ui` support. Develop against headless scene tests (`blood test`), `ui.web`, and macOS/Linux CI.
-
----
-
-## Quickstart
+Requires Python 3 and zero third-party packages.
 
 ```sh
 blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb
 blood pkg add motion
-python3 registry/add.py --registry . --out ./src button tabs ruler
-blood test
+
+# From a remote registry
+python3 registry/add.py --registry https://serumui.pages.dev --out ./src button tabs text_editor markdown_editor
+
+# From a local checkout
+python3 registry/add.py --registry . --out ./src button stat_card spotlight_card
+python3 registry/add.py --list
 ```
 
-Pass any `serum.Palette` from `serum.palette(theme, pack)` into any component:
+### Option 3 — Install with a coding agent
+
+Point OpenCode, Claude Code, Codex, or another coding agent at [`llms.txt`](https://serumui.pages.dev/llms.txt):
+
+```text
+Read https://serumui.pages.dev/llms.txt and install button, tabs, and mechanical_keyboard into ./src using registry/add.py.
+```
+
+---
+
+## Usage
+
+Pick one of the six `serum.Pack` palettes and pass it into any component draw helper:
 
 ```blood
 let p = serum.palette(ui.tokens.Theme.Dark, .CrimsonNocturne)
+
 serum.components.button(
     mut v, "publish", "Publish",
     serum.components.ButtonSpec { kind: .Primary, size: .Md },
@@ -66,68 +89,123 @@ serum.components.button(
 )
 ```
 
+For multiline editing, `text_editor` and `markdown_editor` bind directly to Blood's authoritative `ui.SharedDocument` and `View.editor_in_styled`:
+
+```blood
+serum.components.text_editor(
+    mut v, "notes", "Notes",
+    s.doc, s.pane, s.text,
+    serum.components.TextEditorConfig.default(),
+    p
+)
+```
+
 ---
 
-## Component Categories (71)
+## Component Catalog (71)
 
-Browse interactive previews, live theme switching, and full `.blood` source on [**serumui.pages.dev**](https://serumui.pages.dev/site/#/components/featured).
+Interactive previews, live palette switching, and full `.blood` source are available on [**serumui.pages.dev**](https://serumui.pages.dev/site/#/components/featured).
 
-| Category | Count | Highlights | Explore |
-|---|---|---|---|
-| **Keyboard** | 1 | `mechanical_keyboard` (75% sculpted, Crimson/Classic/Dolch/Scarlet, typing sync) | [View →](https://serumui.pages.dev/site/#/components/mechanical_keyboard) |
-| **Buttons** | 6 | `button`, `shimmer_button`, `confirm_button`, `icon_button`, `magnetic_button`, `liquid_button` | [View →](https://serumui.pages.dev/site/#/components/liquid_button) |
-| **Display** | 23 | `badge`, `ruler`, `equaliser`, `marquee`, `number_ticker`, `ascii_glitch_ripple`, `code_block`, `code_diff`, `dither_grid` | [View →](https://serumui.pages.dev/site/#/components/ascii_glitch_ripple) |
-| **Surfaces** | 12 | `card`, `spotlight_card`, `glow_border`, `bento_grid`, `tilt_card`, `comet_card`, `magic_card`, `border_beam` | [View →](https://serumui.pages.dev/site/#/components/spotlight_card) |
-| **Navigation** | 10 | `tabs`, `stepper`, `command_palette`, `floating_dock`, `spotlight_navbar`, `file_tree`, `circle_menu` | [View →](https://serumui.pages.dev/site/#/components/floating_dock) |
-| **Feedback** | 6 | `toast`, `toast_stack`, `sheet`, `kinetic_loader`, `pulse_rings`, `empty_state` | [View →](https://serumui.pages.dev/site/#/components/toast_stack) |
-| **Data** | 3 | `data_table`, `stat_card`, `sparkline` | [View →](https://serumui.pages.dev/site/#/components/stat_card) |
-| **Inputs & AI** | 5 | `switch_toggle`, `ai_composer`, `slide_to_confirm`, `text_editor`, `markdown_editor` | [View →](https://serumui.pages.dev/site/#/components/markdown_editor) |
-| **Blocks** | 5 | `terminal_window`, `calendar_grid`, `widget_grid`, `collapsible_sidebar`, `footer_four_grids` | [View →](https://serumui.pages.dev/site/#/components/terminal_window) |
+| Category | Count | Components |
+|---|---:|---|
+| **Display** | 16 | `marquee`, `number_ticker`, `flip_words`, `code_block`, `ascii_glitch_ripple`, `animated_beam`, `typing_animation`, `animated_list`, `sparkles_text`, `ascii_art`, `text_hover_effect`, `container_text_flip`, `backlight`, `dither_grid`, `particle_field`, `code_diff` |
+| **Surfaces** | 12 | `card`, `spotlight_card`, `glow_border`, `bento_grid`, `tilt_card`, `cards_block`, `comet_card`, `draggable_card`, `magic_card`, `glass_folder_cards`, `folder_stack`, `border_beam` |
+| **Navigation** | 10 | `ruler`, `tabs`, `stepper`, `floating_dock`, `spotlight_navbar`, `animated_accordion`, `file_tree`, `highlight_grid`, `hover_reveal_list`, `circle_menu` |
+| **Feedback** | 7 | `equaliser`, `skeleton`, `toast`, `kinetic_loader`, `toast_stack`, `pulse_rings`, `empty_state` |
+| **Buttons** | 6 | `button`, `shimmer_button`, `confirm_button`, `icon_button`, `magnetic_button`, `liquid_button` |
+| **Blocks** | 5 | `footer_four_grids`, `collapsible_sidebar`, `widget_grid`, `calendar_grid`, `terminal_window` |
+| **Inputs** | 5 | `switch_toggle`, `ai_composer`, `slide_to_confirm`, `text_editor`, `markdown_editor` |
+| **Data** | 3 | `data_table`, `stat_card`, `sparkline` |
+| **Indicators** | 2 | `status_dot`, `progress_bar` |
+| **Overlays** | 2 | `command_palette`, `sheet` |
+| **Badges** | 1 | `badge` |
+| **Keyboard** | 1 | `mechanical_keyboard` |
+| **Typography** | 1 | `kbd` |
 
 ---
 
 ## Theme Packs
 
-Every pack exposes the same `serum.Palette` semantic roles (`bg`, `sunken`, `surface`, `raised`, `overlay`, `selected`, `border`, `subtle`, `text`, `muted`, `faint`, `accent`, `accent_soft`, `link`, `ok`, `warn`, `danger`, `border_w`):
+All six packs share the exact `pkg/ui/tokens/theme.blood` ladder and expose the same semantic roles: `bg`, `sunken`, `surface`, `raised`, `overlay`, `selected`, `border`, `subtle`, `text`, `muted`, `faint`, `accent`, `accent_soft`, `link`, `ok`, `warn`, `danger`, and `border_w`.
 
-| Pack | Mode | Accent | Use case |
-|---|---|---|---|
-| `CrimsonNocturne` | Dark | `#e8605b` | Primary Blood identity (default) |
-| `ArterialLight` | Light | `#c52b30` | Daylight desktop & editorial apps |
-| `SlateLab` | Dark | `#e8605b` | Developer tools & data-dense UIs |
-| `Ember` | Dark | `#f0663e` | Media & creative tooling |
-| `HighContrast` | Dark | `#ff6b63` | Accessibility-first (`2pt` borders) |
-| `PlasmaNord` | Dark | `#d96b8a` | Calm long-session interfaces |
+| Pack | Mode | Background | Accent | Intended Use |
+|---|---|---|---|---|
+| `CrimsonNocturne` | Dark | `#080b0f` | `#e8605b` | Default Blood identity |
+| `ArterialLight` | Light | `#ffffff` | `#c52b30` | Daylight desktop and editorial apps |
+| `SlateLab` | Dark | `#0a0d12` | `#e8605b` | Developer tools and dense dashboards |
+| `Ember` | Dark | `#100c0b` | `#f0663e` | Media and creative interfaces |
+| `HighContrast` | Dark | `#000000` | `#ff6b63` | Accessibility-first (`2pt` borders) |
+| `PlasmaNord` | Dark | `#0e1218` | `#d96b8a` | Calm long-session workflows |
 
 ---
 
-## Registry & Agent Usage
+## Registry Endpoints
 
-| Endpoint | Purpose |
+| Resource | Description |
 |---|---|
-| [`/registry.json`](https://serumui.pages.dev/registry.json) | Index of all 71 components |
-| [`/registry/r/{name}.json`](https://serumui.pages.dev/registry/r/button.json) | Per-component manifest (`files`, `requires`, `inspiredBy`) |
-| [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact index for coding agents |
-| [`/registry/openapi.json`](https://serumui.pages.dev/registry/openapi.json) | OpenAPI 3.1 registry schema |
+| [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact agent-facing catalog and install guide |
+| [`/registry.json`](https://serumui.pages.dev/registry.json) | Full machine-readable index of all 71 components |
+| [`/registry/r/{name}.json`](https://serumui.pages.dev/registry/r/button.json) | Per-component manifest (`files`, `requires`, `bloodFit`, `inspiredBy`) |
+| [`/registry/openapi.json`](https://serumui.pages.dev/registry/openapi.json) | OpenAPI 3.1 schema for the registry |
+| [`registry/add.py`](registry/add.py) | Zero-dependency Python copy-paste installer |
 
-Install from a local checkout or remote registry:
+---
 
-```sh
-python3 registry/add.py --registry . --out ./src button stat_card spotlight_card
-python3 registry/add.py --list
+## Repository Structure
+
+```text
+serumui/
+├── src/
+│   ├── tokens.blood          # Six serum.Pack definitions and semantic Palette roles
+│   ├── theme.blood           # Theme helpers
+│   ├── motion.blood          # Shared spring presets
+│   └── components/           # 71 native pkg/ui component modules
+├── gallery/                  # Native Blood gallery app (serum.gallery.main)
+├── registry/
+│   ├── add.py                # CLI installer
+│   ├── openapi.json          # OpenAPI 3.1 spec
+│   └── r/                    # Per-component JSON manifests
+├── site/                     # Interactive web showcase deployed to Cloudflare Pages
+├── registry.json             # Master registry index
+├── llms.txt                  # Coding-agent index
+└── package.blood             # Blood package manifest (name: "serumui")
 ```
 
 ---
 
 ## Local Development
 
+Run the native Blood package checks and gallery:
+
 ```sh
-python -m http.server 8765 --bind 127.0.0.1
+blood check
+blood test
+blood run serum.gallery.main
+```
+
+Preview the interactive web showcase locally:
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1
 # Open http://127.0.0.1:8765/site/
 ```
 
-See [DESIGN.md](DESIGN.md), [CONTRACT.md](CONTRACT.md), and [API-CONTRACT.md](API-CONTRACT.md) for architecture and exact `pkg/ui` signatures.
+See [DESIGN.md](DESIGN.md), [CONTRACT.md](CONTRACT.md), and [API-CONTRACT.md](API-CONTRACT.md) for design rules and exact `pkg/ui` signatures.
 
-## License & Attribution
+---
 
-MIT Licensed. Interaction patterns are adapted from MIT/Apache-2.0 open-source libraries (credited per manifest in `inspiredBy`).
+## Contributing
+
+Issues and pull requests are welcome — whether fixing `pkg/ui` compatibility across Blood releases, proposing new components, or improving interactive previews.
+
+1. Keep component signatures aligned with `CONTRACT.md` and `serum.Palette`.
+2. Add or update the corresponding manifest in `registry/r/` and entry in `registry.json`.
+3. Include a concise description of how you verified the change (and note if `blood test` was not run locally).
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE) &copy; 2026 Rishabh Tripathi.
+
+Interaction patterns adapted from MIT and Apache-2.0 open-source libraries are credited individually in each manifest's `inspiredBy` field.
