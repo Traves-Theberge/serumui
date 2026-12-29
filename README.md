@@ -1,16 +1,18 @@
 <div align="center">
 
 <a href="https://serumui.pages.dev">
-  <img src="site/og-image.png" alt="SerumUI — Native UI component library for Blood" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/assets/icon-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="site/assets/icon-light.svg">
+    <img src="site/assets/icon-dark.svg" alt="SerumUI mark" width="76" height="76">
+  </picture>
 </a>
-
-<br>
 
 # SerumUI
 
 **Native, copy-paste UI component library and registry for the [Blood](https://blood-lang.org) programming language.**
 
-71 components built on `pkg/ui` and `ui.kit`. Six Blood-family palettes. Zero CSS dependencies.
+71 components built on `pkg/ui` and `ui.kit` &middot; 6 Blood-family palettes &middot; Zero CSS dependencies
 
 <br>
 
@@ -19,11 +21,19 @@
 [![Palettes](https://img.shields.io/badge/Palettes-6-e8605b?style=flat-square&labelColor=080b0f)](https://serumui.pages.dev/site/#/docs/theming)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7ccd8e?style=flat-square&labelColor=080b0f)](LICENSE)
 
+<br>
+
 [**Live Showcase**](https://serumui.pages.dev) &nbsp;&middot;&nbsp;
 [**Components**](https://serumui.pages.dev/site/#/components/featured) &nbsp;&middot;&nbsp;
 [**Palettes**](https://serumui.pages.dev/site/#/docs/theming) &nbsp;&middot;&nbsp;
 [**`llms.txt`**](https://serumui.pages.dev/llms.txt) &nbsp;&middot;&nbsp;
 [**Registry**](https://serumui.pages.dev/site/#/docs/registry)
+
+<br>
+
+<a href="https://serumui.pages.dev">
+  <img src="site/og-image.png" alt="SerumUI interactive showcase preview" width="100%">
+</a>
 
 </div>
 
@@ -159,7 +169,7 @@ serumui/
 │   ├── tokens.blood          # Six serum.Pack definitions and semantic Palette roles
 │   ├── theme.blood           # Theme helpers
 │   ├── motion.blood          # Shared spring presets
-│   └── components/           # 71 native pkg/ui component modules
+│   └── components/           # 71 registry components across .blood files
 ├── gallery/                  # Native Blood gallery app (serum.gallery.main)
 ├── registry/
 │   ├── add.py                # CLI installer
