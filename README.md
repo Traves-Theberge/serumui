@@ -79,10 +79,14 @@ python3 registry/add.py --list
 
 ### Option 3 — Install with a coding agent
 
-Point OpenCode, Claude Code, Codex, or another coding agent at [`llms.txt`](https://serumui.pages.dev/llms.txt):
+Point OpenCode, Claude Code, Codex, or another coding agent at [`llms-full.txt`](https://serumui.pages.dev/llms-full.txt) (exact signatures + working starter) or install the [`SKILL.md`](skills/serumui/SKILL.md) skill:
 
 ```text
-Read https://serumui.pages.dev/llms.txt and install button, tabs, and mechanical_keyboard into ./src using registry/add.py.
+Read https://serumui.pages.dev/llms-full.txt and build a Blood UI using button, tabs, and text_editor.
+```
+
+```sh
+npx skills add rishabhx29/serumui --skill serumui
 ```
 
 ---
@@ -156,6 +160,8 @@ All six packs share the exact `pkg/ui/tokens/theme.blood` ladder and expose the 
 
 | Resource | Description |
 |---|---|
+| [`/llms-full.txt`](https://serumui.pages.dev/llms-full.txt) | Full agent reference: exact signatures for all 77 components, starter example, and Blood rules |
+| [`/skills/serumui/SKILL.md`](https://serumui.pages.dev/skills/serumui/SKILL.md) | Drop-in agent skill (`SKILL.md`) for Claude Code, Codex, OpenCode, and T3 Code |
 | [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact agent-facing catalog and install guide |
 | [`/registry.json`](https://serumui.pages.dev/registry.json) | Full machine-readable index of all 77 components |
 | [`/registry/r/{name}.json`](https://serumui.pages.dev/registry/r/button.json) | Per-component manifest (`files`, `requires`, `bloodFit`, `inspiredBy`) |

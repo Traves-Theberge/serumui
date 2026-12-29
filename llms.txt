@@ -22,12 +22,17 @@ blood run serum.gallery.main
 
 ## Registry
 
-Live Showcase: `https://serumui.pages.dev/site/`
+Live Showcase (main): `https://serumui.pages.dev/`
+Mirror: `https://serumui.bloodpkgs.org/`
 GitHub: `https://github.com/rishabhx29/serumui`
+Full API & Working Example (recommended for agents): `https://serumui.pages.dev/llms-full.txt`
+Agent Skill (`SKILL.md`): `https://serumui.pages.dev/skills/serumui/SKILL.md`
 Index: `https://serumui.pages.dev/registry.json`
 OpenAPI: `https://serumui.pages.dev/registry/openapi.json`
 Manifest pattern: `https://serumui.pages.dev/registry/r/{name}.json`
 Raw GitHub mirror: `https://raw.githubusercontent.com/rishabhx29/serumui/main/registry.json`
+
+> **Agents:** Fetch `https://serumui.pages.dev/llms-full.txt` first for exact source-derived `pub fn` signatures, a complete working `main.blood` starter, and Blood `v0.0.25` rules before writing code.
 
 Quick copy-paste install via Python (no extra deps):
 
