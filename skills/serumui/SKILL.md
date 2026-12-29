@@ -1,56 +1,221 @@
 ---
 name: serumui
-description: Use SerumUI native Blood pkg/ui components and palettes in Blood apps. Activate whenever a user asks to build, style, or improve UI in Blood using SerumUI, pkg/ui, serum.Palette, or copy-paste Blood components.
+description: Build and style native Blood pkg/ui apps with SerumUI (77 copy-paste components, 6 palettes, zero CSS). Activate whenever a user asks to build, design, refactor, or improve UI in Blood using SerumUI, pkg/ui, ui.kit, serumui.Palette, or Blood components.
 license: MIT
 ---
 
-# SerumUI — Agent Skill
+# SerumUI — Foolproof Agent Skill (Blood `v0.0.26`)
 
-SerumUI provides **77 copy-paste native UI components** and **6 Blood-family palettes** written in pure Blood (`v0.0.25`) on `pkg/ui` and `ui.kit` — zero CSS, zero DOM, zero runtime dependency.
+SerumUI is a **copy-paste native UI library** for the **Blood programming language (`v0.0.26`)**, built on `pkg/ui` and `ui.kit`.
+- **77 native components** in `namespace serumui.components`
+- **6 Blood-family palettes** in `serumui.Pack`
+- **Zero CSS, zero HTML, zero JSX, zero DOM, zero runtime dependency on SerumUI**
 
-## Workflow
+---
 
-### 1. Install SerumUI (choose one)
+## Golden Rule (Follow This Exact 7-Step Order)
 
-- **Package install (simplest):**
-  ```sh
-  blood pkg add github:rishabhx29/serumui
-  ```
-- **Copy-paste only what you need (recommended for small apps):**
-  ```sh
-  blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb
-  blood pkg add motion
-  python3 registry/add.py --registry https://serumui.pages.dev --out ./src button tabs card badge text_editor
-  ```
-  `registry/add.py` copies `tokens.blood`, `theme.blood`, `motion.blood` (plus `particles.blood` for particle components) automatically.
+1. **DO NOT invent component names.** Pick ONLY from the 77 components listed below (or official `pkg/ui` primitives).
+2. **Choose components using the "I Need X → Use Y" table** in Section 3.
+3. **Install** SerumUI or copy ONLY the chosen component `.blood` files with `registry/add.py`.
+4. **Confirm exact parameter lists** from Section 5 below or from `https://serumui.pages.dev/llms-full.txt` BEFORE writing code.
+5. **Follow the Blood `v0.0.26` syntax rules** in Section 7 (`ui.Color.srgb`, `0u64`, `12.0`, `v.style` inside `draw`, unique sibling keys).
+6. **Wire `State` → `Msg` → `draw` → `on` → `ui.run(...)`** using the copy-paste starter / app-shell patterns in Section 6.
+7. **Run `blood check` and `blood lint`** (and `blood test` if Clang is available). Fix every error before finishing.
 
-### 2. Fetch exact signatures before writing code
+---
 
-Do **not** guess component parameters. Read the exact source-derived signature from:
-- Full API reference (single file): `https://serumui.pages.dev/llms-full.txt`
+## 1. Install & `package.blood`
+
+### Option A — Copy only what you need (recommended, zero runtime dep)
+Requires Python 3 (zero third-party packages):
+```sh
+blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb
+blood pkg add motion
+blood pkg add ui.authority
+blood pkg add ui.tokens
+
+# Copy components from the live registry:
+python3 registry/add.py --registry https://serumui.pages.dev --out ./src button badge card tabs switch_toggle stat_card data_table
+
+# List all available component names:
+python3 registry/add.py --registry https://serumui.pages.dev --list
+```
+`registry/add.py` **automatically copies** `tokens.blood`, `theme.blood`, `motion.blood` (and `particles.blood` when you request any `particle_*` component) alongside `components/*.blood`.
+
+### Option B — Add the whole package
+```sh
+blood pkg add github:rishabhx29/serumui
+```
+
+### Exact `package.blood` dependencies
+```blood
+Package {
+    name: "my_app"
+    deps: [
+        Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
+        Dep { name: "motion", source: .Blood }
+        Dep { name: "ui.authority", source: .Blood }
+        Dep { name: "ui.tokens", source: .Blood }
+    ]
+}
+```
+Run `blood pkg lock` after updating `package.blood`.
+
+---
+
+## 2. Pick a Palette (`serumui.Pack` & `serumui.Palette`)
+
+Call `serumui.palette(theme, pack)` **once at the top of `draw`**, and pass `p` to every component:
+
+```blood
+let theme = if s.light { ui.tokens.Theme.Light } else { ui.tokens.Theme.Dark }
+let p = serumui.palette(theme, .CrimsonNocturne)
+```
+
+| `serumui.Pack` variant | Style | `bg` | `surface` | `accent` | `text` | `border_w` |
+|---|---|---|---|---|---|---|
+| `.CrimsonNocturne` | Default dark | `#080b0f` | `#15191e` | `#e8605b` | `#dee2e7` | `1.0` |
+| `.ArterialLight` | Official light | `#ffffff` | `#ebeff4` | `#c52b30` | `#1e2227` | `1.0` |
+| `.SlateLab` | Cool dark (great for tools/IDEs) | `#0a0d12` | `#141a22` | `#e8605b` | `#e2e8f0` | `1.0` |
+| `.Ember` | Warm dark | `#100c0b` | `#1c1513` | `#f0663e` | `#f0e6e0` | `1.0` |
+| `.HighContrast` | Accessibility dark | `#000000` | `#0d0d0d` | `#ff6b63` | `#ffffff` | `2.0` |
+| `.PlasmaNord` | Nordic dark | `#0e1218` | `#19202a` | `#d96b8a` | `#e4e9f0` | `1.0` |
+
+Note: `Pack.CrimsonNocturne` with `ui.tokens.Theme.Light` automatically resolves to `.ArterialLight`.
+
+All 17 color roles + border width on `serumui.Palette`:
+- Surfaces: `p.bg`, `p.sunken`, `p.surface`, `p.raised`, `p.overlay`, `p.selected`
+- Borders: `p.border`, `p.subtle`, `p.border_w` (`f32`)
+- Text: `p.text`, `p.muted`, `p.faint`
+- Brand / status: `p.accent`, `p.accent_soft`, `p.link`, `p.ok`, `p.warn`, `p.danger`
+
+---
+
+## 3. Component Picker — "I Need X → Use Y"
+
+Use this table FIRST so you never invent non-existent components like `modal`, `navbar`, `sidebar`, `dropdown`, `spinner`, or `input`:
+
+| What the user wants | Exact SerumUI component(s) to use | Notes |
+|---|---|---|
+| Primary / secondary / ghost / danger button | `button` | Use `ButtonSpec { kind: .Primary \| .Secondary \| .Ghost \| .Danger, size: .Sm \| .Md \| .Lg }` |
+| Toolbar icon button | `icon_button` | Uses `v.system_symbol` + `ButtonSpec` |
+| Delete / destructive confirmation button | `confirm_button` | Two-step arm → confirm (no modal needed!) |
+| Slide-to-confirm action | `slide_to_confirm` | Good for high-stakes actions |
+| Flashy hero CTA button | `shimmer_button`, `magnetic_button`, `liquid_button` | Use sparingly (1 per screen) |
+| Top navigation bar | `spotlight_navbar` | Or custom `v.row` with `button` / `tabs` / `badge` |
+| Left collapsible sidebar (IDE / studio / dashboard) | `collapsible_sidebar` | 60px icon rail ↔ 300px labeled sidebar |
+| Bottom floating dock | `floating_dock` | Good for tool switchers / canvas apps |
+| Tab switcher / view mode switcher | `tabs` | Capsule tab strip with pick closure `\|u64\| -> Msg` |
+| Wizard / multi-step progress | `stepper` | Highlights active step |
+| Command palette / quick launcher (`Cmd+K`) | `command_palette` | Overlay with query + selectable list |
+| Modal / dialog / drawer / inspector popup | `sheet` | Bottom-edge overlay sheet with body closure + close msg |
+| Accordion / FAQ / collapsible properties | `animated_accordion` | One expanded index at a time |
+| File / layer / hierarchy list | `file_tree` | Great for IDEs, editors, layer panels |
+| Status pill / tag / version chip | `badge` | Tones: `.Accent`, `.Neutral`, `.Ok`, `.Warn`, `.Danger`, `.Link` |
+| Live online / build status dot | `status_dot` | Dot + short label in any `BadgeTone` |
+| Keyboard shortcut hint (`Ctrl+S`, `Cmd+K`) | `kbd` | Monospace keycap |
+| Boolean setting / toggle switch | `switch_toggle` | On/off toggle with spring knob |
+| Plain single-line text input | `ui.kit` / `pkg/ui` native input | SerumUI does **not** ship a single-line input wrapper; use `pkg/ui` directly |
+| Multiline text / code editor | `text_editor` | Backed by `ui.SharedDocument` + `ui.authority.Owner` |
+| Markdown editor (Write/Split/Preview) | `markdown_editor` | Uses `ui.SharedDocument` + `tabs` |
+| AI prompt / chat input box | `ai_composer` | Placeholder + model pill + gated send button |
+| Standard panel / section container | `card` | Hairline surface with title, subtitle, and body closure |
+| Highlighted / featured card | `spotlight_card`, `glow_border`, `border_beam` | Use `border_beam` or `glow_border` for active/hero focus |
+| Bento dashboard grid | `bento_grid` or `widget_grid` | `widget_grid` supports drag-to-rearrange |
+| KPI / metric number card | `stat_card` (or `number_ticker` + `sparkline`) | `stat_card` shows value + delta + positive/negative tone |
+| Data table / grid with selectable rows | `data_table` | Takes `headers: [str]`, `rows: Vec<Vec<str>>`, `pick: \|u64\| -> Msg` |
+| Small line chart / trend | `sparkline` | Canvas sparkline within the 256-stroke budget |
+| Notification / feedback toast | `toast` or `toast_stack` | Single actionable toast or layered stack |
+| Empty state (no files, no search results) | `empty_state` | Title + detail + action button |
+| Progress bar | `progress_bar` | `progress: f32` in `0.0..1.0` |
+| Loading placeholder / spinner | `skeleton`, `kinetic_loader`, `pulse_rings`, `equaliser` | SerumUI has no `spinner` — use `kinetic_loader` or `skeleton` |
+| Code snippet display | `code_block` | Monospace surface with language pill + copy msg |
+| Code diff viewer | `code_diff` | Dual gutters + green/red bands |
+| Terminal / logs panel | `terminal_window` | Traffic-light chrome + lines |
+| Calendar / date strip | `calendar_grid` | Horizontal day strip + selected day |
+| Hero / visual centerpiece (particles) | `particle_scene` | 5 morphing shapes: `0` blood drop, `1` cube, `2` sphere, `3` heart, `4` torus |
+| Creative / image-editor tool (e.g. Photoshop-like app) | `spotlight_navbar` + `collapsible_sidebar` + `file_tree` (layers) + `icon_button` (tools) + `ruler` (canvas guides) + `tabs` + `status_dot` + `kbd` + `toast` | Pair with a central `v.canvas` workspace; use `.SlateLab` or `.CrimsonNocturne` |
+
+---
+
+## 4. Complete Catalog (All 77 Components)
+
+All live in `namespace serumui.components`.
+`D` = Direct `pkg/ui` layout (lightweight, best default for real apps).
+`A` = Adapted with `v.canvas` or spring motion (best for highlights/heroes/visual polish).
+
+- **Badges (1):** `badge` (`D`)
+- **Blocks (5):** `footer_four_grids` (`D`), `collapsible_sidebar` (`A`), `widget_grid` (`A`), `calendar_grid` (`A`), `terminal_window` (`D`)
+- **Buttons (6):** `button` (`D`), `shimmer_button` (`A`), `confirm_button` (`D`), `icon_button` (`D`), `magnetic_button` (`A`), `liquid_button` (`A`)
+- **Data (3):** `data_table` (`D`), `stat_card` (`D`), `sparkline` (`A`)
+- **Display (16):** `marquee` (`A`), `number_ticker` (`A`), `flip_words` (`A`), `code_block` (`D`), `ascii_glitch_ripple` (`A`), `animated_beam` (`A`), `typing_animation` (`A`), `animated_list` (`A`), `sparkles_text` (`A`), `ascii_art` (`A`), `text_hover_effect` (`A`), `container_text_flip` (`A`), `backlight` (`A`), `dither_grid` (`A`), `particle_field` (`A`), `code_diff` (`D`)
+- **Feedback (7):** `equaliser` (`A`), `skeleton` (`D`), `toast` (`D`), `kinetic_loader` (`A`), `toast_stack` (`A`), `pulse_rings` (`A`), `empty_state` (`D`)
+- **Indicators (2):** `status_dot` (`D`), `progress_bar` (`D`)
+- **Inputs (5):** `switch_toggle` (`D`), `ai_composer` (`A`), `slide_to_confirm` (`A`), `text_editor` (`D`), `markdown_editor` (`D`)
+- **Keyboard (1):** `mechanical_keyboard` (`A`)
+- **Navigation (10):** `ruler` (`A`), `tabs` (`D`), `stepper` (`D`), `floating_dock` (`A`), `spotlight_navbar` (`A`), `animated_accordion` (`A`), `file_tree` (`D`), `highlight_grid` (`A`), `hover_reveal_list` (`A`), `circle_menu` (`A`)
+- **Overlays (2):** `command_palette` (`D`), `sheet` (`D`)
+- **Particles (6):** `particle_scene` (`A`), `particle_glyph` (`A` — 3D blood drop), `particle_cube` (`A`), `particle_sphere` (`A`), `particle_heart` (`A`), `particle_torus` (`A`)
+- **Surfaces (12):** `card` (`D`), `spotlight_card` (`A`), `glow_border` (`A`), `bento_grid` (`A`), `tilt_card` (`A`), `cards_block` (`D`), `comet_card` (`A`), `draggable_card` (`A`), `magic_card` (`A`), `glass_folder_cards` (`A`), `folder_stack` (`A`), `border_beam` (`A`)
+- **Typography (1):** `kbd` (`D`)
+
+---
+
+## 5. Exact Signatures — Core Workhorse Components
+
+Copy these verbatim (do NOT change parameter order, types, or `mut` / `move` modifiers):
+
+```blood
+// Badges & Indicators
+@derive(Copy, Eq) pub enum BadgeTone { Accent, Neutral, Ok, Warn, Danger, Link }
+pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serumui.Palette)
+pub fn status_dot<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serumui.Palette)
+pub fn progress_bar<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, label: str, p: serumui.Palette)
+pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, label: str, p: serumui.Palette)
+
+// Buttons
+@derive(Copy, Eq) pub enum ButtonKind { Primary, Secondary, Ghost, Danger }
+@derive(Copy, Eq) pub enum ButtonSize { Sm, Md, Lg }
+pub struct ButtonSpec { kind: ButtonKind = .Secondary size: ButtonSize = .Md disabled: bool = false fill: bool = false radius: f32 = 6.0 }
+pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, spec: ButtonSpec, p: serumui.Palette, move msg: Msg)
+pub fn icon_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: str, spec: ButtonSpec, p: serumui.Palette, move msg: Msg)
+pub fn confirm_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, armed: bool, p: serumui.Palette, move arm: Msg, move confirm: Msg)
+
+// Containers & Navigation
+pub fn card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, p: serumui.Palette, body: |mut ui.View<Msg>| -> ())
+pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], selected: u64, width: f32, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn collapsible_sidebar<Msg>(mut v: ui.View<Msg>, key: str, items: [str], active: u64, expanded: bool, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn spotlight_navbar<Msg>(mut v: ui.View<Msg>, key: str, brand: str, labels: [str], active: u64, width: f32, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn file_tree<Msg>(mut v: ui.View<Msg>, key: str, paths: [str], selected: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn ruler<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, ticks: u64, p: serumui.Palette)
+
+// Controls & Feedback
+pub fn switch_toggle<Msg>(mut v: ui.View<Msg>, key: str, label: str, on: bool, p: serumui.Palette, move msg: Msg)
+pub fn stat_card<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: str, delta: str, positive: bool, p: serumui.Palette)
+pub fn data_table<Msg>(mut v: ui.View<Msg>, key: str, headers: [str], rows: Vec<Vec<str>>, selected: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, values: [f32], w: f32, h: f32, p: serumui.Palette)
+pub fn skeleton<Msg>(mut v: ui.View<Msg>, key: str, w: f32, h: f32, p: serumui.Palette)
+pub fn toast<Msg>(mut v: ui.View<Msg>, key: str, title: str, detail: str, tone: BadgeTone, p: serumui.Palette, move action: Msg, action_label: str)
+pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, title: str, detail: str, p: serumui.Palette, move action: Msg, action_label: str)
+
+// Overlays & Editors
+pub fn command_palette<Msg>(mut v: ui.View<Msg>, key: str, query: str, items: [str], selected: u64, p: serumui.Palette, pick: |u64| -> Msg, move close: Msg)
+pub fn sheet<Msg>(mut v: ui.View<Msg>, key: str, title: str, p: serumui.Palette, body: |mut ui.View<Msg>| -> (), move close: Msg)
+pub struct TextEditorConfig { pub title: str, pub height: f32, pub mono: bool, pub show_stats: bool, pub read_only: bool }
+pub fn text_editor<Msg>(mut v: ui.View<Msg>, key: str, label: str, doc: ui.SharedDocument, owner: ui.authority.Owner, text: str, cfg: TextEditorConfig, p: serumui.Palette)
+```
+
+For any component NOT listed above, fetch its **exact** signature before calling it:
+- Single file with all 77 signatures: `https://serumui.pages.dev/llms-full.txt`
 - Per-component manifest: `https://serumui.pages.dev/registry/r/{name}.json`
 - Mirror: `https://serumui.bloodpkgs.org/llms-full.txt`
 
-### 3. Pick a palette
+---
 
-Call `serum.palette(theme, pack)` once at the top of `draw(s: State, mut v: ui.View<Msg>)`:
+## 6. Copy-Paste Patterns (Blood `v0.0.26`)
 
-```blood
-let p = serum.palette(ui.tokens.Theme.Dark, .CrimsonNocturne)
-```
-
-Available `serum.Pack` variants:
-- `.CrimsonNocturne` — default dark (`#080b0f` bg, `#e8605b` accent)
-- `.ArterialLight` — official light (`#ffffff` bg, `#c52b30` accent)
-- `.SlateLab` — cool dark (`#0a0d12` bg, `#e8605b` accent)
-- `.Ember` — warm dark (`#100c0b` bg, `#f0663e` accent)
-- `.HighContrast` — accessibility dark (`#000000` bg, `#ff6b63` accent, `2pt` borders)
-- `.PlasmaNord` — Nordic dark (`#0e1218` bg, `#d96b8a` accent)
-
-All packs expose `bg`, `sunken`, `surface`, `raised`, `overlay`, `selected`, `border`, `subtle`, `text`, `muted`, `faint`, `accent`, `accent_soft`, `link`, `ok`, `warn`, `danger`, and `border_w`.
-
-### 4. Minimal working Blood `v0.0.25` starter
-
+### Pattern A — Minimal Working App
 ```blood
 namespace my_app
 
@@ -66,9 +231,9 @@ struct State {
 
 fn draw(s: State, mut v: ui.View<Msg>) {
     let theme = if s.light { ui.tokens.Theme.Light } else { ui.tokens.Theme.Dark }
-    let p = serum.palette(theme, .CrimsonNocturne)
-    let primary = serum.components.ButtonSpec { kind: .Primary, size: .Md }
-    let secondary = serum.components.ButtonSpec { kind: .Secondary, size: .Md }
+    let p = serumui.palette(theme, .CrimsonNocturne)
+    let primary = serumui.components.ButtonSpec { kind: .Primary, size: .Md }
+    let secondary = serumui.components.ButtonSpec { kind: .Secondary, size: .Md }
     let root_style = v.style(ui.Style { bg: .Some(p.bg), pad: ui.Insets.all(24.0) })
     let title_style = v.style(ui.Style { font: ui.Font.sized(20.0, ui.FACE_SEMIBOLD), color: .Some(p.text) })
     let muted_style = v.style(ui.Style { font: ui.Font.sized(13.0, ui.FACE_REGULAR), color: .Some(p.muted) })
@@ -76,14 +241,14 @@ fn draw(s: State, mut v: ui.View<Msg>) {
     v.col("root", ui.Box { w: .Fill, h: .Fill, gap: 16.0, style: root_style }) { mut v =>
         v.row("header", ui.Box { align: .Center, gap: 12.0 }) { mut v =>
             v.text("title", "My Blood App", title_style)
-            serum.components.badge(mut v, "ver", "v0.0.25", .Accent, p)
+            serumui.components.badge(mut v, "ver", "v0.0.26", .Accent, p)
             v.space()
-            serum.components.tabs(mut v, "tabs", ["Overview", "Settings"], s.tab, 260.0, p, |i| Msg.Tab(i))
-            serum.components.button(mut v, "mode", if s.light { "Dark" } else { "Light" }, secondary, p, .ToggleTheme)
+            serumui.components.tabs(mut v, "tabs", ["Overview", "Settings"], s.tab, 260.0, p, |i| Msg.Tab(i))
+            serumui.components.button(mut v, "mode", if s.light { "Dark" } else { "Light" }, secondary, p, .ToggleTheme)
         }
-        serum.components.card(mut v, "main", "Ready", "Styled with SerumUI tokens", p) { mut v =>
+        serumui.components.card(mut v, "main", "Ready", "Styled with SerumUI tokens", p) { mut v =>
             v.text("count", "Clicks: ${s.clicks}", muted_style)
-            serum.components.button(mut v, "inc", "Increment", primary, p, .Clicked)
+            serumui.components.button(mut v, "inc", "Increment", primary, p, .Clicked)
         }
     }
 }
@@ -102,19 +267,87 @@ pub fn main() -> u8 {
 }
 ```
 
-### 5. Rules & common pitfalls
+### Pattern B — Dashboard / Studio Shell (Sidebar + Header + KPIs + Overlays)
+Use this whenever a user asks for a **real app**, **dashboard**, or **creative tool**:
+```blood
+fn draw_shell(s: State, mut v: ui.View<Msg>) {
+    let p = serumui.palette(ui.tokens.Theme.Dark, .SlateLab)
+    let root_style = v.style(ui.Style { bg: .Some(p.bg) })
+    let body_style = v.style(ui.Style { bg: .Some(p.bg), pad: ui.Insets.all(20.0) })
+    let primary = serumui.components.ButtonSpec { kind: .Primary, size: .Sm }
 
-| Mistake | Fix in Blood `v0.0.25` |
+    v.row("shell", ui.Box { w: .Fill, h: .Fill, style: root_style }) { mut v =>
+        serumui.components.collapsible_sidebar(
+            mut v, "side", ["Workspace", "Assets", "Layers", "Settings"],
+            s.nav, s.sidebar_open, p, |i| Msg.PickNav(i)
+        )
+        v.col("main_col", ui.Box { w: .Fill, h: .Fill, gap: 16.0, style: body_style }) { mut v =>
+            v.row("topbar", ui.Box { w: .Fill, align: .Center, gap: 10.0 }) { mut v =>
+                serumui.components.status_dot(mut v, "live", "Ready", .Ok, p)
+                v.space()
+                serumui.components.kbd(mut v, "cmd_hint", "Ctrl+K", p)
+                serumui.components.button(mut v, "export", "Export", primary, p, .Export)
+            }
+            if s.nav == 0u64 {
+                v.row("kpis", ui.Box { w: .Fill, gap: 12.0 }) { mut v =>
+                    serumui.components.stat_card(mut v, "k1", "Layers", "12", "+2", true, p)
+                    serumui.components.stat_card(mut v, "k2", "Zoom", "100%", "1:1", true, p)
+                }
+            } else {
+                serumui.components.file_tree(mut v, "tree", ["doc/bg.png", "doc/fg.png", "doc/mask.png"], s.selected, p, |i| Msg.PickLayer(i))
+            }
+        }
+    }
+    if s.cmd_open {
+        serumui.components.command_palette(mut v, "cmd", s.query, ["New Layer", "Export PNG", "Toggle Grid"], s.cmd_sel, p, |i| Msg.RunCmd(i), .CloseCmd)
+    }
+}
+```
+
+---
+
+## 7. Critical Blood `v0.0.26` & `pkg/ui` Rules (Anti-Mistake Table)
+
+| Mistake agents make | Exact fix |
 |---|---|
-| Writing CSS, HTML, JSX, or `import` statements | Use pure Blood full paths: `ui.*`, `ui.tokens.*`, `serum.*`, `serum.components.*`, `std.*`. |
-| Calling `ui.Color.rgb(...)` or `ui.Color.rgba(...)` | Use `ui.Color.srgb(r, g, b, a)` (`u8` RGB, `f32` alpha) or `ui.Color.from_rgb(0xrrggbbu32, a)`. |
-| Passing box/closure to `v.button(...)` | `v.button(key, label, move msg)` takes 3 args only. Use `v.col(key, box) { mut v => v.on_click(move msg); ... }` or `v.button_box(...)`. |
-| Calling `v.scope_id().child("x")` outside container | Call it **inside** the parent container closure so `focus_for` matches the child node. |
-| Caching `ui.StyleId` across frames | Always call `v.style(...)` inside `draw`. |
-| Duplicate or unstable widget keys | Give every sibling a unique `str` key; use `v.row_ix(i, ...)` for dynamic lists. |
-| Exceeding `v.canvas` limits | Keep each `v.canvas` under `256` strokes / `128` triangles (split across layers like `particle_scene`). |
-| Building text editors from scratch | Use `serum.components.text_editor` or `markdown_editor` backed by `ui.SharedDocument` + `doc.mount(...)`. |
+| Writing CSS, HTML, Tailwind, JSX, or `import ...` | Pure Blood only. Use full namespaces: `ui.*`, `ui.tokens.*`, `serumui.*`, `serumui.components.*`, `std.*`. |
+| Calling `ui.Color.rgb(...)` or `ui.Color.rgba(...)` | Those **do not exist**. Use `ui.Color.srgb(r, g, b, a)` (`u8` RGB, `f32` alpha) or `ui.Color.from_rgb(0xrrggbbu32, a)`. |
+| Mixing `0` with `u64` or `12` with `f32` | Write explicit suffixes/decimals: `0u64`, `1u64`, `12.0`, `24.0`. |
+| Passing box/closure to `v.button(...)` | `v.button(key, label, move msg)` takes **only 3 args**. For custom clickable boxes, use `v.col(key, box) { mut v => v.on_click(move msg); ... }` or `v.button_box(...)`. |
+| Caching `ui.StyleId` in `State` or a global | Always call `v.style(ui.Style { ... })` **inside `draw`**. |
+| Duplicate or dynamic widget keys | Every sibling MUST have a unique, stable `str` key. In loops use `v.row_ix(i, ...)`. |
+| Calling `v.scope_id().child("x")` outside container | Call it **inside** the parent container closure so `focus_for` resolves the real node ID. |
+| Exceeding `v.canvas` limits | Keep every `v.canvas` under **`256` strokes / `128` triangles**. Split heavy drawings across multiple canvases. |
+| Building a multiline editor from scratch | Use `serumui.components.text_editor` or `markdown_editor` backed by `ui.SharedDocument` + `doc.mount(...)`. |
+| Hardcoding raw hex colors everywhere | Use `p.bg`, `p.surface`, `p.raised`, `p.border`, `p.text`, `p.muted`, `p.accent`, `p.ok`, `p.warn`, `p.danger` from `serumui.palette(...)`. |
+| Forgetting `provide { ui.WindowHost }` | Wrap `ui.run(...)` inside `provide { ui.WindowHost } { ui.run(...) }`. |
+| Passing `msg` without `move` in `fn on` | Signature is `fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg>` and return `move cmds`. |
+| Calling `SerumUI` components with wrong count of args | Every `serumui.components.*` fn takes `(mut v: ui.View<Msg>, key: str, ..., p: serumui.Palette, ...)`. Double-check Section 5 or `llms-full.txt`. |
 
-### 6. Verify
+### Visual Taste Rules (Make Apps Actually Look Good)
+- **Pick 1 palette** and stick to it everywhere (`.CrimsonNocturne` for bold dark apps, `.SlateLab` for productivity/editor tools, `.ArterialLight` for light apps).
+- **Use consistent spacing:** outer window padding `20.0–24.0`, section gaps `16.0`, inline row gaps `8.0–12.0`.
+- **Use `D` (direct) components for structure** (`card`, `tabs`, `button`, `badge`, `data_table`, `file_tree`, `stat_card`) and **at most 1–2 `A` (animated/canvas) hero accents per screen** (`particle_scene`, `border_beam`, `shimmer_button`).
+- **Always handle visual states:** show `empty_state` when lists are empty, `skeleton` / `kinetic_loader` while loading, `status_dot` for live status, and `confirm_button` for destructive actions.
 
-Run `blood check` and `blood test` after integrating components. On Windows, `blood check` and `blood lint` work reliably while the native D3D12 `pkg/ui` window backend is still experimental.
+---
+
+## 8. Verify Before Finishing
+
+1. Run:
+   ```sh
+   blood pkg lock
+   blood check
+   blood lint
+   ```
+2. If Clang + native toolchain are installed, also run:
+   ```sh
+   blood test
+   ```
+   *(On Windows, `pkg/ui`'s native D3D12 window backend is still experimental — `blood check` and `blood lint` are the reliable baseline checks.)*
+3. Quick final checklist:
+   - [ ] Zero invented component names (all match Section 4 / `llms-full.txt`)
+   - [ ] All colors come from `serumui.Palette` (`p.*`) — no CSS or `Color.rgb`
+   - [ ] Every sibling key is unique and frame-stable
+   - [ ] `u64` / `f32` literals match exact types
+   - [ ] `blood check` passed cleanly

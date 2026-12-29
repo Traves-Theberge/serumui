@@ -8,7 +8,7 @@
   'use strict';
 
   var TAU = Math.PI * 2;
-  var SHAPE_NAMES = ['Glyph', 'Cube', 'Sphere', 'Heart', 'Torus'];
+  var SHAPE_NAMES = ['Blood', 'Cube', 'Sphere', 'Heart', 'Torus'];
 
   function mulberry32(seed) {
     var a = seed >>> 0;
@@ -22,21 +22,28 @@
 
   /* ---------------- shape samplers (unit space, normalized to r=0.66) ---------------- */
   function sampleGlyph(n, rand) {
+    // Sculptural 3D liquid blood drop: extra-plump spherical base + C1-continuous tapered apex.
     var out = new Float32Array(n * 3);
-    var tilt = 68 * Math.PI / 180;
+    var R = 0.51;
+    var yEq = -0.20;
+    var tipH = 0.86;
     for (var i = 0; i < n; i++) {
-      if (rand() < 0.32) {
-        var t = (rand() * 2 - 1) * 0.76;
-        out[i * 3] = Math.sin(tilt) * t + (rand() - 0.5) * 0.055;
-        out[i * 3 + 1] = Math.cos(tilt) * t + (rand() - 0.5) * 0.055;
-        out[i * 3 + 2] = (rand() - 0.5) * 0.22;
+      var y, rSurf;
+      if (rand() < 0.48) {
+        var z0 = -rand();
+        y = yEq + z0 * R;
+        rSurf = R * Math.sqrt(Math.max(0, 1 - z0 * z0));
       } else {
-        var a = rand() * TAU;
-        var band = 0.50 + (rand() - 0.5) * 0.18 * (0.7 + rand() * 0.6);
-        out[i * 3] = Math.cos(a) * band;
-        out[i * 3 + 1] = Math.sin(a) * band;
-        out[i * 3 + 2] = (rand() - 0.5) * 0.34;
+        var s = Math.min(Math.pow(rand(), 1.02), 0.975);
+        y = yEq + s * tipH;
+        rSurf = R * Math.cos(s * Math.PI * 0.5) * (1 - 0.16 * s * s);
       }
+      var fill = rand() < 0.90 ? (0.945 + 0.055 * Math.sqrt(rand())) : (0.30 + 0.60 * Math.cbrt(rand()));
+      var r = rSurf * fill;
+      var ang = rand() * TAU;
+      out[i * 3] = Math.cos(ang) * r;
+      out[i * 3 + 1] = y;
+      out[i * 3 + 2] = Math.sin(ang) * r;
     }
     return out;
   }
