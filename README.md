@@ -26,6 +26,8 @@
 [**Live Showcase**](https://serumui.pages.dev) &nbsp;&middot;&nbsp;
 [**Components**](https://serumui.pages.dev/site/#/components/featured) &nbsp;&middot;&nbsp;
 [**Palettes**](https://serumui.pages.dev/site/#/docs/theming) &nbsp;&middot;&nbsp;
+[**`SKILL.md`**](https://serumui.pages.dev/skills/serumui/SKILL.md) &nbsp;&middot;&nbsp;
+[**`llms-full.txt`**](https://serumui.pages.dev/llms-full.txt) &nbsp;&middot;&nbsp;
 [**`llms.txt`**](https://serumui.pages.dev/llms.txt) &nbsp;&middot;&nbsp;
 [**Registry**](https://serumui.pages.dev/site/#/docs/registry)
 

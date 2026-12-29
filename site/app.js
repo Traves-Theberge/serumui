@@ -1734,7 +1734,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
   ]);
 
   function aiPromptFor(slug, c, cmd) {
-    return `Install and use SerumUI's \`${slug}\` component (${c.file}):\n\n\`\`\`sh\n${cmd}\n\`\`\`\n\nSignature:\n\`\`\`blood\n${c.signature}\n\`\`\`\n\nUsage:\n\`\`\`blood\n${c.usage}\n\`\`\``;
+    return `Install and use SerumUI's \`${slug}\` component (${c.file}):\n\nAgent references (exact signatures, rules, starter example):\n- SKILL.md: https://serumui.pages.dev/skills/serumui/SKILL.md\n- llms-full.txt: https://serumui.pages.dev/llms-full.txt\n- Skill install: \`npx skills add rishabhx29/serumui --skill serumui\`\n\n\`\`\`sh\n${cmd}\n\`\`\`\n\nSignature:\n\`\`\`blood\n${c.signature}\n\`\`\`\n\nUsage:\n\`\`\`blood\n${c.usage}\n\`\`\``;
   }
 
   function componentHTML(slug) {
@@ -1849,7 +1849,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       <h2>Why SerumUI exists</h2>
       <p class="muted">Blood v0.0.25 already ships ~24 basic widgets in <span class="mono">ui.kit</span>. What's missing is the layer above: a coherent design system, higher-level components, an examples gallery, and a registry agents can consume. SerumUI is that layer.</p>
       <div class="grid2" style="margin-top:18px">
-        <div class="card"><div class="k">Agent-Ready</div><h3 style="margin-top:6px">Copy-paste via llms.txt &amp; add.py</h3><p>Point your coding agent at <a href="../llms.txt" target="_blank" style="color:var(--accent)">/llms.txt</a>, <a href="../registry.json" target="_blank" style="color:var(--accent)">/registry.json</a>, or <a href="../registry/openapi.json" target="_blank" style="color:var(--accent)">/registry/openapi.json</a> — or copy components directly with <span class="mono">registry/add.py</span>. Zero runtime dependency on SerumUI.</p></div>
+        <div class="card"><div class="k">Agent-Ready</div><h3 style="margin-top:6px">SKILL.md, llms-full.txt &amp; add.py</h3><p>Install the <a href="../skills/serumui/SKILL.md" target="_blank" style="color:var(--accent)">SKILL.md</a> agent skill (<span class="mono">npx skills add rishabhx29/serumui --skill serumui</span>) or point your agent at <a href="../llms-full.txt" target="_blank" style="color:var(--accent)">/llms-full.txt</a> (exact signatures + starter), <a href="../llms.txt" target="_blank" style="color:var(--accent)">/llms.txt</a>, or <a href="../registry.json" target="_blank" style="color:var(--accent)">/registry.json</a>. Zero runtime dependency on SerumUI.</p></div>
         <div class="card"><div class="k">Architecture</div><h3 style="margin-top:6px">Message-driven draw helpers</h3><p>Components are <span class="mono">fn draw&lt;Msg&gt;(mut v: ui.View&lt;Msg&gt;, ...)</span> functions with frame-stable keys, typed messages, and <span class="mono">pkg/motion</span> springs. No JSX, no DOM, no CSS.</p></div>
       </div>
       <h2>What's included</h2>
@@ -1857,7 +1857,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
         <tr><td>Theme</td><td class="muted">src/{tokens,theme,motion}.blood</td><td class="muted">6 packs, 17 semantic color roles, hairlines, hover pairs, motion helpers</td></tr>
         <tr><td>Components</td><td class="muted">src/components/*.blood</td><td class="muted">${totalCount} components across ${S.categories.length} categories, 19 headless tests</td></tr>
         <tr><td>Gallery</td><td class="muted">gallery/src/main.blood</td><td class="muted">Native Blood window app with 3 tabs and live theme switching</td></tr>
-        <tr><td>Registry</td><td class="muted">registry/**</td><td class="muted">${totalCount} JSON manifests, add.py installer, OpenAPI spec, llms.txt</td></tr>
+        <tr><td>Registry</td><td class="muted">registry/**, skills/**</td><td class="muted">${totalCount} JSON manifests, SKILL.md, llms-full.txt, add.py installer, OpenAPI spec</td></tr>
       </tbody></table>
       <h2>Pre-alpha warning</h2>
       <p class="muted">Blood is pre-1.0 with no backward compatibility guarantees, an experimental Windows backend, and unaudited crypto/TLS. SerumUI targets <span class="mono">v0.0.25</span>, so pin your toolchain and expect API churn.</p>`;
@@ -1872,6 +1872,9 @@ unzip blood.zip -d blood
       <h2>2. Add SerumUI components</h2>
       <div class="cmd-bar"><span class="prompt">$</span><code>python registry/add.py --registry . --out src button tabs ruler</code><button class="copy-btn" data-copy="python registry/add.py --registry . --out src button tabs ruler">Copy</button></div>
       <p class="muted" style="font-size:12.5px;margin-top:10px">The installer always pulls <span class="mono">src/tokens.blood</span>, <span class="mono">src/theme.blood</span> and <span class="mono">src/motion.blood</span>, plus the source files of the selected components. List everything with <span class="mono">--list</span>.</p>
+      <h2>Or install the agent skill (SKILL.md)</h2>
+      <div class="cmd-bar"><span class="prompt">$</span><code>npx skills add rishabhx29/serumui --skill serumui</code><button class="copy-btn" data-copy="npx skills add rishabhx29/serumui --skill serumui">Copy</button></div>
+      <p class="muted" style="font-size:12.5px;margin-top:10px">Gives Claude Code, Codex, OpenCode, and T3 Code exact Blood signatures and wiring rules. Direct links: <a href="../skills/serumui/SKILL.md" target="_blank" style="color:var(--accent)">/skills/serumui/SKILL.md</a> · <a href="../llms-full.txt" target="_blank" style="color:var(--accent)">/llms-full.txt</a> · <a href="../llms.txt" target="_blank" style="color:var(--accent)">/llms.txt</a>.</p>
       <h2>3. Declare dependencies</h2>
       <div class="code-wrap"><div class="code-head"><span>package.blood</span><span class="grow"></span><button class="copy-btn" data-copy="Dep { name: &quot;ui&quot;, source: .Blood, allow_ffi: true, allow_callbacks: [&quot;blood_ui_live_relayout_cb&quot;] }
 Dep { name: &quot;motion&quot;, source: .Blood }">Copy</button></div><pre>${highlight(`Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }\nDep { name: "motion", source: .Blood }`)}</pre></div>
@@ -1922,14 +1925,20 @@ blood test</pre></div>
       </tbody></table>`;
     return `
       <span class="eyebrow">GETTING STARTED</span><h1 class="page">Registry &amp; CLI</h1>
-      <p class="lead">SerumUI ships a copy-paste registry so both humans and coding agents can discover and install components without a package manager lock-in.</p>
+      <p class="lead">SerumUI ships a copy-paste registry, <span class="mono">SKILL.md</span>, and <span class="mono">llms-full.txt</span> so both humans and coding agents can discover and wire components accurately.</p>
+      <h2>Agent Skill (SKILL.md)</h2>
+      <div class="cmd-bar"><span class="prompt">$</span><code>npx skills add rishabhx29/serumui --skill serumui</code><button class="copy-btn" data-copy="npx skills add rishabhx29/serumui --skill serumui">Copy</button></div>
+      <p class="muted" style="font-size:12.5px;margin-top:10px">Or point your coding agent directly at <a href="../skills/serumui/SKILL.md" target="_blank" style="color:var(--accent)">/skills/serumui/SKILL.md</a> or <a href="../llms-full.txt" target="_blank" style="color:var(--accent)">/llms-full.txt</a> (exact signatures for all ${totalCount} components, working starter example, and Blood rules).</p>
+      <div class="code-wrap" style="margin-top:12px"><div class="code-head"><span>Prompt for your agent</span><span class="grow"></span><button class="copy-btn" data-copy="Read https://serumui.pages.dev/llms-full.txt and build a Blood UI using button, tabs, and text_editor.">Copy</button></div><pre>Read https://serumui.pages.dev/llms-full.txt and build a Blood UI using button, tabs, and text_editor.</pre></div>
       <h2>Endpoints</h2>
       <table class="api"><thead><tr><th>Path</th><th>Purpose</th></tr></thead><tbody>
-        <tr><td>/registry.json</td><td class="muted">Index of all ${totalCount} components, version, namespace</td></tr>
+        <tr><td><a href="../skills/serumui/SKILL.md" target="_blank" style="color:var(--accent)">/skills/serumui/SKILL.md</a></td><td class="muted">Drop-in agent skill for Claude Code, Codex, OpenCode, and T3 Code</td></tr>
+        <tr><td><a href="../llms-full.txt" target="_blank" style="color:var(--accent)">/llms-full.txt</a></td><td class="muted">Full agent reference: exact signatures, starter example, and Blood rules</td></tr>
+        <tr><td><a href="../llms.txt" target="_blank" style="color:var(--accent)">/llms.txt</a></td><td class="muted">Compact agent-facing index with component summaries and install instructions</td></tr>
+        <tr><td><a href="../registry.json" target="_blank" style="color:var(--accent)">/registry.json</a></td><td class="muted">Index of all ${totalCount} components, version, namespace</td></tr>
         <tr><td>/registry/r/{name}.json</td><td class="muted">Per-component manifest: files, requires, category, bloodFit</td></tr>
-        <tr><td>/llms.txt</td><td class="muted">Agent-facing index with component summaries and install instructions</td></tr>
-        <tr><td>/registry/openapi.json</td><td class="muted">OpenAPI 3.1 description of the registry endpoints</td></tr>
-        <tr><td>/registry/add.py</td><td class="muted">Working copy-paste installer (local dir or remote URL)</td></tr>
+        <tr><td><a href="../registry/openapi.json" target="_blank" style="color:var(--accent)">/registry/openapi.json</a></td><td class="muted">OpenAPI 3.1 description of the registry endpoints</td></tr>
+        <tr><td><a href="../registry/add.py" target="_blank" style="color:var(--accent)">/registry/add.py</a></td><td class="muted">Working copy-paste installer (local dir or remote URL)</td></tr>
       </tbody></table>
       <h2>Install</h2>
       <div class="cmd-bar"><span class="prompt">$</span><code>python registry/add.py --registry . --out src button stat_card tabs</code><button class="copy-btn" data-copy="python registry/add.py --registry . --out src button stat_card tabs">Copy</button></div>
@@ -1938,7 +1947,7 @@ ${flatNames().join(" · ")}</pre></div>
       <h2>Manifest example</h2>
       <div class="code-wrap"><div class="code-head"><span>registry/r/button.json</span><span class="grow"></span><button class="copy-btn" id="copyManifest">Copy</button></div><pre id="manifestCode">Loading manifest…</pre></div>
       <h2>Agent discovery</h2>
-      <p class="muted">Point your coding agent at <span class="mono">/llms.txt</span> or <span class="mono">/registry/openapi.json</span>. Each manifest names the exact <span class="mono">.blood</span> files to copy and the official dependencies (<span class="mono">ui</span>, <span class="mono">motion</span>) required.</p>`;
+      <p class="muted">Point your coding agent at <a href="../skills/serumui/SKILL.md" target="_blank" style="color:var(--accent)">/skills/serumui/SKILL.md</a>, <a href="../llms-full.txt" target="_blank" style="color:var(--accent)">/llms-full.txt</a>, <a href="../llms.txt" target="_blank" style="color:var(--accent)">/llms.txt</a>, or <a href="../registry/openapi.json" target="_blank" style="color:var(--accent)">/registry/openapi.json</a>. Each manifest names the exact <span class="mono">.blood</span> files to copy and the official dependencies (<span class="mono">ui</span>, <span class="mono">motion</span>) required.</p>`;
   }
 
   function tocHTML(route) {
