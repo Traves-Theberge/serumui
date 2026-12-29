@@ -1,0 +1,768 @@
+# SerumUI — Full Agent Reference (llms-full.txt)
+
+> Complete, source-derived reference for **SerumUI** (77 copy-paste native UI components for Blood `v0.0.25`, built on `pkg/ui` and `ui.kit`, zero CSS). Generated directly from `src/components/*.blood` and `src/tokens.blood` via `scripts/build_llms.py`.
+
+## Quick links
+- Live showcase (main): https://serumui.pages.dev/
+- Mirror: https://serumui.bloodpkgs.org/
+- Repository: https://github.com/rishabhx29/serumui
+- Compact index: https://serumui.pages.dev/llms.txt
+- Agent skill: https://serumui.pages.dev/skills/serumui/SKILL.md
+- Registry JSON: https://serumui.pages.dev/registry.json
+- Per-component manifest: https://serumui.pages.dev/registry/r/{name}.json
+
+## 1. Install
+
+### Option A — Add as a Blood package
+```sh
+blood pkg add github:rishabhx29/serumui
+```
+
+### Option B — Copy only the components you need (zero runtime dependency)
+```sh
+blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb
+blood pkg add motion
+python3 registry/add.py --registry https://serumui.pages.dev --out ./src button tabs card badge text_editor
+```
+`registry/add.py` automatically copies `tokens.blood`, `theme.blood`, `motion.blood` (and `particles.blood` for particle components) beside your selected `components/*.blood` files.
+
+## 2. Minimal working app (Blood v0.0.25)
+
+Copy this into `src/main.blood` after installing `button`, `badge`, `card`, and `tabs`:
+
+```blood
+namespace my_app
+
+struct State {
+    tab: u64 = 0
+    clicks: u64 = 0
+    light: bool = false
+}
+
+@derive(Eq) enum Msg {
+    Tab(u64), Clicked, ToggleTheme
+}
+
+fn draw(s: State, mut v: ui.View<Msg>) {
+    let theme = if s.light { ui.tokens.Theme.Light } else { ui.tokens.Theme.Dark }
+    let p = serum.palette(theme, .CrimsonNocturne)
+    let primary = serum.components.ButtonSpec { kind: .Primary, size: .Md }
+    let secondary = serum.components.ButtonSpec { kind: .Secondary, size: .Md }
+    let root_style = v.style(ui.Style { bg: .Some(p.bg), pad: ui.Insets.all(24.0) })
+    let title_style = v.style(ui.Style { font: ui.Font.sized(20.0, ui.FACE_SEMIBOLD), color: .Some(p.text) })
+    let muted_style = v.style(ui.Style { font: ui.Font.sized(13.0, ui.FACE_REGULAR), color: .Some(p.muted) })
+
+    v.col("root", ui.Box { w: .Fill, h: .Fill, gap: 16.0, style: root_style }) { mut v =>
+        v.row("header", ui.Box { align: .Center, gap: 12.0 }) { mut v =>
+            v.text("title", "My Blood App", title_style)
+            serum.components.badge(mut v, "ver", "v0.0.25", .Accent, p)
+            v.space()
+            serum.components.tabs(mut v, "tabs", ["Overview", "Settings"], s.tab, 260.0, p, |i| Msg.Tab(i))
+            serum.components.button(mut v, "mode", if s.light { "Dark" } else { "Light" }, secondary, p, .ToggleTheme)
+        }
+        serum.components.card(mut v, "main", "Ready", "Styled with SerumUI tokens", p) { mut v =>
+            v.text("count", "Clicks: ${s.clicks}", muted_style)
+            serum.components.button(mut v, "inc", "Increment", primary, p, .Clicked)
+        }
+    }
+}
+
+fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match msg {
+        .Tab(i) => s.tab = i
+        .Clicked => s.clicks += 1u64
+        .ToggleTheme => s.light = !s.light
+    }
+    move cmds
+}
+
+pub fn main() -> u8 {
+    provide { ui.WindowHost } { ui.run("My Blood App", 960.0, 640.0, State {}, draw, on) }
+}
+```
+
+## 3. Critical Blood `pkg/ui` rules (avoid common agent mistakes)
+
+- **No CSS, DOM, JSX, HTML, or `import` statements.** Always use full namespaces: `ui.*`, `ui.tokens.*`, `serum.*`, `serum.components.*`, `std.*`.
+- **Always call `v.style(...)` inside `draw`**, never cache `ui.StyleId` across frames.
+- **Every widget needs a frame-stable unique `key: str`** among its siblings (use `v.row_ix(i, ...)` for dynamic lists).
+- **Colors:** use `ui.Color.srgb(r, g, b, a)` (with `u8` RGB and `f32` alpha) or `ui.Color.from_rgb(0xrrggbbu32, a)`. **`Color.rgb` and `Color.rgba` do NOT exist** in Blood `v0.0.25`.
+- **Clickable containers:** `v.button(key, label, move msg)` takes **only** 3 arguments (no box/closure). For custom clickable cards or keycaps, use `v.col(key, box) { mut v => v.on_click(move msg); ... }` or `v.button_box(...)`.
+- **`focus_for` scoping:** call `v.scope_id().child("child_key")` **inside** the parent container closure so it resolves the real node ID.
+- **Canvas budget:** keep every `v.canvas` call under `256` strokes / `128` triangles (see `particle_scene` splitting into two canvases).
+- **Multiline editing:** use `ui.SharedDocument` + `doc.mount(key, window)` + `serum.components.text_editor` / `markdown_editor`. Commit edits in the host via `Scene.edit_document`.
+- **Verify with `blood check` and `blood test`** after editing.
+
+## 4. Theme Packs (`serum.Pack` & `serum.Palette`)
+
+```blood
+let p = serum.palette(ui.tokens.Theme.Dark, .CrimsonNocturne)
+```
+
+Semantic fields on `serum.Palette`: `bg`, `sunken`, `surface`, `raised`, `overlay`, `selected`, `border`, `subtle`, `text`, `muted`, `faint`, `accent`, `accent_soft`, `link`, `ok`, `warn`, `danger`, `border_w`.
+
+| Pack | bg | surface | raised | border | text | muted | accent | ok | warn | danger | border_w |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `CrimsonNocturne` | `#080b0f` | `#15191e` | `#1d2126` | `#2b323b` | `#dee2e7` | `#9a9fa6` | `#e8605b` | `#7ccd8e` | `#e0ae57` | `#fb9890` | `1.0` |
+| `ArterialLight` | `#ffffff` | `#ebeff4` | `#e2e7ed` | `#c3ccd8` | `#1e2227` | `#4e5359` | `#c52b30` | `#206b38` | `#7e4f04` | `#8e3e3a` | `1.0` |
+| `SlateLab` | `#0a0d12` | `#141a22` | `#1b222c` | `#323b47` | `#e2e8f0` | `#9aa7b8` | `#e8605b` | `#7ccd8e` | `#e0ae57` | `#fb9890` | `1.0` |
+| `Ember` | `#100c0b` | `#1c1513` | `#231a17` | `#3a2c26` | `#f0e6e0` | `#b5a39a` | `#f0663e` | `#82c98f` | `#e8b35a` | `#f28f82` | `1.0` |
+| `HighContrast` | `#000000` | `#0d0d0d` | `#141414` | `#c8c8c8` | `#ffffff` | `#d6d6d6` | `#ff6b63` | `#80ffa0` | `#ffd166` | `#ff9992` | `2.0` |
+| `PlasmaNord` | `#0e1218` | `#19202a` | `#202834` | `#374252` | `#e4e9f0` | `#a0adbd` | `#d96b8a` | `#a3be8c` | `#ebcb8b` | `#bf616a` | `1.0` |
+
+## 5. Exact Component API Reference (77 components)
+
+All functions live in `namespace serum.components`. `bloodFit`: `D` = direct `pkg/ui` layout, `A` = adapted with `v.canvas` or springs.
+
+### Badges (1)
+
+#### `badge` (`D`) — `src/components/badge.blood`
+Capsule label in Accent, Neutral, Ok, Warn, Danger and Link tones mapped to semantic palette roles.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src badge`
+```blood
+@derive(Copy, Eq) pub enum BadgeTone { Accent, Neutral, Ok, Warn, Danger, Link }
+pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serum.Palette)
+```
+
+### Blocks (5)
+
+#### `footer_four_grids` (`D`) — `src/components/footer_four_grids.blood`
+Aceternity Simple Footer With Four Grids: logo and tagline beside four link columns, horizontal divider and copyright bar.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src footer_four_grids`
+```blood
+pub fn footer_four_grids<Msg>( mut v: ui.View<Msg>, key: str, brand: str, groups: [str], links: [str], p: serum.Palette )
+```
+
+#### `collapsible_sidebar` (`A`) — `src/components/collapsible_sidebar.blood`
+Aceternity / 21st.dev Sidebar: expands from a 60px icon rail to a 300px labeled sidebar on hover beside a dashboard shell.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src collapsible_sidebar`
+```blood
+pub fn collapsible_sidebar<Msg>( mut v: ui.View<Msg>, key: str, items: [str], active: u64, expanded: bool, p: serum.Palette, pick: |u64| -> Msg )
+```
+
+#### `widget_grid` (`A`) — `src/components/widget_grid.blood`
+21st.dev Draggable Widget Grid: metric dashboard bento with sm/wide widgets and drag-to-rearrange with automatic spring layout reflow.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src widget_grid`
+```blood
+pub fn widget_grid<Msg>( mut v: ui.View<Msg>, key: str, labels: [str], dragged: u64, dx: f32, dy: f32, p: serum.Palette )
+```
+
+#### `calendar_grid` (`A`) — `src/components/calendar_grid.blood`
+21st.dev Glass Calendar: frosted glass panel over vivid wallpaper with a horizontally scrolling day strip and gliding selection pill.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src calendar_grid`
+```blood
+pub fn calendar_grid<Msg>( mut v: ui.View<Msg>, key: str, month: str, days: u64, selected: u64, p: serum.Palette, pick: |u64| -> Msg )
+```
+
+#### `terminal_window` (`D`) — `src/components/terminal_window.blood`
+macOS-style terminal window with traffic-light chrome, typewriter command entry, colored output and blinking cursor.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src terminal_window`
+```blood
+pub fn terminal_window<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette)
+```
+
+### Buttons (6)
+
+#### `button` (`D`) — `src/components/button.blood`
+Primary, Secondary, Ghost and Danger button with Sm/Md/Lg sizes, disabled and fill states, hover/press tints and spring feedback.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src button`
+```blood
+@derive(Copy, Eq) pub enum ButtonKind { Primary, Secondary, Ghost, Danger }
+@derive(Copy, Eq) pub enum ButtonSize { Sm, Md, Lg }
+pub struct ButtonSpec { kind: ButtonKind = .Secondary size: ButtonSize = .Md disabled: bool = false fill: bool = false radius: f32 = 6.0 }
+pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, spec: ButtonSpec, p: serum.Palette, move msg: Msg)
+```
+
+#### `shimmer_button` (`A`) — `src/components/button.blood`
+CTA with a light-sweep shimmer when active, translated from CSS animation into ui.Style tracks and pkg/motion springs.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src shimmer_button`
+```blood
+pub fn shimmer_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, active: bool, p: serum.Palette, move msg: Msg)
+```
+
+#### `confirm_button` (`D`) — `src/components/button.blood`
+Two-step arm/confirm control for destructive actions, driven by an armed flag and separate arm and confirm messages.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src confirm_button`
+```blood
+pub fn confirm_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, armed: bool, p: serum.Palette, move arm: Msg, move confirm: Msg)
+```
+
+#### `icon_button` (`D`) — `src/components/button.blood`
+Compact symbol button using v.system_symbol and ButtonSpec variants for toolbars and icon-only actions.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src icon_button`
+```blood
+pub fn icon_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: str, spec: ButtonSpec, p: serum.Palette, move msg: Msg)
+```
+
+#### `magnetic_button` (`A`) — `src/components/magnetic_button.blood`
+Hover-magnetic crimson CTA with animated arrow and scale spring
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src magnetic_button`
+```blood
+pub fn magnetic_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, hovered: bool, p: serum.Palette, move msg: Msg)
+```
+
+#### `liquid_button` (`A`) — `src/components/liquid_button.blood`
+Organic ink-blob button with phase-driven displacement and press recoil
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src liquid_button`
+```blood
+pub fn liquid_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, phase: u64, pressed: bool, p: serum.Palette, move msg: Msg)
+```
+
+### Data (3)
+
+#### `data_table` (`D`) — `src/components/datatable.blood`
+Compact data grid with headers, rows and a selection callback over stable keys.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src data_table`
+```blood
+pub fn data_table<Msg>( mut v: ui.View<Msg>, key: str, headers: [str], rows: Vec<Vec<str>>, selected: u64, p: serum.Palette, pick: |u64| -> Msg )
+```
+
+#### `stat_card` (`D`) — `src/components/statcard.blood`
+KPI card with headline value, delta label and positive or negative tone.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src stat_card`
+```blood
+pub fn stat_card<Msg>( mut v: ui.View<Msg>, key: str, label: str, value: str, delta: str, positive: bool, p: serum.Palette )
+```
+
+#### `sparkline` (`A`) — `src/components/sparkline.blood`
+Compact canvas sparkline plotting a float series within given dimensions and the 256-stroke canvas budget.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src sparkline`
+```blood
+pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, values: [f32], w: f32, h: f32, p: serum.Palette)
+```
+
+### Display (16)
+
+#### `marquee` (`A`) — `src/components/marquee.blood`
+Phase-driven horizontal marquee strip with animated offset
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src marquee`
+```blood
+pub fn marquee<Msg>(mut v: ui.View<Msg>, key: str, items: [str], phase: f32, width: f32, p: serum.Palette)
+```
+
+#### `number_ticker` (`A`) — `src/components/number_ticker.blood`
+Tabular monospace animated KPI counter with label
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src number_ticker`
+```blood
+pub fn number_ticker<Msg>(mut v: ui.View<Msg>, key: str, value: u64, label: str, p: serum.Palette)
+```
+
+#### `flip_words` (`A`) — `src/components/flip_words.blood`
+Rotating word headline with fade-enter transition and caret
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src flip_words`
+```blood
+pub fn flip_words<Msg>(mut v: ui.View<Msg>, key: str, prefix: str, words: [str], index: u64, p: serum.Palette)
+```
+
+#### `code_block` (`D`) — `src/components/code_block.blood`
+Monospaced code surface with language pill and copy action
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src code_block`
+```blood
+pub fn code_block<Msg>( mut v: ui.View<Msg>, key: str, lang: str, lines: [str], p: serum.Palette, move copy: Msg )
+```
+
+#### `ascii_glitch_ripple` (`A`) — `src/components/ascii_glitch_ripple.blood`
+Deterministic character-scramble wave ripple across text
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src ascii_glitch_ripple`
+```blood
+pub fn ascii_glitch_ripple<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, active: bool, p: serum.Palette)
+```
+
+#### `animated_beam` (`A`) — `src/components/animated_beam.blood`
+Traveling crimson light dot connecting two labeled endpoints
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src animated_beam`
+```blood
+pub fn animated_beam<Msg>(mut v: ui.View<Msg>, key: str, from: str, to: str, phase: f32, p: serum.Palette)
+```
+
+#### `typing_animation` (`A`) — `src/components/typing_animation.blood`
+Character-by-character typed reveal with blinking accent caret
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src typing_animation`
+```blood
+pub fn typing_animation<Msg>(mut v: ui.View<Msg>, key: str, text: str, chars: u64, p: serum.Palette)
+```
+
+#### `animated_list` (`A`) — `src/components/animated_list.blood`
+Staggered fade-enter list with crimson index dots
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src animated_list`
+```blood
+pub fn animated_list<Msg>(mut v: ui.View<Msg>, key: str, items: [str], reveal: u64, p: serum.Palette)
+```
+
+#### `sparkles_text` (`A`) — `src/components/sparkles_text.blood`
+Semibold headline with three orbiting accent sparkles
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src sparkles_text`
+```blood
+pub fn sparkles_text<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, p: serum.Palette)
+```
+
+#### `ascii_art` (`A`) — `src/components/ascii_art.blood`
+Aceternity ASCII Art: image-luminance character art with standard/blocks/binary charsets and fade, typewriter or matrix reveal.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src ascii_art`
+```blood
+pub fn ascii_art<Msg>(mut v: ui.View<Msg>, key: str, rows: [str], tick: u64, p: serum.Palette)
+```
+
+#### `text_hover_effect` (`A`) — `src/components/text_hover_effect.blood`
+Aceternity Text Hover Effect: large outlined display text with draw-in stroke and a cursor-following rainbow gradient reveal mask.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src text_hover_effect`
+```blood
+pub fn text_hover_effect<Msg>( mut v: ui.View<Msg>, key: str, text: str, hover_index: u64, p: serum.Palette )
+```
+
+#### `container_text_flip` (`A`) — `src/components/container_text_flip.blood`
+Aceternity Container Text Flip: pill container whose width springs to fit cycling words with staggered per-letter blur-in transitions.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src container_text_flip`
+```blood
+pub fn container_text_flip<Msg>( mut v: ui.View<Msg>, key: str, front: str, back: str, progress: f32, p: serum.Palette )
+```
+
+#### `backlight` (`A`) — `src/components/backlight.blood`
+Magic UI Backlight: ambient bias lighting — a blurred, saturated glow cast behind media, with adjustable blur and intensity.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src backlight`
+```blood
+pub fn backlight<Msg>(mut v: ui.View<Msg>, key: str, label: str, intensity: f32, p: serum.Palette)
+```
+
+#### `dither_grid` (`A`) — `src/components/dither_grid.blood`
+Magic UI Dither: Bayer-matrix ordered dither of an evolving field (horizon, glow, aurora) with pointer illumination.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src dither_grid`
+```blood
+pub fn dither_grid<Msg>(mut v: ui.View<Msg>, key: str, cols: u64, rows: u64, tick: u64, p: serum.Palette)
+```
+
+#### `particle_field` (`A`) — `src/components/particle_field.blood`
+Magic UI Floating 3D Particles: polar-orbiting particles with upward drift and 3D perspective FOV scaling.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src particle_field`
+```blood
+pub fn particle_field<Msg>(mut v: ui.View<Msg>, key: str, count: u64, tick: u64, p: serum.Palette)
+```
+
+#### `code_diff` (`D`) — `src/components/code_diff.blood`
+GitHub-style code diff with dual line-number gutters, green/red line bands, syntax tinting and collapsible hunks.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src code_diff`
+```blood
+pub fn code_diff<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette)
+```
+
+### Feedback (7)
+
+#### `equaliser` (`A`) — `src/components/equaliser.blood`
+Five-bar level meter for audio or loading micro-feedback, composed within the v.canvas stroke budget.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src equaliser`
+```blood
+pub fn equaliser<Msg>(mut v: ui.View<Msg>, key: str, levels: [f32; 5], p: serum.Palette)
+```
+
+#### `skeleton` (`D`) — `src/components/progress.blood`
+Sized loading placeholder block in subdued surface tones.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src skeleton`
+```blood
+pub fn skeleton<Msg>(mut v: ui.View<Msg>, key: str, w: f32, h: f32, p: serum.Palette)
+```
+
+#### `toast` (`D`) — `src/components/toast.blood`
+Transient notification with title, detail, tone and an optional action button.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src toast`
+```blood
+pub fn toast<Msg>( mut v: ui.View<Msg>, key: str, title: str, detail: str, tone: BadgeTone, p: serum.Palette, move action: Msg, action_label: str )
+```
+
+#### `kinetic_loader` (`A`) — `src/components/kinetic_loader.blood`
+Staggered three-bar kinetic loading indicator
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src kinetic_loader`
+```blood
+pub fn kinetic_loader<Msg>( mut v: ui.View<Msg>, key: str, label: str, tick: u64, p: serum.Palette )
+```
+
+#### `toast_stack` (`A`) — `src/components/toast_stack.blood`
+Layered toast cards with depth scale and opacity falloff
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src toast_stack`
+```blood
+pub fn toast_stack<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], p: serum.Palette)
+```
+
+#### `pulse_rings` (`A`) — `src/components/pulse_rings.blood`
+Concentric expanding accent rings driven by a tick counter
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src pulse_rings`
+```blood
+pub fn pulse_rings<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, p: serum.Palette)
+```
+
+#### `empty_state` (`D`) — `src/components/empty_state.blood`
+Empty state card with accent icon tile, supporting copy, primary/secondary actions and an animated empty-to-populated transition.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src empty_state`
+```blood
+pub fn empty_state<Msg>( mut v: ui.View<Msg>, key: str, title: str, detail: str, p: serum.Palette, move action: Msg, action_label: str )
+```
+
+### Indicators (2)
+
+#### `status_dot` (`D`) — `src/components/badge.blood`
+Live status pill pairing a colored dot with a short label in any BadgeTone.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src status_dot`
+```blood
+@derive(Copy, Eq) pub enum BadgeTone { Accent, Neutral, Ok, Warn, Danger, Link }
+pub fn status_dot<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serum.Palette)
+```
+
+#### `progress_bar` (`D`) — `src/components/progress.blood`
+Linear progress indicator with a labeled crimson fill and spring size transition.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src progress_bar`
+```blood
+pub fn progress_bar<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, label: str, p: serum.Palette)
+```
+
+### Inputs (5)
+
+#### `switch_toggle` (`D`) — `src/components/switch_toggle.blood`
+Spring-translated knob toggle with Blood accent track
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src switch_toggle`
+```blood
+pub fn switch_toggle<Msg>( mut v: ui.View<Msg>, key: str, label: str, on: bool, p: serum.Palette, move msg: Msg )
+```
+
+#### `ai_composer` (`A`) — `src/components/ai_composer.blood`
+Prompt composer surface with model pill and ready-gated send button
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src ai_composer`
+```blood
+pub fn ai_composer<Msg>( mut v: ui.View<Msg>, key: str, placeholder: str, model: str, ready: bool, p: serum.Palette, move send: Msg )
+```
+
+#### `slide_to_confirm` (`A`) — `src/components/slide_to_confirm.blood`
+Slide-to-confirm knob with crimson fill and confirm message
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src slide_to_confirm`
+```blood
+pub fn slide_to_confirm<Msg>( mut v: ui.View<Msg>, key: str, label: str, progress: f32, p: serum.Palette, move confirm: Msg )
+```
+
+#### `text_editor` (`D`) — `src/components/text_editor.blood`
+Multiline native text editor built on ui.SharedDocument and View.editor_in_styled with header chrome, mono/text toggle, read-only badge and line/char stats.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src text_editor`
+```blood
+pub struct TextEditorConfig { pub title: str, pub height: f32, pub mono: bool, pub show_stats: bool, pub read_only: bool }
+pub fn text_editor<Msg>( mut v: ui.View<Msg>, key: str, label: str, doc: ui.SharedDocument, owner: ui.authority.Owner, text: str, cfg: TextEditorConfig, p: serum.Palette )
+```
+
+#### `markdown_editor` (`D`) — `src/components/markdown_editor.blood`, `src/components/tabs.blood`
+Native markdown editor with formatting toolbar, Write/Split/Preview modes, ui.SharedDocument editing and a pure-Blood live preview renderer.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src markdown_editor`
+```blood
+@derive(Copy, Eq) pub enum MarkdownMode { Write, Split, Preview }
+@derive(Copy, Eq) pub enum MarkdownAction { Heading, Bold, Italic, Code, Quote, List, Link }
+pub fn markdown_editor<Msg>( mut v: ui.View<Msg>, key: str, title: str, doc: ui.SharedDocument, owner: ui.authority.Owner, preview_lines: [str], mode: MarkdownMode, height: f32, p: serum.Palette, on_mode: |MarkdownMode| -> Msg, on_action: |MarkdownAction| -> Msg )
+```
+
+### Keyboard (1)
+
+#### `mechanical_keyboard` (`A`) — `src/components/mechanical_keyboard.blood`
+Interactive 75% sculpted mechanical keyboard with tapered keycaps, Classic/Crimson/Dolch/Scarlet colorways, physical key sync, and Web Audio switch clicks.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src mechanical_keyboard`
+```blood
+pub enum KeyboardTheme { Classic, Crimson, Dolch, Scarlet, }
+pub fn mechanical_keyboard<Msg>( mut v: ui.View<Msg>, key: str, active_code: str, theme: KeyboardTheme, p: serum.Palette, on_key: |str| -> Msg )
+```
+
+### Navigation (10)
+
+#### `ruler` (`A`) — `src/components/ruler.blood`
+Awwwards ruler navigation translation: a 1pt hairline with active crimson ticks and a progress fill driven by progress and tick count.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src ruler`
+```blood
+pub fn ruler<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, ticks: u64, p: serum.Palette)
+```
+
+#### `tabs` (`D`) — `src/components/tabs.blood`
+Capsule tab strip with a spring-highlighted active indicator and an index pick closure.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src tabs`
+```blood
+pub fn tabs<Msg>( mut v: ui.View<Msg>, key: str, labels: [str], selected: u64, width: f32, p: serum.Palette, pick: |u64| -> Msg )
+```
+
+#### `stepper` (`D`) — `src/components/stepper.blood`
+Multi-step progress rail highlighting the current step.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src stepper`
+```blood
+pub fn stepper<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], current: u64, p: serum.Palette)
+```
+
+#### `floating_dock` (`A`) — `src/components/floating_dock.blood`
+Elevated capsule dock with magnified active item and accent dot
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src floating_dock`
+```blood
+pub fn floating_dock<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)
+```
+
+#### `spotlight_navbar` (`A`) — `src/components/spotlight_navbar.blood`
+Top nav with sliding choice plate and crimson underline
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src spotlight_navbar`
+```blood
+pub fn spotlight_navbar<Msg>(mut v: ui.View<Msg>, key: str, brand: str, labels: [str], active: u64, width: f32, p: serum.Palette, pick: |u64| -> Msg)
+```
+
+#### `animated_accordion` (`A`) — `src/components/animated_accordion.blood`
+Expandable disclosure rows with fade-enter detail panel
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src animated_accordion`
+```blood
+pub fn animated_accordion<Msg>( mut v: ui.View<Msg>, key: str, titles: [str], details: [str], expanded: u64, p: serum.Palette, pick: |u64| -> Msg )
+```
+
+#### `file_tree` (`D`) — `src/components/file_tree.blood`
+Indented path tree with folder markers and crimson selection bar
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src file_tree`
+```blood
+pub fn file_tree<Msg>( mut v: ui.View<Msg>, key: str, paths: [str], selected: u64, p: serum.Palette, pick: |u64| -> Msg )
+```
+
+#### `highlight_grid` (`A`) — `src/components/highlight_grid.blood`
+Grid with an accent highlight plate gliding behind the active cell
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src highlight_grid`
+```blood
+pub fn highlight_grid<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)
+```
+
+#### `hover_reveal_list` (`A`) — `src/components/hover_reveal_list.blood`
+Row list paired with an elevated fade-enter preview panel
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src hover_reveal_list`
+```blood
+pub fn hover_reveal_list<Msg>( mut v: ui.View<Msg>, key: str, items: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg )
+```
+
+#### `circle_menu` (`A`) — `src/components/circle_menu.blood`
+21st.dev Circle Menu: central +/× trigger that spring-expands circular icon items around a 360° orbit with staggered motion and hover labels.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src circle_menu`
+```blood
+pub fn circle_menu<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)
+```
+
+### Overlays (2)
+
+#### `command_palette` (`D`) — `src/components/command.blood`
+Keyboard-first command launcher with query, selectable item list, pick closure and close message.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src command_palette`
+```blood
+pub fn command_palette<Msg>( mut v: ui.View<Msg>, key: str, query: str, items: [str], selected: u64, p: serum.Palette, pick: |u64| -> Msg, move close: Msg )
+```
+
+#### `sheet` (`D`) — `src/components/sheet.blood`
+Bottom-edge overlay sheet with a body closure, spring entrance and a close message.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src sheet`
+```blood
+pub fn sheet<Msg>( mut v: ui.View<Msg>, key: str, title: str, p: serum.Palette, body: |mut ui.View<Msg>| -> (), move close: Msg )
+```
+
+### Particles (6)
+
+#### `particle_scene` (`A`) — `src/components/particle_scene.blood`
+Particle world scene: a flock of particles morphs through five forms (glyph, cube, sphere, heart, torus) over a nebula horizon with orbit rings, pulse rings and drifting embers.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src particle_scene`
+```blood
+pub fn particle_scene<Msg>( mut v: ui.View<Msg>, key: str, shape: u64, phase: f32, tick: u64, burst: f32, p: serum.Palette )
+```
+
+#### `particle_glyph` (`A`) — `src/components/particle_glyph.blood`
+Particle glyph: the Ø mark as a shimmering particle flock — a ring band crossed by a tilted slash, with orbit rings, embers and a burst pulse.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src particle_glyph`
+```blood
+pub fn particle_glyph<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)
+```
+
+#### `particle_cube` (`A`) — `src/components/particle_cube.blood`
+Particle cube: a rounded cube flock sampled across six faces, slowly turning in perspective with orbit rings, embers and a burst pulse.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src particle_cube`
+```blood
+pub fn particle_cube<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)
+```
+
+#### `particle_sphere` (`A`) — `src/components/particle_sphere.blood`
+Particle sphere: a luminous orb flock on a Fibonacci lattice, slowly orbiting with depth-scaled particles, orbit rings, embers and a burst pulse.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src particle_sphere`
+```blood
+pub fn particle_sphere<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)
+```
+
+#### `particle_heart` (`A`) — `src/components/particle_heart.blood`
+Particle heart-tree: a parametric heart canopy with a light interior fill over a sparse trunk and two branches, drifting gently in perspective.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src particle_heart`
+```blood
+pub fn particle_heart<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)
+```
+
+#### `particle_torus` (`A`) — `src/components/particle_torus.blood`
+Particle torus: a tilted particle ring — the loop that closes the five-shape journey — with orbit rings, embers and a burst pulse.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src particle_torus`
+```blood
+pub fn particle_torus<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)
+```
+
+### Surfaces (12)
+
+#### `card` (`D`) — `src/components/card.blood`
+Hairline-bordered surface with title, subtitle and a body closure for nested content.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src card`
+```blood
+pub fn card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
+```
+
+#### `spotlight_card` (`A`) — `src/components/spotlight_card.blood`
+Layered glow card with lit state and fade-enter accent wash
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src spotlight_card`
+```blood
+pub fn spotlight_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, lit: bool, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
+```
+
+#### `glow_border` (`A`) — `src/components/glow_border.blood`
+Accent hairline border with animated top light sweep
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src glow_border`
+```blood
+pub fn glow_border<Msg>( mut v: ui.View<Msg>, key: str, title: str, p: serum.Palette, body: |mut ui.View<Msg>| -> () )
+```
+
+#### `bento_grid` (`A`) — `src/components/bento_grid.blood`
+Two-column staggered bento cells with spotlight-accented panels
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src bento_grid`
+```blood
+pub fn bento_grid<Msg>( mut v: ui.View<Msg>, key: str, titles: [str], subtitles: [str], accented: [bool], p: serum.Palette, pick: |u64| -> Msg )
+```
+
+#### `tilt_card` (`A`) — `src/components/tilt_card.blood`
+Aceternity 3D Card Effect: perspective card where title, artwork and buttons lift on separate depth layers with spring tilt and glare.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src tilt_card`
+```blood
+pub fn tilt_card<Msg>( mut v: ui.View<Msg>, key: str, title: str, subtitle: str, tilt: u64, p: serum.Palette, body: |mut ui.View<Msg>| -> () )
+```
+
+#### `cards_block` (`D`) — `src/components/cards_block.blood`
+Aceternity Cards blocks: rich media cards (Content Card and Background Overlay Card) with author meta, scenic backdrop and hover darken/swap.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src cards_block`
+```blood
+pub fn cards_block<Msg>( mut v: ui.View<Msg>, key: str, titles: [str], bodies: [str], p: serum.Palette )
+```
+
+#### `comet_card` (`A`) — `src/components/comet_card.blood`
+Aceternity Comet Card: spring-physics pointer tilt, 20px depth translation, scale lift and radial glare with deep layered shadows.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src comet_card`
+```blood
+pub fn comet_card<Msg>( mut v: ui.View<Msg>, key: str, title: str, tick: u64, p: serum.Palette, body: |mut ui.View<Msg>| -> () )
+```
+
+#### `draggable_card` (`A`) — `src/components/draggable_card.blood`
+Aceternity Draggable Card: tiltable polaroid cards with pointer 3D lean, drag velocity fling, spring settle, bounds bounce and glare.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src draggable_card`
+```blood
+pub fn draggable_card<Msg>( mut v: ui.View<Msg>, key: str, title: str, dx: f32, dy: f32, p: serum.Palette )
+```
+
+#### `magic_card` (`A`) — `src/components/magic_card.blood`
+Magic UI Magic Card: cursor-following radial gradient border and interior spotlight wash, plus blurred trailing orb mode.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src magic_card`
+```blood
+pub fn magic_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, glow_x: f32, glow_y: f32, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
+```
+
+#### `glass_folder_cards` (`A`) — `src/components/glass_folder_cards.blood`
+21st.dev Glass Folder Cards: frosted-glass folders that lean toward the pointer, fan out clickable files when opened and accept drop-in additions.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src glass_folder_cards`
+```blood
+pub fn glass_folder_cards<Msg>( mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg )
+```
+
+#### `folder_stack` (`A`) — `src/components/folder_stack.blood`
+21st.dev 3D Folder: manila back, tab and shine-coated front panel that opens in 3D on hover to fan out project cards.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src folder_stack`
+```blood
+pub fn folder_stack<Msg>( mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg )
+```
+
+#### `border_beam` (`A`) — `src/components/border_beam.blood`
+21st.dev Border Beam: traveling, hue-shifting colorful glow around the border of a card or chat composer, with mono/colorful modes.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src border_beam`
+```blood
+pub fn border_beam<Msg>(mut v: ui.View<Msg>, key: str, title: str, phase: f32, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
+```
+
+### Typography (1)
+
+#### `kbd` (`D`) — `src/components/kbd.blood`
+Tabular-monospace keycap for showing keyboard shortcuts inline or beside controls.
+
+Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src kbd`
+```blood
+pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, label: str, p: serum.Palette)
+```
