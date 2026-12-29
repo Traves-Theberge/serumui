@@ -581,10 +581,10 @@ window.SERUM = {
     },
     particle_scene: {
       title: "Particle scene", file: "src/components/particle_scene.blood", category: "Particles", fit: "A",
-      description: "Particle world scene: a flock of particles morphs through five forms (glyph, cube, sphere, heart, torus) over a nebula horizon with orbit rings, pulse rings and drifting embers.",
+      description: "Particle world scene: a flock of particles morphs through five forms (blood drop, cube, sphere, heart, torus) over a nebula horizon with orbit rings, pulse rings and drifting embers.",
       signature: "pub fn particle_scene<Msg>(mut v: ui.View<Msg>, key: str, shape: u64, phase: f32, tick: u64, burst: f32, p: serum.Palette)",
       props: [
-        ["shape", "u64", "Active form: 0 glyph, 1 cube, 2 sphere, 3 heart, 4 torus (clamped)"],
+        ["shape", "u64", "Active form: 0 blood drop, 1 cube, 2 sphere, 3 heart, 4 torus (clamped)"],
         ["phase", "f32", "Journey progress 0..1 (clamped) driving the orbit arc"],
         ["tick", "u64", "Frame counter at 60 ticks per second"],
         ["burst", "f32", "Energy pulse 0..1 — expands the flock, adds rings and embers"]
@@ -593,7 +593,7 @@ window.SERUM = {
     },
     particle_glyph: {
       title: "Particle glyph", file: "src/components/particle_glyph.blood", category: "Particles", fit: "A",
-      description: "Particle glyph: the Ø mark as a shimmering particle flock — a ring band crossed by a tilted slash, with orbit rings, embers and a burst pulse.",
+      description: "Particle blood drop: a smooth sculptural 3D blood drop formed from a shimmering liquid particle flock, with orbit rings, embers and a burst pulse.",
       signature: "pub fn particle_glyph<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)",
       props: [
         ["tick", "u64", "Frame counter at 60 ticks per second"],

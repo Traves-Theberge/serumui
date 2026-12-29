@@ -69,22 +69,22 @@ pub fn sample_shape(shape: u64, i: u64, n: u64) -> (f32, f32, f32) {
     else { sample_torus(i, n) }
 }
 
-// Iconic smooth 3D blood drop: spherical bottom + tangent-smooth tapered tip.
+// Sculptural smooth 3D blood drop: extra-plump spherical bottom + C1-continuous tapered apex.
 pub fn sample_glyph(i: u64, n: u64) -> (f32, f32, f32) {
     let fi = i.to_f32()
-    let rad: f32 = 0.44
-    let y_eq: f32 = -0.18
+    let rad: f32 = 0.51
+    let y_eq: f32 = -0.20
     let tip_h: f32 = 0.86
     let u = h1(fi * 1.37 + 0.2)
-    let is_bottom = h1(fi * 3.11 + 0.7) < 0.42
-    let y = if is_bottom { y_eq - u * rad } else { y_eq + std.f32.pow(u, 0.88) * tip_h }
+    let is_bottom = h1(fi * 3.11 + 0.7) < 0.48
+    let y = if is_bottom { y_eq - u * rad } else { y_eq + std.num.clamp<f32>(std.f32.pow(u, 1.02), 0.0, 0.975) * tip_h }
     let r_surf = if is_bottom {
         rad * std.f32.sqrt(std.f32.max(0.0, 1.0 - u * u))
     } else {
-        let s = std.f32.pow(u, 0.88)
-        rad * std.f32.cos(s * 1.5707963) * (1.0 - 0.38 * s)
+        let s = std.num.clamp<f32>(std.f32.pow(u, 1.02), 0.0, 0.975)
+        rad * std.f32.cos(s * 1.5707963) * (1.0 - 0.16 * s * s)
     }
-    let fill = if h1(fi * 2.13 + 0.5) < 0.82 { 0.91 + 0.09 * std.f32.sqrt(h1(fi * 4.71 + 0.3)) } else { 0.35 + 0.56 * h1(fi * 5.3 + 0.4) }
+    let fill = if h1(fi * 2.13 + 0.5) < 0.90 { 0.945 + 0.055 * std.f32.sqrt(h1(fi * 4.71 + 0.3)) } else { 0.30 + 0.60 * h1(fi * 5.3 + 0.4) }
     let r = r_surf * fill
     let ang = std.f32.fract(fi * 0.6180339887 + 0.17) * std.f32.TAU
     (std.f32.cos(ang) * r, y, std.f32.sin(ang) * r)

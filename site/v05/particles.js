@@ -22,23 +22,23 @@
 
   /* ---------------- shape samplers (unit space, normalized to r=0.66) ---------------- */
   function sampleGlyph(n, rand) {
-    // Iconic smooth 3D blood drop: spherical base + tangent-smooth tapered tip.
+    // Sculptural 3D liquid blood drop: extra-plump spherical base + C1-continuous tapered apex.
     var out = new Float32Array(n * 3);
-    var R = 0.44;
-    var yEq = -0.18;
+    var R = 0.51;
+    var yEq = -0.20;
     var tipH = 0.86;
     for (var i = 0; i < n; i++) {
       var y, rSurf;
-      if (rand() < 0.42) {
+      if (rand() < 0.48) {
         var z0 = -rand();
         y = yEq + z0 * R;
         rSurf = R * Math.sqrt(Math.max(0, 1 - z0 * z0));
       } else {
-        var s = Math.pow(rand(), 0.88);
+        var s = Math.min(Math.pow(rand(), 1.02), 0.975);
         y = yEq + s * tipH;
-        rSurf = R * Math.cos(s * Math.PI * 0.5) * (1 - 0.38 * s);
+        rSurf = R * Math.cos(s * Math.PI * 0.5) * (1 - 0.16 * s * s);
       }
-      var fill = rand() < 0.82 ? (0.91 + 0.09 * Math.sqrt(rand())) : (0.35 + 0.56 * Math.cbrt(rand()));
+      var fill = rand() < 0.90 ? (0.945 + 0.055 * Math.sqrt(rand())) : (0.30 + 0.60 * Math.cbrt(rand()));
       var r = rSurf * fill;
       var ang = rand() * TAU;
       out[i * 3] = Math.cos(ang) * r;

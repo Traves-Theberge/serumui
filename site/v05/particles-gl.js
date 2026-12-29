@@ -62,21 +62,21 @@
     var white = [1, 1, 1];
     return {
       PALETTE: {
-        PRIMARY: mix3(accent, white, 0.12),
-        SECONDARY: mix3(accent, link, 0.30),
-        TERTIARY: mix3(accent, white, 0.35),
-        DEEP: mix3(accent, bg, 0.55),
-        WHITE: mix3(text, white, 0.15)
+        PRIMARY: mix3(accent, white, 0.06),
+        SECONDARY: mix3(accent, bg, 0.34),
+        TERTIARY: mix3(accent, white, 0.28),
+        DEEP: mix3(accent, bg, 0.72),
+        WHITE: mix3(text, white, 0.45)
       },
-      CENTER_GLOW_COLOR: mix3(accent, text, 0.55),
+      CENTER_GLOW_COLOR: mix3(accent, text, 0.48),
       RIM_COLOR_COOL: mix3(link, accent, 0.35),
-      RIM_COLOR_WARM: mix3(accent, text, 0.45),
-      SPEC_COLOR: mix3(accent, text, 0.50),
+      RIM_COLOR_WARM: mix3(accent, white, 0.42),
+      SPEC_COLOR: mix3(accent, white, 0.78),
       GLOW_COLOR: accent,
-      TINT_COLOR: mix3(accent, text, 0.62),
-      ENERGY_COLOR: mix3(accent, bg, 0.45),
+      TINT_COLOR: mix3(accent, text, 0.34),
+      ENERGY_COLOR: mix3(accent, white, 0.22),
       ACCENT: accent,
-      DUST_COLOR: mix3(accent, white, 0.15)
+      DUST_COLOR: mix3(accent, white, 0.32)
     };
   }
   function readTheme(el) {
@@ -194,26 +194,28 @@
   }
 
   function sampleBloodLogo(n, rand) {
-    // Iconic smooth 3D blood drop: mathematically spherical base + tangent-smooth tapered tip.
+    // Sculptural 3D liquid blood drop: extra-plump spherical base joined with C1 continuity
+    // to a silky tapered apex, tightly shell-weighted with a translucent subsurface core.
     var out = new Float32Array(n * 3);
-    var R = 0.44;
-    var yEq = -0.18;
+    var R = 0.51;
+    var yEq = -0.20;
     var tipH = 0.86;
     var TAU = Math.PI * 2;
     for (var i = 0; i < n; i++) {
       var y, rSurf;
-      if (rand() < 0.42) {
-        // Plump hemispherical bottom
-        var z0 = -rand(); // [-1, 0]
+      if (rand() < 0.48) {
+        // Extra-plump spherical lower belly (uniform area distribution via z0 = -rand)
+        var z0 = -rand();
         y = yEq + z0 * R;
         rSurf = R * Math.sqrt(Math.max(0, 1 - z0 * z0));
       } else {
-        // Smooth tangent-continuous teardrop taper to a crisp top tip
-        var s = Math.pow(rand(), 0.88); // [0, 1]
+        // C1-continuous teardrop taper: smooth shoulder into refined silky point
+        var s = Math.pow(rand(), 1.02);
+        s = Math.min(s, 0.975);
         y = yEq + s * tipH;
-        rSurf = R * Math.cos(s * Math.PI * 0.5) * (1 - 0.38 * s);
+        rSurf = R * Math.cos(s * Math.PI * 0.5) * (1 - 0.16 * s * s);
       }
-      var fill = rand() < 0.82 ? (0.91 + 0.09 * Math.sqrt(rand())) : (0.35 + 0.56 * Math.cbrt(rand()));
+      var fill = rand() < 0.90 ? (0.945 + 0.055 * Math.sqrt(rand())) : (0.30 + 0.60 * Math.cbrt(rand()));
       var r = rSurf * fill;
       var ang = rand() * TAU;
       out[i * 3] = Math.cos(ang) * r;
@@ -432,6 +434,8 @@ uniform float centerGlowPulse;
 uniform float centerGlowBoost;
 uniform float burstIntensity;
 uniform float uTime;
+uniform float uOrganic;
+uniform float uIsDrop;
 uniform vec3 GLOW_COLOR_U;
 uniform vec3 CENTER_GLOW_COLOR_U;
 uniform float CENTER_GLOW_OPACITY_U;
@@ -445,6 +449,8 @@ out vec3 vAddColor;
 out vec3 vBoostColor;
 out vec3 vFx;
 out vec3 vLight;
+out vec3 vDropShade;
+out vec3 vNormalS;
 out float vHash;
 out float vSeam;
 out float vFacet;
@@ -453,45 +459,75 @@ void main() {
   vec4 velData = texture(velocityTexture, aTexCoord);
   vec3 currVel = velData.xyz;
   vec3 pos = posData.xyz + currVel * extrapolateTau;
+  // Subtle organic liquid breathing ripple on the blood drop
+  float waveY = sin(pos.y * 5.2 - uTime * 1.9) * 0.5 + 0.5;
+  pos += normalize(pos + vec3(0.0001)) * (uIsDrop * (sin(uTime * 1.45 + pos.y * 3.4) * 0.007 + 0.003 * sin(uTime * 2.9 - pos.y * 6.0)));
   float glow = posData.w;
   float scatter = velData.w;
   float speed = length(currVel);
   vColor = aColor;
   vHash = aHash;
   vec3 nObj = normalize(pos + vec3(0.0001));
+  if (uIsDrop > 0.5) {
+    // Continuous C1 outward teardrop normal (zero crease/seam between base & taper)
+    float hNorm = clamp((pos.y + 0.69) / 1.37, 0.0, 1.0);
+    float xzLen = length(pos.xz) + 0.0001;
+    vec3 rXZ = vec3(pos.x / xzLen, 0.0, pos.z / xzLen);
+    float ny = mix(-0.88, 0.58, smoothstep(0.0, 1.0, hNorm));
+    nObj = normalize(rXZ * sqrt(max(0.08, 1.0 - ny * ny)) + vec3(0.0, ny, 0.0));
+  }
   vec3 nS = normalize(uNormalMat * nObj);
+  vNormalS = nS;
   vec3 nQ = normalize(uNormalMat * normalize(floor(nObj * 5.0) + 0.5));
-  vec3 keyDir = normalize((uView * vec4(0.55, 0.82, 0.38, 0.0)).xyz);
-  float NdL = dot(nQ, keyDir);
+  vec3 nLit = mix(nQ, nS, uOrganic);
+  vec3 keyDir = normalize((uView * vec4(0.55, 0.82, 0.45, 0.0)).xyz);
+  vec3 fillDir = normalize((uView * vec4(-0.68, 0.28, 0.42, 0.0)).xyz);
+  float NdL = dot(nLit, keyDir);
+  float NdFill = max(dot(nS, fillDir), 0.0);
+  float fresnel = pow(clamp(1.0 - abs(nS.z), 0.0, 1.0), 2.15);
   vLight = vec3(
-    smoothstep(-0.40, 0.78, NdL),
-    pow(max(NdL, 0.0), 20.0),
-    pow(1.0 - abs(nS.z), 2.6)
+    smoothstep(-0.52, 0.82, NdL),
+    pow(max(NdL, 0.0), mix(20.0, 28.0, uOrganic)),
+    fresnel
   );
+  // Sculptural liquid blood-drop shading: subsurface height, glossy wet-glass crescent, depth
+  float dropH = clamp((pos.y + 0.69) / 1.37, 0.0, 1.0);
+  // Curved upper-left primary wet-glass specular lobe + subtle lower-right bounce sheen
+  vec3 wetDir = normalize(vec3(-0.46, 0.36, 0.81));
+  vec3 wetDir2 = normalize(vec3(0.56, -0.34, 0.75));
+  float wetSpec = pow(max(dot(nS, wetDir), 0.0), 18.0) * 1.18
+                + pow(max(dot(nS, wetDir), 0.0), 56.0) * 1.35
+                + pow(max(dot(nS, wetDir2), 0.0), 18.0) * 0.32;
+  float sss = (0.30 + 0.70 * smoothstep(0.08, 0.90, dropH)) * (0.48 + 0.52 * fresnel)
+            + pow(clamp(1.0 - abs(nS.z), 0.0, 1.0), 1.55) * 0.36
+            + NdFill * 0.24;
+  vDropShade = vec3(dropH, wetSpec, sss + waveY * 0.09 * uIsDrop);
+
   vec3 cellD = abs(fract(nObj * 5.0) - 0.5);
-  vSeam = 1.0 - smoothstep(0.04, 0.115, min(min(cellD.x, cellD.y), cellD.z));
+  vSeam = (1.0 - smoothstep(0.04, 0.115, min(min(cellD.x, cellD.y), cellD.z))) * (1.0 - uOrganic);
   vec3 cellId = floor(nObj * 5.0);
-  vFacet = 0.90 + 0.20 * fract(sin(dot(cellId, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+  vFacet = mix(0.90 + 0.20 * fract(sin(dot(cellId, vec3(12.9898, 78.233, 37.719))) * 43758.5453), 1.0, uOrganic);
   float distToCenter = length(pos);
   float glowRadius = centerGlowSize * centerGlowPulse;
   float centerGlow = 1.0 - smoothstep(0.0, glowRadius, distToCenter);
   centerGlow *= centerGlow;
   float speedMix = smoothstep(0.05, 0.5, speed) * 0.5;
   float cgOpacity = CENTER_GLOW_OPACITY_U * (1.0 + centerGlowBoost * 1.2);
-  vAddColor = GLOW_COLOR_U * glow * 0.45
-    + mix(CENTER_GLOW_COLOR_U, vec3(1.0), centerGlowBoost * 0.55) * centerGlow * cgOpacity * 0.55
-    + ENERGY_COLOR_U * speedMix * 0.55;
-  vBoostColor = TINT_COLOR_U * (1.3 * (1.0 + glow * 0.4 + centerGlow * 0.3 + burstIntensity));
+  vAddColor = GLOW_COLOR_U * glow * 0.52
+    + mix(CENTER_GLOW_COLOR_U, vec3(1.0), centerGlowBoost * 0.55) * centerGlow * cgOpacity * mix(0.55, 0.36, uIsDrop)
+    + ENERGY_COLOR_U * speedMix * 0.65;
+  vBoostColor = TINT_COLOR_U * (mix(1.30, 1.18, uIsDrop) * (1.0 + glow * 0.42 + centerGlow * 0.25 + burstIntensity * 0.9));
   float blowoutKey = clamp(
     glow * 0.7 + burstIntensity * 0.5 + scatter * 0.45 + smoothstep(0.08, 0.45, speed) * 0.45, 0.0, 1.0);
-  vFx = vec3(1.0 + 0.05 * sin(uTime * 1.5 + aHash * 6.28318), scatter * 0.16,
+  vFx = vec3(1.0 + 0.05 * sin(uTime * 1.5 + aHash * 6.28318), scatter * 0.14,
     smoothstep(0.42, 0.88, blowoutKey) * 0.32);
   vec4 mvPosition = uView * uModel * vec4(pos, 1.0);
   gl_Position = uProjection * mvPosition;
   float sizeAttenuation = 350.0 / -mvPosition.z;
-  float bloomScale = 1.0 + glow * 0.35;
+  float bloomScale = 1.0 + glow * 0.38;
+  float dropSizeBoost = mix(1.0, 1.18, uIsDrop);
   gl_PointSize = clamp(
-    size * pixelRatio * sizeAttenuation * bloomScale * (0.80 + 0.40 * aHash), 2.0, 100.0) * 0.84;
+    size * dropSizeBoost * pixelRatio * sizeAttenuation * bloomScale * (0.78 + 0.44 * aHash), 2.0, 100.0) * 0.84;
 }`;
 
   var RENDER_FRAG = `#version 300 es
@@ -501,15 +537,20 @@ in vec3 vAddColor;
 in vec3 vBoostColor;
 in vec3 vFx;
 in vec3 vLight;
+in vec3 vDropShade;
+in vec3 vNormalS;
 in float vHash;
 in float vSeam;
 in float vFacet;
 uniform vec3 lightDirView;
 uniform vec3 halfDirView;
 uniform float uPresence;
+uniform float uOrganic;
+uniform float uIsDrop;
 uniform vec3 rimColorCool;
 uniform vec3 rimColorWarm;
 uniform vec3 specColor;
+uniform vec3 uAccent;
 out vec4 outColor;
 void main() {
   vec2 uv = (gl_PointCoord - 0.5) * 0.84;
@@ -519,29 +560,64 @@ void main() {
   float z = sqrt(max(0.0, 0.25 - dist * dist));
   vec3 normal = vec3(uv.x, -uv.y, z) * 2.0;
   float NdotL = max(dot(normal, lightDirView), 0.0);
-  float diffuse = NdotL * 0.4 + 0.6;
-  float shadow = smoothstep(-0.3, 0.4, normal.y) * 0.25 + 0.75;
+  float diffuse = NdotL * 0.42 + 0.58;
+  float shadow = smoothstep(-0.3, 0.4, normal.y) * 0.26 + 0.74;
   float rim = 1.0 - max(normal.z, 0.0);
   float rim2 = rim * rim;
-  float rimGlow = rim2 * rim * 0.4;
-  vec3 baseColor = vColor * diffuse * shadow * 1.2;
+  float rimGlow = rim2 * rim * 0.42;
+  vec3 baseColor = vColor * diffuse * shadow * 1.16;
   float backLit = 1.0 - NdotL;
-  baseColor += vColor * (backLit * backLit * 0.18);
+  baseColor += vColor * (backLit * backLit * 0.16);
   vec3 rimMix = mix(rimColorWarm, rimColorCool, rim2);
-  baseColor += rimMix * rimGlow * 0.22;
+  baseColor += rimMix * rimGlow * 0.24;
   float sN = max(dot(normal, halfDirView), 0.0);
   float s2 = sN * sN;
   float s4 = s2 * s2;
   float s8 = s4 * s4;
   float s16 = s8 * s8;
-  float spec = s16 * s8 * 0.07;
+  float spec = s16 * s8 * 0.11;
   baseColor += specColor * spec;
-  baseColor *= 0.16 + 1.55 * vLight.x;
+  if (uIsDrop > 0.5) {
+    // Rich translucent liquid-blood lighting: dark oxblood core -> ruby mid -> scarlet rim
+    // Specular & Fresnel highlights are added AFTER body tint so wet reflections stay crisp pearl-white!
+    vec3 deepOxblood = uAccent * vec3(0.11, 0.035, 0.045);
+    vec3 rubyMid = mix(uAccent * 0.92, vColor * 0.88, 0.35);
+    vec3 scarletTip = mix(uAccent * 1.30, specColor, 0.18);
+    float bodyGrad = smoothstep(0.04, 0.86, vDropShade.x * 0.58 + vLight.x * 0.50);
+    vec3 bodyCol = mix(deepOxblood, rubyMid, bodyGrad);
+    // Deep liquid wine interior contrast so the drop feels genuinely thick & glassy
+    float thickness = smoothstep(0.20, 0.96, max(vNormalS.z, 0.0)) * (1.0 - vDropShade.x * 0.52);
+    bodyCol *= mix(1.0, 0.44, thickness * 0.85);
+    // Subsurface glow concentrated along thin rim & tapered apex
+    bodyCol += scarletTip * vDropShade.z * 0.36;
+    // Individual micro-bead lighting preserves crisp 3D particle texture
+    bodyCol *= (0.72 + 0.38 * diffuse) * (0.86 + 0.28 * vHash);
+    // Apply tint/boost ONLY to the colored body, preserving white highlights
+    vec3 tintedBody = bodyCol * mix(vBoostColor, vec3(1.12), 0.35) + vAddColor * 0.65;
+    // Razor-sharp wet glass crescent specular highlight (true pearl-white!)
+    vec3 wetHighlight = mix(specColor, vec3(1.0, 0.97, 0.96), 0.72);
+    tintedBody += wetHighlight * vDropShade.y * 0.68;
+    // Micro-bead wet glint on every individual particle sphere
+    tintedBody += wetHighlight * s16 * 0.34;
+    // Crisp glowing Fresnel outline rim catching ambient crimson sky
+    tintedBody += mix(uAccent * 1.45, wetHighlight, 0.38) * vLight.z * 0.68;
+    // Subtle burst flash during pulse/morph
+    float luma = dot(tintedBody, vec3(0.299, 0.587, 0.114));
+    tintedBody = mix(tintedBody, vec3(luma), vFx.y);
+    tintedBody *= vFx.x;
+    tintedBody = mix(tintedBody, vec3(1.55, 1.35, 1.32), vFx.z * 0.75);
+    float ditherNoise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
+    tintedBody += ditherNoise / 255.0;
+    float alpha = 1.0 - smoothstep(0.36, solidEdge, dist);
+    outColor = vec4(tintedBody, alpha * uPresence);
+    return;
+  }
+  baseColor *= 0.18 + 1.52 * vLight.x;
   baseColor *= vFacet;
   baseColor *= 0.88 + 0.24 * vHash;
-  baseColor += vec3(0.58, 0.66, 1.0) * vLight.y * 0.30;
-  baseColor += vec3(0.60, 0.48, 1.0) * vLight.z * 0.20;
-  baseColor += vec3(0.60, 0.66, 0.98) * vSeam * 0.20 * (0.20 + 0.80 * vLight.x);
+  baseColor += mix(specColor, vec3(1.0), 0.35) * vLight.y * 0.28;
+  baseColor += mix(uAccent, rimColorWarm, 0.45) * vLight.z * 0.36;
+  baseColor += mix(rimColorCool, vec3(0.62, 0.68, 1.0), 0.35) * vSeam * 0.20 * (0.20 + 0.80 * vLight.x);
   baseColor += vAddColor;
   float luma = dot(baseColor, vec3(0.299, 0.587, 0.114));
   baseColor = mix(baseColor, vec3(luma), vFx.y);
@@ -635,11 +711,13 @@ uniform float uTime;
 uniform vec3 uPlanetCenter;
 uniform float uPlanetRadius;
 uniform float uReveal;
+uniform float uPulse;
+uniform vec3 uMarkWorld;
 uniform vec3 uThemeAccent;
 out vec4 outColor;
 vec3 themeShift(vec3 c){
   float l = dot(c, vec3(0.299, 0.587, 0.114));
-  return mix(c, uThemeAccent * (l * 2.2), 0.78);
+  return mix(c, uThemeAccent * (l * 2.15), 0.86);
 }
 float hash(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float vnoise(vec3 p){
@@ -702,15 +780,22 @@ void main(){
   float shimmer = 0.45 + 0.55 * sin(azim * 5.0 - uTime * 0.26 + sin(azim * 2.0 + uTime * 0.11) * 2.0);
   col += mix(vec3(0.30, 0.33, 0.74), vec3(0.36, 0.68, 1.00), uReveal) * aurora * shimmer * 0.20;
 
-  float rays = vnoise(vec3(azim * 16.0 + uTime * 0.02, above * 2.5 - uTime * 0.06, 3.7)) * 0.60
-             + vnoise(vec3(azim * 38.0 - uTime * 0.035, above * 5.0, 9.2)) * 0.40;
+  vec2 azDir = vec2(cos(azim), sin(azim));
+  float rays = vnoise(vec3(azDir * 4.5 + vec2(uTime * 0.03, -uTime * 0.02), above * 3.0 - uTime * 0.06)) * 0.60
+             + vnoise(vec3(azDir * 10.5 - vec2(uTime * 0.04, 0.0), above * 6.0 + 4.2)) * 0.40;
   float curtain = smoothstep(0.004, 0.020, above) * (1.0 - smoothstep(0.045, 0.160, above));
-  curtain *= smoothstep(0.34, 0.62, vnoise(vec3(azim * 1.7 + uTime * 0.008, 0.0, 5.1)));
-  curtain *= pow(max(rays, 0.0), 1.5);
+  curtain *= smoothstep(0.32, 0.62, vnoise(vec3(azDir * 1.3 + uTime * 0.008, 5.1)));
+  curtain *= pow(max(rays, 0.0), 1.45);
   vec3 aurV = mix(vec3(0.22, 0.16, 0.55), vec3(0.30, 0.55, 0.95), smoothstep(0.02, 0.10, above));
   vec3 aurB = mix(vec3(0.18, 0.38, 0.75), vec3(0.35, 0.70, 1.00), smoothstep(0.02, 0.10, above));
-  col += mix(aurV, aurB, uReveal) * curtain * 0.65;
-  outColor = vec4(themeShift(col), 1.0);
+  col += mix(aurV, aurB, uReveal) * curtain * 0.72;
+  // Soft volumetric backlight halo directly behind the hovering sculpture
+  vec3 toMark = normalize(uMarkWorld - uCamPos);
+  float backDot = max(dot(d, toMark), 0.0);
+  float backHalo = pow(backDot, 14.0) * (0.34 + uPulse * 0.50);
+  float backCore = pow(backDot, 64.0) * (0.28 + uPulse * 0.40);
+  col = themeShift(col) + uThemeAccent * (backHalo * 0.58 + backCore * 0.42);
+  outColor = vec4(col, 1.0);
 }`;
 
   var STAR_VERT = `#version 300 es
@@ -785,7 +870,7 @@ uniform vec3 uThemeAccent;
 out vec4 outColor;
 vec3 themeShift(vec3 c){
   float l = dot(c, vec3(0.299, 0.587, 0.114));
-  return mix(c, uThemeAccent * (l * 2.2), 0.78);
+  return mix(c, uThemeAccent * (l * 2.15), 0.86);
 }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p){
@@ -830,20 +915,25 @@ void main(){
   col += mix(vec3(0.30, 0.24, 0.55), vec3(0.16, 0.36, 0.66), uReveal) * pow(1.0 - mu, 6.0) * 0.35;
 
   float md = length(q - uMark);
-  float core = exp(-md * md / 26.0);
-  float halo = exp(-md * md / 190.0);
-  col += mix(vec3(0.30, 0.17, 0.62), vec3(0.82, 0.70, 1.0), core) *
-         (halo * 0.045 + core * 0.05) * (1.0 + uPulse * 0.8);
+  float core = exp(-md * md / 40.0);
+  float halo = exp(-md * md / 340.0);
+  float breathe = 0.88 + 0.12 * sin(uTime * 1.45);
+  vec3 baseCol = themeShift(col);
+  // Crisp reflective caustic pool beneath the hovering blood drop
+  baseCol += uThemeAccent * (halo * 0.22 + core * 0.44) * breathe * (1.0 + uPulse * 1.25);
+  baseCol += mix(uThemeAccent, vec3(1.0), 0.55) * core * core * 0.20 * (1.0 + uPulse);
   float rings = 0.0;
   for (int i = 0; i < 4; i++) {
-    float t = (uTime + uWaves[i]) / 1.2;
+    float t = (uTime - uWaves[i]) / 1.45;
     if (t > 0.0 && t < 1.0) {
-      float r = t * 30.0;
-      rings += smoothstep(2.0, 0.0, abs(md - r)) * (1.0 - t) * (1.0 - t);
+      float r = 2.0 + t * 56.0;
+      float crest = smoothstep(3.0, 0.0, abs(md - r));
+      float wake = smoothstep(10.0, 0.0, r - md) * step(0.0, r - md) * 0.25;
+      rings += (crest + wake) * (1.0 - t) * (1.0 - t * 0.65);
     }
   }
-  col += vec3(0.55, 0.42, 0.95) * rings * 0.30;
-  outColor = vec4(themeShift(col), 1.0);
+  baseCol += mix(uThemeAccent, vec3(1.0, 0.90, 0.88), 0.45) * rings * 0.92;
+  outColor = vec4(baseCol, 1.0);
 }`;
 
   var DUST_VERT = `#version 300 es
@@ -1012,6 +1102,12 @@ void main() {
     var progressTarget = STATION_P[shape];
     var burst = 0;
     var springScale = 1;
+    var waveTimes = new Float32Array([-10, -10, -10, -10]);
+    var waveIdx = 0;
+    function triggerWave() {
+      waveTimes[waveIdx] = elapsed;
+      waveIdx = (waveIdx + 1) & 3;
+    }
 
     var pointerNDC = [0, 0];
     var mouseUV = [0.5, 0.5];
@@ -1093,7 +1189,7 @@ void main() {
     (function () {
       var r2 = mulberry32(777);
       var pal = [theme.PALETTE.PRIMARY, theme.PALETTE.SECONDARY, theme.PALETTE.TERTIARY, theme.PALETTE.DEEP, theme.PALETTE.WHITE];
-      var weights = [0.40, 0.26, 0.20, 0.12, 0.02];
+      var weights = [0.46, 0.22, 0.15, 0.13, 0.04];
       for (var i = 0; i < COUNT; i++) {
         texCoords[i * 2] = ((i % TEX) + 0.5) / TEX;
         texCoords[i * 2 + 1] = (Math.floor(i / TEX) + 0.5) / TEX;
@@ -1336,6 +1432,7 @@ void main() {
       progressTarget = STATION_P[shape];
       burst = 1;
       springScale = 0.2;
+      triggerWave();
       if (forward > 0) spawnEmbers();
       if (opts.onShape) opts.onShape(shape);
       if (reduced || paused) renderFrame(0);
@@ -1499,6 +1596,8 @@ void main() {
       gl.uniform3f(domeProg.u.uPlanetCenter, PLANET_CENTER[0], PLANET_CENTER[1], PLANET_CENTER[2]);
       gl.uniform1f(domeProg.u.uPlanetRadius, PLANET_RADIUS);
       gl.uniform1f(domeProg.u.uReveal, 0);
+      gl.uniform1f(domeProg.u.uPulse, effBurst);
+      gl.uniform3f(domeProg.u.uMarkWorld, 0, MARK_Y, 0);
       gl.uniform3f(domeProg.u.uThemeAccent, theme.ACCENT[0], theme.ACCENT[1], theme.ACCENT[2]);
       gl.bindVertexArray(fsVao);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1532,8 +1631,8 @@ void main() {
       gl.uniform2f(planetProg.u.uCam, camPos[0], camPos[2]);
       gl.uniform2f(planetProg.u.uMark, 0, 0);
       gl.uniform1f(planetProg.u.uTime, elapsed);
-      gl.uniform1f(planetProg.u.uPulse, 0);
-      gl.uniform1fv(planetProg.u.uWaves, new Float32Array([-10, -10, -10, -10]));
+      gl.uniform1f(planetProg.u.uPulse, effBurst);
+      gl.uniform1fv(planetProg.u.uWaves, waveTimes);
       gl.uniform1f(planetProg.u.uReveal, 0);
       gl.uniform3f(planetProg.u.uThemeAccent, theme.ACCENT[0], theme.ACCENT[1], theme.ACCENT[2]);
       gl.bindVertexArray(planetVao);
@@ -1567,6 +1666,8 @@ void main() {
       gl.uniform1f(partProg.u.centerGlowBoost, 0);
       gl.uniform1f(partProg.u.burstIntensity, effBurst);
       gl.uniform1f(partProg.u.uTime, elapsed);
+      gl.uniform1f(partProg.u.uOrganic, shape === 1 ? 0.0 : 1.0);
+      gl.uniform1f(partProg.u.uIsDrop, shape === 0 ? 1.0 : 0.0);
       gl.uniform3f(partProg.u.GLOW_COLOR_U, theme.GLOW_COLOR[0], theme.GLOW_COLOR[1], theme.GLOW_COLOR[2]);
       gl.uniform3f(partProg.u.CENTER_GLOW_COLOR_U, theme.CENTER_GLOW_COLOR[0], theme.CENTER_GLOW_COLOR[1], theme.CENTER_GLOW_COLOR[2]);
       gl.uniform1f(partProg.u.CENTER_GLOW_OPACITY_U, 0.10);
@@ -1578,6 +1679,7 @@ void main() {
       gl.uniform3f(partProg.u.rimColorCool, theme.RIM_COLOR_COOL[0], theme.RIM_COLOR_COOL[1], theme.RIM_COLOR_COOL[2]);
       gl.uniform3f(partProg.u.rimColorWarm, theme.RIM_COLOR_WARM[0], theme.RIM_COLOR_WARM[1], theme.RIM_COLOR_WARM[2]);
       gl.uniform3f(partProg.u.specColor, theme.SPEC_COLOR[0], theme.SPEC_COLOR[1], theme.SPEC_COLOR[2]);
+      gl.uniform3f(partProg.u.uAccent, theme.ACCENT[0], theme.ACCENT[1], theme.ACCENT[2]);
       gl.bindVertexArray(partVao);
       gl.drawArrays(gl.POINTS, 0, COUNT);
 
@@ -1633,6 +1735,7 @@ void main() {
     function onPointerDown() {
       if (!opts.interactive) return;
       burst = Math.max(burst, 1);
+      triggerWave();
       spawnEmbers();
       if (opts.onPulse) opts.onPulse('click');
       if (reduced) renderFrame(0);
@@ -1673,7 +1776,7 @@ void main() {
       setShape: function (idx) { setShape(idx, 1); },
       next: function () { setShape((shape + 1) % 5, 1); },
       prev: function () { setShape((shape + 4) % 5, 1); },
-      pulse: function () { burst = Math.max(burst, 1); spawnEmbers(); if (opts.onPulse) opts.onPulse('click'); },
+      pulse: function () { burst = Math.max(burst, 1); triggerWave(); spawnEmbers(); if (opts.onPulse) opts.onPulse('click'); },
       pause: function () { paused = true; },
       resume: function () { paused = false; last = 0; },
       togglePause: function () { paused = !paused; last = 0; if (!paused && !reduced && !raf) raf = global.requestAnimationFrame(tick); },
