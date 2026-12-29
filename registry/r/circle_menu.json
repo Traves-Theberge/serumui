@@ -1,6 +1,6 @@
 {
   "name": "circle_menu",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "navigation",
   "files": [
     "src/components/circle_menu.blood"

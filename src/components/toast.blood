@@ -1,8 +1,8 @@
-namespace serum.components
+namespace serumui.components
 
 pub fn toast<Msg>(
     mut v: ui.View<Msg>, key: str, title: str, detail: str, tone: BadgeTone,
-    p: serum.Palette, move action: Msg, action_label: str
+    p: serumui.Palette, move action: Msg, action_label: str
 ) {
     // shadcn/Sonner-style compact feedback card with a tone dot and optional action.
     let tone_color = match tone {

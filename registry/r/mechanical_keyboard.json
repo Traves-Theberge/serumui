@@ -1,6 +1,6 @@
 {
   "name": "mechanical_keyboard",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "keyboard",
   "files": [
     "src/components/mechanical_keyboard.blood"

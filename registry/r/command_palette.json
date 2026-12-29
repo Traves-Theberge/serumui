@@ -1,6 +1,6 @@
 {
   "name": "command_palette",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "overlays",
   "files": [
     "src/components/command.blood"

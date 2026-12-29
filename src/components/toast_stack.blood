@@ -1,7 +1,7 @@
 // Up to three layered toast cards with depth scale, opacity falloff, and crimson dots.
-namespace serum.components
+namespace serumui.components
 
-pub fn toast_stack<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], p: serum.Palette) {
+pub fn toast_stack<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], p: serumui.Palette) {
     let count = std.num.min(titles.len(), 3u64)
     if count == 0u64 { return }
 

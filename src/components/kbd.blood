@@ -1,7 +1,7 @@
 /// Monospace keycap chip with a subtle hairline border and bottom-edge shadow feel.
-namespace serum.components
+namespace serumui.components
 
-pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, label: str, p: serum.Palette) {
+pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, label: str, p: serumui.Palette) {
     let st = v.style(ui.Style {
         bg: .Some(p.sunken)
         border_w: p.border_w

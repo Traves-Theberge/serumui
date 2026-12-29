@@ -1,6 +1,6 @@
 {
   "name": "animated_accordion",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "navigation",
   "files": [
     "src/components/animated_accordion.blood"

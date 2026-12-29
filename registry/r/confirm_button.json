@@ -1,6 +1,6 @@
 {
   "name": "confirm_button",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "buttons",
   "files": [
     "src/components/button.blood"

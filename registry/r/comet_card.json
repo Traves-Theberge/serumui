@@ -1,6 +1,6 @@
 {
   "name": "comet_card",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/comet_card.blood"

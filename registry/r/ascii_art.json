@@ -1,6 +1,6 @@
 {
   "name": "ascii_art",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "display",
   "files": [
     "src/components/ascii_art.blood"

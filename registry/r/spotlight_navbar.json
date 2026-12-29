@@ -1,6 +1,6 @@
 {
   "name": "spotlight_navbar",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "navigation",
   "files": [
     "src/components/spotlight_navbar.blood"

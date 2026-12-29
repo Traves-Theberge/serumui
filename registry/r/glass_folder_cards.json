@@ -1,6 +1,6 @@
 {
   "name": "glass_folder_cards",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/glass_folder_cards.blood"

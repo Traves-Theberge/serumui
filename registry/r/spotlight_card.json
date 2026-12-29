@@ -1,6 +1,6 @@
 {
   "name": "spotlight_card",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/spotlight_card.blood"

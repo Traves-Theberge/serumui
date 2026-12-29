@@ -1,6 +1,6 @@
 {
   "name": "kbd",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "typography",
   "files": [
     "src/components/kbd.blood"

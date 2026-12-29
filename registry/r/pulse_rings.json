@@ -1,6 +1,6 @@
 {
   "name": "pulse_rings",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "feedback",
   "files": [
     "src/components/pulse_rings.blood"

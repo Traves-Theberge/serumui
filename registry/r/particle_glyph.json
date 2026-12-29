@@ -1,6 +1,6 @@
 {
   "name": "particle_glyph",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "particles",
   "files": [
     "src/components/particle_glyph.blood"

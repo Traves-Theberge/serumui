@@ -1,6 +1,6 @@
 {
   "name": "magic_card",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/magic_card.blood"

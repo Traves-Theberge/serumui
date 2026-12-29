@@ -1,7 +1,7 @@
 /// Crimson primary action with hover magnification and a spacer-separated arrow.
-namespace serum.components
+namespace serumui.components
 
-pub fn magnetic_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, hovered: bool, p: serum.Palette, move msg: Msg) {
+pub fn magnetic_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, hovered: bool, p: serumui.Palette, move msg: Msg) {
     let scale: f32 = if hovered { 1.045 } else { 1.0 }
     let gap: f32 = if hovered { 14.0 } else { 10.0 }
     let white = ui.Color.from_rgb(0xffffffu32, 1.0)

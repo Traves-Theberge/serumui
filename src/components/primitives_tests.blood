@@ -1,5 +1,5 @@
 /// Headless interaction tests for Serum primitives.
-namespace serum.components
+namespace serumui.components
 
 @derive(Copy, Eq) priv enum PrimTestMsg { Go, Arm, Confirm }
 @derive(Copy) priv struct PrimTestState {
@@ -8,7 +8,7 @@ namespace serum.components
 }
 
 test "button sends its message" {
-    let p = serum.palette(ui.tokens.Theme.Dark, serum.Pack.CrimsonNocturne)
+    let p = serumui.palette(ui.tokens.Theme.Dark, serumui.Pack.CrimsonNocturne)
     let w = ui.Scene.open<PrimTestMsg>(64, 320.0, 160.0)
     let sh = ui.FakeShell {}
     let _ = w.step_with(PrimTestState {}, mut sh, ui.OutlineText {}, |_s: PrimTestState, mut v: ui.View<PrimTestMsg>| {
@@ -29,7 +29,7 @@ test "button sends its message" {
 }
 
 test "disabled button sends no message" {
-    let p = serum.palette(ui.tokens.Theme.Dark, serum.Pack.CrimsonNocturne)
+    let p = serumui.palette(ui.tokens.Theme.Dark, serumui.Pack.CrimsonNocturne)
     let spec = ButtonSpec { disabled: true }
     let w = ui.Scene.open<PrimTestMsg>(64, 320.0, 160.0)
     let sh = ui.FakeShell {}
@@ -51,7 +51,7 @@ test "disabled button sends no message" {
 }
 
 test "confirm button arms then confirms" {
-    let p = serum.palette(ui.tokens.Theme.Dark, serum.Pack.CrimsonNocturne)
+    let p = serumui.palette(ui.tokens.Theme.Dark, serumui.Pack.CrimsonNocturne)
     let w = ui.Scene.open<PrimTestMsg>(64, 320.0, 160.0)
     let sh = ui.FakeShell {}
     let _ = w.step_with(PrimTestState {}, mut sh, ui.OutlineText {}, |_s: PrimTestState, mut v: ui.View<PrimTestMsg>| {
@@ -84,7 +84,7 @@ test "confirm button arms then confirms" {
 }
 
 test "all primitives render in a scene" {
-    let p = serum.palette(ui.tokens.Theme.Light, serum.Pack.ArterialLight)
+    let p = serumui.palette(ui.tokens.Theme.Light, serumui.Pack.ArterialLight)
     let w = ui.Scene.open<PrimTestMsg>(64, 640.0, 480.0)
     let sh = ui.FakeShell {}
     let _ = w.step_with(PrimTestState {}, mut sh, ui.OutlineText {}, |_s: PrimTestState, mut v: ui.View<PrimTestMsg>| {
@@ -104,7 +104,7 @@ test "all primitives render in a scene" {
 }
 
 test "ruler, progress, equaliser and skeleton clamp edge inputs" {
-    let p = serum.palette(ui.tokens.Theme.Dark, serum.Pack.HighContrast)
+    let p = serumui.palette(ui.tokens.Theme.Dark, serumui.Pack.HighContrast)
     let w = ui.Scene.open<PrimTestMsg>(64, 640.0, 480.0)
     let sh = ui.FakeShell {}
     let _ = w.step_with(PrimTestState {}, mut sh, ui.OutlineText {}, |_s: PrimTestState, mut v: ui.View<PrimTestMsg>| {

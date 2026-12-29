@@ -1,6 +1,6 @@
 {
   "name": "terminal_window",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "blocks",
   "files": [
     "src/components/terminal_window.blood"

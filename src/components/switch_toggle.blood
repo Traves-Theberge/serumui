@@ -1,8 +1,8 @@
 /// Capsule toggle with a spring-translated knob driven by a layout spacer.
-namespace serum.components
+namespace serumui.components
 
 pub fn switch_toggle<Msg>(
-    mut v: ui.View<Msg>, key: str, label: str, on: bool, p: serum.Palette, move msg: Msg
+    mut v: ui.View<Msg>, key: str, label: str, on: bool, p: serumui.Palette, move msg: Msg
 ) {
     let track_sid = v.style(ui.Style {
         bg: .Some(if on { p.accent } else { p.selected })

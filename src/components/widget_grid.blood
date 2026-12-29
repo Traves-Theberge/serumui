@@ -1,6 +1,6 @@
 // 21st.dev draggable widget grid: 2x2 observability metric tiles with one lifted tile offset by dx/dy
 // and an accent drop-slot indicator at its origin.
-namespace serum.components
+namespace serumui.components
 
 priv fn metric_for(i: u64) -> str {
     if i % 4u64 == 0u64 { return "12,482" }
@@ -10,7 +10,7 @@ priv fn metric_for(i: u64) -> str {
 }
 
 priv fn widget_tile_box<Msg>(
-    mut v: ui.View<Msg>, key: str, i: u64, label: str, is_drag: bool, p: serum.Palette
+    mut v: ui.View<Msg>, key: str, i: u64, label: str, is_drag: bool, p: serumui.Palette
 ) {
     let tile_sid = v.style(ui.Style {
         bg: .Some(p.surface)
@@ -50,7 +50,7 @@ priv fn widget_tile_box<Msg>(
 
 pub fn widget_grid<Msg>(
     mut v: ui.View<Msg>, key: str, labels: [str], dragged: u64,
-    dx: f32, dy: f32, p: serum.Palette
+    dx: f32, dy: f32, p: serumui.Palette
 ) {
     let count = std.num.min(labels.len(), 4u64)
     let ox: f32 = if std.f32.is_finite(dx) { std.num.clamp<f32>(dx, -64.0, 64.0) } else { 0.0 }

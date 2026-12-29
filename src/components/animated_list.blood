@@ -1,7 +1,7 @@
 // Fade-entering rows with crimson index dots, revealing up to `reveal` items.
-namespace serum.components
+namespace serumui.components
 
-pub fn animated_list<Msg>(mut v: ui.View<Msg>, key: str, items: [str], reveal: u64, p: serum.Palette) {
+pub fn animated_list<Msg>(mut v: ui.View<Msg>, key: str, items: [str], reveal: u64, p: serumui.Palette) {
     let count = std.num.min(reveal, items.len())
     if count == 0u64 { return }
     let row_sid = v.style(ui.Style {

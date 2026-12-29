@@ -1,7 +1,7 @@
 # Serum v0.4 — standout & specific-case components contract
 
 Reference-driven expansion: Aceternity UI, Magic UI, and 21st.dev showpieces. All files declare
-`namespace serum.components`, take `p: serum.Palette`, and use ONLY verified v0.0.23 API
+`namespace serumui.components`, take `p: serumui.Palette`, and use ONLY verified v0.0.23 API
 (`API-CONTRACT.md` + str API in `CONTRACT-V03.md`). No WebGL, CSS-3D, or shader dependencies —
 every effect is translated into native `pkg/ui` layout layers, `animate: true`, `scale`, `opacity`,
 `fade_enter: true`, and `v.stack` + `v.spacer`.
@@ -9,28 +9,28 @@ every effect is translated into native `pkg/ui` layout layers, `animate: true`, 
 ## Exact signatures (22 new → 68 total)
 
 ```blood
-pub fn tilt_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, tilt: u64, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
-pub fn ascii_art<Msg>(mut v: ui.View<Msg>, key: str, rows: [str], tick: u64, p: serum.Palette)
-pub fn cards_block<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], bodies: [str], p: serum.Palette)
-pub fn text_hover_effect<Msg>(mut v: ui.View<Msg>, key: str, text: str, hover_index: u64, p: serum.Palette)
-pub fn comet_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, tick: u64, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
-pub fn container_text_flip<Msg>(mut v: ui.View<Msg>, key: str, front: str, back: str, progress: f32, p: serum.Palette)
-pub fn draggable_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, dx: f32, dy: f32, p: serum.Palette)
-pub fn footer_four_grids<Msg>(mut v: ui.View<Msg>, key: str, brand: str, groups: [str], links: [str], p: serum.Palette)
-pub fn backlight<Msg>(mut v: ui.View<Msg>, key: str, label: str, intensity: f32, p: serum.Palette)
-pub fn dither_grid<Msg>(mut v: ui.View<Msg>, key: str, cols: u64, rows: u64, tick: u64, p: serum.Palette)
-pub fn particle_field<Msg>(mut v: ui.View<Msg>, key: str, count: u64, tick: u64, p: serum.Palette)
-pub fn magic_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, glow_x: f32, glow_y: f32, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
-pub fn glass_folder_cards<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)
-pub fn collapsible_sidebar<Msg>(mut v: ui.View<Msg>, key: str, items: [str], active: u64, expanded: bool, p: serum.Palette, pick: |u64| -> Msg)
-pub fn widget_grid<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], dragged: u64, dx: f32, dy: f32, p: serum.Palette)
-pub fn calendar_grid<Msg>(mut v: ui.View<Msg>, key: str, month: str, days: u64, selected: u64, p: serum.Palette, pick: |u64| -> Msg)
-pub fn folder_stack<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)
-pub fn border_beam<Msg>(mut v: ui.View<Msg>, key: str, title: str, phase: f32, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
-pub fn circle_menu<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)
-pub fn terminal_window<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette)
-pub fn code_diff<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette)
-pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, title: str, detail: str, p: serum.Palette, move action: Msg, action_label: str)
+pub fn tilt_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, tilt: u64, p: serumui.Palette, body: |mut ui.View<Msg>| -> ())
+pub fn ascii_art<Msg>(mut v: ui.View<Msg>, key: str, rows: [str], tick: u64, p: serumui.Palette)
+pub fn cards_block<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], bodies: [str], p: serumui.Palette)
+pub fn text_hover_effect<Msg>(mut v: ui.View<Msg>, key: str, text: str, hover_index: u64, p: serumui.Palette)
+pub fn comet_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, tick: u64, p: serumui.Palette, body: |mut ui.View<Msg>| -> ())
+pub fn container_text_flip<Msg>(mut v: ui.View<Msg>, key: str, front: str, back: str, progress: f32, p: serumui.Palette)
+pub fn draggable_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, dx: f32, dy: f32, p: serumui.Palette)
+pub fn footer_four_grids<Msg>(mut v: ui.View<Msg>, key: str, brand: str, groups: [str], links: [str], p: serumui.Palette)
+pub fn backlight<Msg>(mut v: ui.View<Msg>, key: str, label: str, intensity: f32, p: serumui.Palette)
+pub fn dither_grid<Msg>(mut v: ui.View<Msg>, key: str, cols: u64, rows: u64, tick: u64, p: serumui.Palette)
+pub fn particle_field<Msg>(mut v: ui.View<Msg>, key: str, count: u64, tick: u64, p: serumui.Palette)
+pub fn magic_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, glow_x: f32, glow_y: f32, p: serumui.Palette, body: |mut ui.View<Msg>| -> ())
+pub fn glass_folder_cards<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn collapsible_sidebar<Msg>(mut v: ui.View<Msg>, key: str, items: [str], active: u64, expanded: bool, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn widget_grid<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], dragged: u64, dx: f32, dy: f32, p: serumui.Palette)
+pub fn calendar_grid<Msg>(mut v: ui.View<Msg>, key: str, month: str, days: u64, selected: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn folder_stack<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn border_beam<Msg>(mut v: ui.View<Msg>, key: str, title: str, phase: f32, p: serumui.Palette, body: |mut ui.View<Msg>| -> ())
+pub fn circle_menu<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn terminal_window<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serumui.Palette)
+pub fn code_diff<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serumui.Palette)
+pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, title: str, detail: str, p: serumui.Palette, move action: Msg, action_label: str)
 ```
 
 ## Reference map & faithful semantics (rebuilt from real reference sources)

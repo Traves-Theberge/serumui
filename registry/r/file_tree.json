@@ -1,6 +1,6 @@
 {
   "name": "file_tree",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "navigation",
   "files": [
     "src/components/file_tree.blood"

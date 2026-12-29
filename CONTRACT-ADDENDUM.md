@@ -1,26 +1,26 @@
 # Serum v0.2 addendum — animated component contract
 
-All new files declare `namespace serum.components`, take `p: serum.Palette`, and use only the
+All new files declare `namespace serumui.components`, take `p: serumui.Palette`, and use only the
 verified v0.0.23 API in `API-CONTRACT.md`. Do not invent `ui.Style` / `ui.Color` / `v.*` symbols.
 Every component must be typed clean by `blood check` and pass `blood lint`.
 
 ## Signatures (exact — site, registry, and tests depend on these)
 
 ```blood
-pub fn magnetic_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, hovered: bool, p: serum.Palette, move msg: Msg)
-pub fn spotlight_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, lit: bool, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
-pub fn floating_dock<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)
-pub fn spotlight_navbar<Msg>(mut v: ui.View<Msg>, key: str, brand: str, labels: [str], active: u64, width: f32, p: serum.Palette, pick: |u64| -> Msg)
-pub fn marquee<Msg>(mut v: ui.View<Msg>, key: str, items: [str], phase: f32, width: f32, p: serum.Palette)
-pub fn number_ticker<Msg>(mut v: ui.View<Msg>, key: str, value: u64, label: str, p: serum.Palette)
-pub fn flip_words<Msg>(mut v: ui.View<Msg>, key: str, prefix: str, words: [str], index: u64, p: serum.Palette)
-pub fn glow_border<Msg>(mut v: ui.View<Msg>, key: str, title: str, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
-pub fn kinetic_loader<Msg>(mut v: ui.View<Msg>, key: str, label: str, tick: u64, p: serum.Palette)
-pub fn animated_accordion<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], details: [str], expanded: u64, p: serum.Palette, pick: |u64| -> Msg)
-pub fn switch_toggle<Msg>(mut v: ui.View<Msg>, key: str, label: str, on: bool, p: serum.Palette, move msg: Msg)
-pub fn ai_composer<Msg>(mut v: ui.View<Msg>, key: str, placeholder: str, model: str, ready: bool, p: serum.Palette, move send: Msg)
-pub fn file_tree<Msg>(mut v: ui.View<Msg>, key: str, paths: [str], selected: u64, p: serum.Palette, pick: |u64| -> Msg)
-pub fn code_block<Msg>(mut v: ui.View<Msg>, key: str, lang: str, lines: [str], p: serum.Palette, move copy: Msg)
+pub fn magnetic_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, hovered: bool, p: serumui.Palette, move msg: Msg)
+pub fn spotlight_card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, lit: bool, p: serumui.Palette, body: |mut ui.View<Msg>| -> ())
+pub fn floating_dock<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn spotlight_navbar<Msg>(mut v: ui.View<Msg>, key: str, brand: str, labels: [str], active: u64, width: f32, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn marquee<Msg>(mut v: ui.View<Msg>, key: str, items: [str], phase: f32, width: f32, p: serumui.Palette)
+pub fn number_ticker<Msg>(mut v: ui.View<Msg>, key: str, value: u64, label: str, p: serumui.Palette)
+pub fn flip_words<Msg>(mut v: ui.View<Msg>, key: str, prefix: str, words: [str], index: u64, p: serumui.Palette)
+pub fn glow_border<Msg>(mut v: ui.View<Msg>, key: str, title: str, p: serumui.Palette, body: |mut ui.View<Msg>| -> ())
+pub fn kinetic_loader<Msg>(mut v: ui.View<Msg>, key: str, label: str, tick: u64, p: serumui.Palette)
+pub fn animated_accordion<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], details: [str], expanded: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn switch_toggle<Msg>(mut v: ui.View<Msg>, key: str, label: str, on: bool, p: serumui.Palette, move msg: Msg)
+pub fn ai_composer<Msg>(mut v: ui.View<Msg>, key: str, placeholder: str, model: str, ready: bool, p: serumui.Palette, move send: Msg)
+pub fn file_tree<Msg>(mut v: ui.View<Msg>, key: str, paths: [str], selected: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn code_block<Msg>(mut v: ui.View<Msg>, key: str, lang: str, lines: [str], p: serumui.Palette, move copy: Msg)
 ```
 
 ## Inspiration & animation intent

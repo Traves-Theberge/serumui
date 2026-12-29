@@ -1,7 +1,7 @@
 // Aceternity TextHoverEffect native model: large display glyphs with faint outline-like
 // far characters and a rainbow-gradient spotlight reveal (scale, lift, opacity, hue)
 // around hover_index. When hover_index is out of range, an automatic center spotlight applies.
-namespace serum.components
+namespace serumui.components
 
 priv fn the_rainbow(t_in: f32) -> ui.Color {
     let t = std.num.clamp<f32>(t_in, 0.0, 1.0)
@@ -22,7 +22,7 @@ priv fn the_rainbow(t_in: f32) -> ui.Color {
 }
 
 pub fn text_hover_effect<Msg>(
-    mut v: ui.View<Msg>, key: str, text: str, hover_index: u64, p: serum.Palette
+    mut v: ui.View<Msg>, key: str, text: str, hover_index: u64, p: serumui.Palette
 ) {
     if text.is_empty() { return }
     let limit = std.num.min(text.len(), 192u64)

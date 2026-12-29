@@ -1,9 +1,9 @@
 // shadcn / Untitled UI empty state: dashed hairline frame, accent icon tile, title, detail and action CTA.
-namespace serum.components
+namespace serumui.components
 
 pub fn empty_state<Msg>(
     mut v: ui.View<Msg>, key: str, title: str, detail: str,
-    p: serum.Palette, move action: Msg, action_label: str
+    p: serumui.Palette, move action: Msg, action_label: str
 ) {
     let title_lbl = if title.is_empty() { "No projects yet" } else { title }
     let detail_lbl = if detail.is_empty() {
@@ -39,7 +39,7 @@ pub fn empty_state<Msg>(
         font: ui.Font.aligned(12.0, ui.FACE_REGULAR, .Center)
         color: .Some(p.muted)
     })
-    let action_sid = v.style(serum.pill_style(p, p.accent, p.bg))
+    let action_sid = v.style(serumui.pill_style(p, p.accent, p.bg))
 
     v.col(key, ui.Box {
         w: .Fill

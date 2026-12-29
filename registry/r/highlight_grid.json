@@ -1,6 +1,6 @@
 {
   "name": "highlight_grid",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "navigation",
   "files": [
     "src/components/highlight_grid.blood"

@@ -1,6 +1,6 @@
-namespace serum.components
+namespace serumui.components
 
-pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, values: [f32], w: f32, h: f32, p: serum.Palette) {
+pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, values: [f32], w: f32, h: f32, p: serumui.Palette) {
     // Future upgrade path: v.canvas(key, ui.Size { w, h }, |mut ctx| { ... }) once the
     // exact ui.canvas.Ctx stroke/line methods are pinned. Bounded 48-bar rendering uses
     // only verified v.rect / ui.Box API and never traps on empty or non-finite input.

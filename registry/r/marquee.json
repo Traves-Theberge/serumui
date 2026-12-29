@@ -1,6 +1,6 @@
 {
   "name": "marquee",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "display",
   "files": [
     "src/components/marquee.blood"

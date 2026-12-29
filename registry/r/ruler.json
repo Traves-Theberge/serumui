@@ -1,6 +1,6 @@
 {
   "name": "ruler",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "navigation",
   "files": [
     "src/components/ruler.blood"

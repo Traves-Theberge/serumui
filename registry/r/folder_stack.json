@@ -1,6 +1,6 @@
 {
   "name": "folder_stack",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/folder_stack.blood"

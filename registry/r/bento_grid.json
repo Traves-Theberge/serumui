@@ -1,6 +1,6 @@
 {
   "name": "bento_grid",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/bento_grid.blood"

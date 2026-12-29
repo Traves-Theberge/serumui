@@ -1,8 +1,8 @@
 // Aceternity ASCII Art native model: monospace luminance glyph grid with a
 // tick-driven typewriter/matrix reveal wave. Falls back to a built-in emblem when rows is empty.
-namespace serum.components
+namespace serumui.components
 
-priv fn ascii_render_rows<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], tick: u64, p: serum.Palette) {
+priv fn ascii_render_rows<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], tick: u64, p: serumui.Palette) {
     let n = std.num.min(lines.len(), 24u64)
     let wave_row = if n > 0u64 { tick % n } else { 0u64 }
     let mono_font = ui.Font { line_height: 11.5, letter_spacing: 0.0, ..ui.Font.sized(9.5, ui.FACE_TABULAR_MONO) }
@@ -89,7 +89,7 @@ priv fn ascii_render_rows<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], tick
     }
 }
 
-pub fn ascii_art<Msg>(mut v: ui.View<Msg>, key: str, rows: [str], tick: u64, p: serum.Palette) {
+pub fn ascii_art<Msg>(mut v: ui.View<Msg>, key: str, rows: [str], tick: u64, p: serumui.Palette) {
     if rows.len() > 0u64 {
         ascii_render_rows(mut v, key, rows, tick, p)
     } else {

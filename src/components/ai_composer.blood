@@ -1,9 +1,9 @@
 /// Raised prompt panel with a faint placeholder, model pill and ready-gated send action.
-namespace serum.components
+namespace serumui.components
 
 pub fn ai_composer<Msg>(
     mut v: ui.View<Msg>, key: str, placeholder: str, model: str, ready: bool,
-    p: serum.Palette, move send: Msg
+    p: serumui.Palette, move send: Msg
 ) {
     let panel_sid = v.style(ui.Style {
         bg: .Some(p.raised)

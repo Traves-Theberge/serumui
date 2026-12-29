@@ -1,6 +1,6 @@
 {
   "name": "number_ticker",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "display",
   "files": [
     "src/components/number_ticker.blood"

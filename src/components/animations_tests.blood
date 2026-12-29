@@ -1,5 +1,5 @@
 /// Headless interaction tests for the v0.2 animated Serum components.
-namespace serum.components
+namespace serumui.components
 
 @derive(Copy, Eq)
 priv enum AnimTestMsg {
@@ -14,8 +14,8 @@ priv struct AnimTestState {
     picked: u64 = 999u64
 }
 
-priv fn anim_palette() -> serum.Palette {
-    serum.palette(ui.tokens.Theme.Dark, serum.Pack.CrimsonNocturne)
+priv fn anim_palette() -> serumui.Palette {
+    serumui.palette(ui.tokens.Theme.Dark, serumui.Pack.CrimsonNocturne)
 }
 
 priv fn anim_on(mut s: AnimTestState, move msg: AnimTestMsg, move cmds: ui.Cmds<AnimTestMsg>) -> ui.Cmds<AnimTestMsg> {

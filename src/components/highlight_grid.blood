@@ -1,7 +1,7 @@
 // Clickable label grid with a sliding accent_soft plate behind the active cell.
-namespace serum.components
+namespace serumui.components
 
-pub fn highlight_grid<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg) {
+pub fn highlight_grid<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serumui.Palette, pick: |u64| -> Msg) {
     if labels.len() == 0u64 { return }
     let count = labels.len()
     let cols = if count <= 4u64 { count } else { 2u64 }

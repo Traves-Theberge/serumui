@@ -1,5 +1,5 @@
 // Aceternity Sidebar: width-animated icon rail + labels (60 <-> 220pt) and skeleton dashboard shell.
-namespace serum.components
+namespace serumui.components
 
 priv fn sidebar_glyph(s: str) -> str {
     if s.is_empty() { return "·" }
@@ -8,7 +8,7 @@ priv fn sidebar_glyph(s: str) -> str {
     s[0..end]
 }
 
-priv fn skel_card<Msg>(mut v: ui.View<Msg>, key: str, h: f32, p: serum.Palette, big: bool) {
+priv fn skel_card<Msg>(mut v: ui.View<Msg>, key: str, h: f32, p: serumui.Palette, big: bool) {
     let card_sid = v.style(ui.Style {
         bg: .Some(p.raised)
         border: .Some(p.border.with_alpha(0.55))
@@ -37,7 +37,7 @@ priv fn skel_card<Msg>(mut v: ui.View<Msg>, key: str, h: f32, p: serum.Palette, 
 
 pub fn collapsible_sidebar<Msg>(
     mut v: ui.View<Msg>, key: str, items: [str], active: u64, expanded: bool,
-    p: serum.Palette, pick: |u64| -> Msg
+    p: serumui.Palette, pick: |u64| -> Msg
 ) {
     let count = std.num.min(items.len(), 6u64)
     let side_w: f32 = if expanded { 210.0 } else { 58.0 }

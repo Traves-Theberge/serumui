@@ -1,6 +1,6 @@
 {
   "name": "tilt_card",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/tilt_card.blood"

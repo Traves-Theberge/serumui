@@ -1,7 +1,7 @@
 // macOS-style terminal window with traffic lights, centered mono title, prompt-colored lines and cursor.
-namespace serum.components
+namespace serumui.components
 
-pub fn terminal_window<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette) {
+pub fn terminal_window<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serumui.Palette) {
     let count = std.num.min(lines.len(), 24u64)
     let shell_sid = v.style(ui.Style {
         bg: .Some(p.sunken)

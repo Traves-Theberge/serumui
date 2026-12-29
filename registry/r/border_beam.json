@@ -1,6 +1,6 @@
 {
   "name": "border_beam",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/border_beam.blood"

@@ -1,7 +1,7 @@
 // Shared particle-world helpers: theme palette, deterministic shape samplers and
 // native canvas painters used by particle_scene and the five shape components.
 // All coordinates are normalized so each shape fits inside radius 0.66.
-namespace serum.particles
+namespace serumui.particles
 
 pub const SHAPE_COUNT: u64 = 5u64
 pub const SOLO_PARTICLES: u64 = 104u64
@@ -20,7 +20,7 @@ pub struct ParticlePalette {
 
 // Follows the active Serum palette: accent drives the flock, a violet companion
 // and a lavender highlight keep the luminous particle family readable on any pack.
-pub fn palette(p: serum.Palette) -> ParticlePalette {
+pub fn palette(p: serumui.Palette) -> ParticlePalette {
     let violet = ui.Color.srgb(0x9b, 0x6b, 0xff, 1.0)
     let lavender = ui.Color.srgb(0xd8, 0xb4, 0xff, 1.0)
     let warm_white = ui.Color.srgb(0xff, 0xf2, 0xf0, 1.0)

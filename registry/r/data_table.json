@@ -1,6 +1,6 @@
 {
   "name": "data_table",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "data",
   "files": [
     "src/components/datatable.blood"

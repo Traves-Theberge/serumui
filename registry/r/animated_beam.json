@@ -1,6 +1,6 @@
 {
   "name": "animated_beam",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "display",
   "files": [
     "src/components/animated_beam.blood"

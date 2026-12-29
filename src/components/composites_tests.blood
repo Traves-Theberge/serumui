@@ -1,4 +1,4 @@
-namespace serum.components
+namespace serumui.components
 
 @derive(Copy, Eq)
 priv enum TestMsg {
@@ -13,8 +13,8 @@ priv struct TestState {
     closed: bool = false
 }
 
-priv fn test_palette() -> serum.Palette {
-    serum.palette(ui.tokens.Theme.Dark, serum.Pack.CrimsonNocturne)
+priv fn test_palette() -> serumui.Palette {
+    serumui.palette(ui.tokens.Theme.Dark, serumui.Pack.CrimsonNocturne)
 }
 
 priv fn test_on(mut s: TestState, move msg: TestMsg, move cmds: ui.Cmds<TestMsg>) -> ui.Cmds<TestMsg> {
@@ -95,7 +95,7 @@ test "composite smoke renders KPI, sparkline, stepper, toast and sheet without t
 }
 
 test "composites survive empty inputs and out-of-range selection" {
-    let p = serum.palette(ui.tokens.Theme.Light, serum.Pack.ArterialLight)
+    let p = serumui.palette(ui.tokens.Theme.Light, serumui.Pack.ArterialLight)
     let w = ui.Scene.open<TestMsg>(64, 640.0, 480.0)
     let sh = ui.FakeShell {}
     let _ = w.step_with(TestState {}, mut sh, ui.OutlineText {}, |_s: TestState, mut v: ui.View<TestMsg>| {

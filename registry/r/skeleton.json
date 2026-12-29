@@ -1,6 +1,6 @@
 {
   "name": "skeleton",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "feedback",
   "files": [
     "src/components/progress.blood"

@@ -1,7 +1,7 @@
 /// Elevated capsule dock with a magnified active item and a crimson indicator dot.
-namespace serum.components
+namespace serumui.components
 
-pub fn floating_dock<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg) {
+pub fn floating_dock<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serumui.Palette, pick: |u64| -> Msg) {
     if labels.len() == 0u64 { return }
     let sel = std.num.min(active, labels.len() - 1u64)
     let dock_st = v.style(ui.Style {

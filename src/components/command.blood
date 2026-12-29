@@ -1,8 +1,8 @@
-namespace serum.components
+namespace serumui.components
 
 pub fn command_palette<Msg>(
     mut v: ui.View<Msg>, key: str, query: str, items: [str], selected: u64,
-    p: serum.Palette, pick: |u64| -> Msg, move close: Msg
+    p: serumui.Palette, pick: |u64| -> Msg, move close: Msg
 ) {
     // Modal ⌘K palette: dimmed scrim, elevated command panel, caller-owned text field echo.
     // The scrim owns `close`; Escape dismissal via v.key(ui.KeyIn.Escape, ui.Mods {}, move close)

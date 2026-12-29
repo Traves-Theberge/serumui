@@ -1,9 +1,9 @@
 /// Disclosure rows with +/- markers and a fade-entering detail panel with a crimson left accent.
-namespace serum.components
+namespace serumui.components
 
 pub fn animated_accordion<Msg>(
     mut v: ui.View<Msg>, key: str, titles: [str], details: [str], expanded: u64,
-    p: serum.Palette, pick: |u64| -> Msg
+    p: serumui.Palette, pick: |u64| -> Msg
 ) {
     let count = std.num.min(titles.len(), details.len())
     if count == 0u64 { return }

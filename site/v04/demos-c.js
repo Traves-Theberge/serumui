@@ -771,7 +771,7 @@
   const code_diff = {
     html() {
       const rows = [
-        { t: 'hunk', text: '@@ -14,10 +14,11 @@ pub fn focus_ring(p: serum.Palette, focus: bool) -> ui.Style' },
+        { t: 'hunk', text: '@@ -14,10 +14,11 @@ pub fn focus_ring(p: serumui.Palette, focus: bool) -> ui.Style' },
         { t: 'ctx', old: 14, nw: 14, code: '    let base = ui.Style {' },
         { t: 'del', old: 15, nw: '', code: '        border: .Some(p.border)' },
         { t: 'del', old: 16, nw: '', code: '        border_w: 1.0' },

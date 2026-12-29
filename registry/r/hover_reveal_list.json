@@ -1,6 +1,6 @@
 {
   "name": "hover_reveal_list",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "navigation",
   "files": [
     "src/components/hover_reveal_list.blood"

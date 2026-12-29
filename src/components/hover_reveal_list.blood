@@ -1,8 +1,8 @@
 // Clickable list rows paired with an elevated preview card and crimson hairline.
-namespace serum.components
+namespace serumui.components
 
 pub fn hover_reveal_list<Msg>(
-    mut v: ui.View<Msg>, key: str, items: [str], active: u64, p: serum.Palette,
+    mut v: ui.View<Msg>, key: str, items: [str], active: u64, p: serumui.Palette,
     pick: |u64| -> Msg
 ) {
     let count = items.len()

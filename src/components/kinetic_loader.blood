@@ -1,8 +1,8 @@
 /// Three staggered crimson bars with tick-driven opacity and spring-sized height.
-namespace serum.components
+namespace serumui.components
 
 pub fn kinetic_loader<Msg>(
-    mut v: ui.View<Msg>, key: str, label: str, tick: u64, p: serum.Palette
+    mut v: ui.View<Msg>, key: str, label: str, tick: u64, p: serumui.Palette
 ) {
     let label_sid = v.style(ui.Style {
         font: ui.Font.sized(12.0, ui.FACE_MEDIUM)

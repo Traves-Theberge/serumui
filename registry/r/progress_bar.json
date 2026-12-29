@@ -1,6 +1,6 @@
 {
   "name": "progress_bar",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "indicators",
   "files": [
     "src/components/progress.blood"

@@ -1,6 +1,6 @@
-namespace serum.components
+namespace serumui.components
 
-pub fn stepper<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], current: u64, p: serum.Palette) {
+pub fn stepper<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], current: u64, p: serumui.Palette) {
     // Horizontal step rail: completed and current circles in arterial crimson,
     // hairline connectors, tabular-mono step numbers.
     if labels.len() == 0u64 { return }

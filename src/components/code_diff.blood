@@ -1,7 +1,7 @@
 // GitHub-style diff card: file header with computed +/− badges, dual line-number gutters, ok/danger rows.
-namespace serum.components
+namespace serumui.components
 
-pub fn code_diff<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette) {
+pub fn code_diff<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serumui.Palette) {
     let count = std.num.min(lines.len(), 24u64)
     let ok_soft = ui.Color.over_srgb(p.surface, p.ok, 0.14)
     let danger_soft = ui.Color.over_srgb(p.surface, p.danger, 0.12)

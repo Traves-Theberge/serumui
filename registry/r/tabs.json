@@ -1,6 +1,6 @@
 {
   "name": "tabs",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "navigation",
   "files": [
     "src/components/tabs.blood"

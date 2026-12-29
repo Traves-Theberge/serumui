@@ -1,7 +1,7 @@
 /// Five-bar crimson equaliser meter with spring-sized heights.
-namespace serum.components
+namespace serumui.components
 
-pub fn equaliser<Msg>(mut v: ui.View<Msg>, key: str, levels: [f32; 5], p: serum.Palette) {
+pub fn equaliser<Msg>(mut v: ui.View<Msg>, key: str, levels: [f32; 5], p: serumui.Palette) {
     let max_h: f32 = 18.0
     let bar_w: f32 = 3.0
     v.row(key, ui.Box { w: .Hug, h: .Fixed { pt: max_h }, gap: 3.0, align: .End }, |mut v| {

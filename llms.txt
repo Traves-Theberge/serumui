@@ -1,15 +1,17 @@
 # SerumUI
 
-> SerumUI is a Blood-themed, copy-paste UI component library and registry for the Blood programming language (v0.0.25), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes 77 components, six Blood-family theme packs, a live web showcase (https://serumui.pages.dev), a native gallery app (`serum.gallery.main`), headless interaction tests, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
+> SerumUI is a Blood-themed, copy-paste UI component library and registry for the Blood programming language (v0.0.26), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes 77 components, six Blood-family theme packs, a live web showcase (https://serumui.pages.dev), a native gallery app (`serum.gallery.main`), headless interaction tests, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
 
 ## Install
 
 ```sh
 blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb
 blood pkg add motion
+blood pkg add ui.authority
+blood pkg add ui.tokens
 ```
 
-Copy component sources from `src/components/<name>.blood` plus `src/tokens.blood`, `src/theme.blood`, `src/motion.blood`, and `src/particles.blood` (shared particle helpers) into your project. Every component accepts `p: serum.Palette` from `serum.palette(theme, pack)`.
+Copy component sources from `src/components/<name>.blood` plus `src/tokens.blood`, `src/theme.blood`, `src/motion.blood`, and `src/particles.blood` (shared particle helpers) into your project. Every component accepts `p: serumui.Palette` from `serumui.palette(theme, pack)`.
 
 Run the gallery:
 
@@ -30,7 +32,7 @@ OpenAPI: `https://serumui.pages.dev/registry/openapi.json`
 Manifest pattern: `https://serumui.pages.dev/registry/r/{name}.json`
 Raw GitHub mirror: `https://raw.githubusercontent.com/rishabhx29/serumui/main/registry.json`
 
-> **Agents:** Fetch `https://serumui.pages.dev/llms-full.txt` first for exact source-derived `pub fn` signatures, a complete working `main.blood` starter, and Blood `v0.0.25` rules before writing code.
+> **Agents:** Fetch `https://serumui.pages.dev/llms-full.txt` first for exact source-derived `pub fn` signatures, a complete working `main.blood` starter, and Blood `v0.0.26` rules before writing code.
 
 Quick copy-paste install via Python (no extra deps):
 
@@ -38,7 +40,7 @@ Quick copy-paste install via Python (no extra deps):
 python3 registry/add.py --registry https://serumui.pages.dev --out ./src button tabs mechanical_keyboard
 ```
 
-Each manifest lists `name`, `namespace` (`serum.components`), `category`, `files`, `requires`, `inspiredBy`, `bloodFit` (`D` = maps directly to `pkg/ui`, `A` = adapted via `v.canvas` or springs), and `description`.
+Each manifest lists `name`, `namespace` (`serumui.components`), `category`, `files`, `requires`, `inspiredBy`, `bloodFit` (`D` = maps directly to `pkg/ui`, `A` = adapted via `v.canvas` or springs), and `description`.
 
 ## Components (77)
 
@@ -147,8 +149,8 @@ Each manifest lists `name`, `namespace` (`serum.components`), `category`, `files
 
 Anchored on the official `pkg/ui/tokens/theme.blood` OKLCH palette: dark accent `#e8605b`, light accent `#c52b30`, title `#dee2e7`, base `#080b0f`, link `#93baed`, ok `#7ccd8e`, warn `#e0ae57`, danger `#fb9890`. Hairlines are 1pt at `subtle.with_alpha(0.22)`; radii 6pt controls, 8pt cards, 10–12pt panels, `.Capsule` pills; 4pt spacing grid; control heights Sm 26 / Md 32 / Lg 40.
 
-`serum.Pack` variants: `CrimsonNocturne`, `ArterialLight`, `SlateLab`, `Ember`, `HighContrast`, `PlasmaNord`.
-Semantic `serum.Palette` roles: `bg`, `sunken`, `surface`, `raised`, `overlay`, `selected`, `border`, `subtle`, `text`, `muted`, `faint`, `accent`, `accent_soft`, `link`, `ok`, `warn`, `danger`, `border_w`.
+`serumui.Pack` variants: `CrimsonNocturne`, `ArterialLight`, `SlateLab`, `Ember`, `HighContrast`, `PlasmaNord`.
+Semantic `serumui.Palette` roles: `bg`, `sunken`, `surface`, `raised`, `overlay`, `selected`, `border`, `subtle`, `text`, `muted`, `faint`, `accent`, `accent_soft`, `link`, `ok`, `warn`, `danger`, `border_w`.
 
 Motion uses `pkg/motion` springs (`motion.SETTLE`, `motion.SNAP.enter`) and `v.spring_size()`; `v.canvas` stays under 256 strokes / 128 triangles.
 

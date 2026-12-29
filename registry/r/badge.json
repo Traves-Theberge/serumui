@@ -1,6 +1,6 @@
 {
   "name": "badge",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "badges",
   "files": [
     "src/components/badge.blood"

@@ -1,7 +1,7 @@
 // Crimson primary button with organic ink-blob layers shifting by phase and a pressed recoil.
-namespace serum.components
+namespace serumui.components
 
-pub fn liquid_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, phase: u64, pressed: bool, p: serum.Palette, move msg: Msg) {
+pub fn liquid_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, phase: u64, pressed: bool, p: serumui.Palette, move msg: Msg) {
     let step = phase % 4u64
     let shift_a = 2.0 + step.to_f32() * 4.0
     let shift_b = 2.0 + (3u64 - step).to_f32() * 4.0

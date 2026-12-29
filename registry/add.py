@@ -71,7 +71,10 @@ def main():
             out.write(read(rel))
         print("add   " + dest)
     print("\nNext: blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb")
-    print("      let p = serum.palette(ui.tokens.Theme.Dark, .CrimsonNocturne)")
+    print("      blood pkg add motion")
+    print("      blood pkg add ui.authority")
+    print("      blood pkg add ui.tokens")
+    print("      let p = serumui.palette(ui.tokens.Theme.Dark, .CrimsonNocturne)")
     return 0
 
 

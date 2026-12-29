@@ -1,10 +1,10 @@
 // 21st.dev glass calendar: vivid accent wallpaper, frosted glass card, month header, and a horizontal
 // strip of day pills centered around the selected day (not a month grid).
-namespace serum.components
+namespace serumui.components
 
 pub fn calendar_grid<Msg>(
     mut v: ui.View<Msg>, key: str, month: str, days: u64, selected: u64,
-    p: serum.Palette, pick: |u64| -> Msg
+    p: serumui.Palette, pick: |u64| -> Msg
 ) {
     let n: u64 = if days == 0u64 { 31u64 } else { std.num.min(days, 31u64) }
     let sel_day: u64 = if selected < 1u64 {

@@ -1,6 +1,6 @@
 {
   "name": "kinetic_loader",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "feedback",
   "files": [
     "src/components/kinetic_loader.blood"

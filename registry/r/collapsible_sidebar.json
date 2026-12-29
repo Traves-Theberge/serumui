@@ -1,6 +1,6 @@
 {
   "name": "collapsible_sidebar",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "blocks",
   "files": [
     "src/components/collapsible_sidebar.blood"

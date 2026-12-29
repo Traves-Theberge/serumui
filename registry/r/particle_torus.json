@@ -1,6 +1,6 @@
 {
   "name": "particle_torus",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "particles",
   "files": [
     "src/components/particle_torus.blood"

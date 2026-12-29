@@ -1,6 +1,6 @@
 {
   "name": "liquid_button",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "buttons",
   "files": [
     "src/components/liquid_button.blood"

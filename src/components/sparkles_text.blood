@@ -1,7 +1,7 @@
 // Semibold headline with three orbiting accent sparkles driven by tick % 4.
-namespace serum.components
+namespace serumui.components
 
-pub fn sparkles_text<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, p: serum.Palette) {
+pub fn sparkles_text<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, p: serumui.Palette) {
     let text_sid = v.style(ui.Style {
         font: ui.Font.sized(22.0, ui.FACE_SEMIBOLD)
         color: .Some(p.text)

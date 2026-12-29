@@ -1,6 +1,6 @@
 {
   "name": "typing_animation",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "display",
   "files": [
     "src/components/typing_animation.blood"

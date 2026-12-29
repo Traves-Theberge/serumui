@@ -12,7 +12,7 @@ If you need something not listed, compose it from `v.style`, `v.col/row/stack/sc
 
 ## 1. Language essentials
 
-- `namespace serum.components` at the top of each file.
+- `namespace serumui.components` at the top of each file.
 - `pub` on exported items/fields; `priv` on private.
 - `@derive(Copy)` / `@derive(Copy, Eq)` / `@derive(std.Show)` on enums/structs as needed.
 - `let x: u64 = 0`; `let mut` is **not** used — mutability goes at the call site: `f(mut v)`, `f(move msg)`.
@@ -34,10 +34,11 @@ If you need something not listed, compose it from `v.style`, `v.col/row/stack/sc
 
 ```blood
 Package {
-    name: "serum"
+    name: "serumui"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "motion", source: .Blood }
+        Dep { name: "ui.tokens", source: .Blood }
     ]
 }
 ```

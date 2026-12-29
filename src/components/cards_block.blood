@@ -1,6 +1,6 @@
 // Aceternity Cards blocks native model: scenic full-bleed canvas cards with
 // avatar header, bottom title/description over a darkened scrim, and hover lift.
-namespace serum.components
+namespace serumui.components
 
 priv fn cb_fill_quad(mut c: ui.canvas.Ctx, x0: f32, y0: f32, x1: f32, y1: f32, top_c: ui.Color, bot_c: ui.Color) {
     let p00 = ui.canvas.Pt.new(x0, y0)
@@ -68,7 +68,7 @@ priv fn cb_paint_scene(mut c: ui.canvas.Ctx, variant: u64, accent: ui.Color) {
 }
 
 pub fn cards_block<Msg>(
-    mut v: ui.View<Msg>, key: str, titles: [str], bodies: [str], p: serum.Palette
+    mut v: ui.View<Msg>, key: str, titles: [str], bodies: [str], p: serumui.Palette
 ) {
     let count = std.num.min(std.num.min(titles.len(), bodies.len()), 3u64)
     if count == 0u64 { return }

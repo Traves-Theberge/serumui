@@ -1,7 +1,7 @@
 /// Brand bar with a sliding choice plate and crimson underline, adapted from tabs.blood.
-namespace serum.components
+namespace serumui.components
 
-pub fn spotlight_navbar<Msg>(mut v: ui.View<Msg>, key: str, brand: str, labels: [str], active: u64, width: f32, p: serum.Palette, pick: |u64| -> Msg) {
+pub fn spotlight_navbar<Msg>(mut v: ui.View<Msg>, key: str, brand: str, labels: [str], active: u64, width: f32, p: serumui.Palette, pick: |u64| -> Msg) {
     if labels.len() == 0u64 { return }
     let w: f32 = if std.f32.is_finite(width) { std.num.max<f32>(4.0, width) } else { 4.0 }
     let count = labels.len()

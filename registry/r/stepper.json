@@ -1,6 +1,6 @@
 {
   "name": "stepper",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "navigation",
   "files": [
     "src/components/stepper.blood"

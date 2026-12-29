@@ -1,6 +1,6 @@
 {
   "name": "slide_to_confirm",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "inputs",
   "files": [
     "src/components/slide_to_confirm.blood"
