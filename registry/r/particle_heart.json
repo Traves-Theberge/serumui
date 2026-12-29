@@ -1,0 +1,14 @@
+{
+  "name": "particle_heart",
+  "namespace": "serum.components",
+  "category": "particles",
+  "files": [
+    "src/components/particle_heart.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "bloodFit": "A",
+  "description": "Particle heart-tree: a parametric heart canopy with a light interior fill over a sparse trunk and two branches, drifting gently in perspective."
+}

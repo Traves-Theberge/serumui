@@ -854,6 +854,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
   }
 
   const FEATURED_SHOWCASE = [
+    { slug: "particle_scene", span: "fc-12", sub: "The whole particle world: five flocking shapes, spring physics, pointer fluid scatter, heartbeat embers and orbit rings live in one canvas." },
     { slug: "mechanical_keyboard", span: "fc-12", sub: "Interactive 75% sculpted mechanical keyboard with Classic/Crimson/Dolch/Scarlet keycaps, physical typing sync, and switch audio." },
     { slug: "collapsible_sidebar", span: "fc-6", sub: "Hover-to-expand navigation rail (60px to 300px) with pin toggle." },
     { slug: "calendar_grid", span: "fc-6", sub: "Glassmorphic horizontal date strip with gliding active pill and events." },
@@ -1254,6 +1255,9 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
   function navHTML() {
     let h = `<div class="side-filter"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sideFilter" placeholder="Filter components" value="${esc(filter)}"></div>`;
     const f = filter.toLowerCase();
+    if (!f || "particle hero template".includes(f)) {
+      h += `<div class="nav-group"><div class="nav-title">Templates <span>1</span></div><button class="nav-item" data-h="#/templates">Particle Hero<span class="tag">T</span></button></div>`;
+    }
     const docs = Object.entries(S.docs).filter(([, d]) => !f || d.title.toLowerCase().includes(f));
     if (docs.length) {
       h += `<div class="nav-group"><div class="nav-title">Getting started <span>${docs.length}</span></div>`;
@@ -1653,7 +1657,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       const draw = () => { $("#cmenu", d).innerHTML = `<div class="cm-wrap">${labels.map((l,i)=>`<button class="cm-item ${i===active?"on":""}" data-i="${i}" style="--a:${i}">${l}</button>`).join("")}<div class="cm-core">◈</div></div>`; $$(".cm-item", d).forEach((b) => b.addEventListener("click", () => { active = +b.dataset.i; draw(); out("picked: " + labels[active]); })); };
       draw();
     } else if (slug === "terminal_window") {
-      const lines = ["$ blood pkg lock","ok: locked 8 dependencies","$ blood check","ok: check (69 components)","$ blood lint","ok: 0 errors, 1 advice"];
+      const lines = ["$ blood pkg lock","ok: locked 8 dependencies","$ blood check","ok: check (77 components)","$ blood lint","ok: 0 errors, 1 advice"];
       $("#termBody", d).innerHTML = lines.map((l) => `<div class="${l.startsWith("$") ? "pr" : ""}">${esc(l)}</div>`).join("");
     } else if (slug === "code_diff") {
       const lines = ["  pub fn palette(theme, pack)","-   let accent = 0xe8605b","+   let accent = ui.tokens.ink(.Accent)","    let border = p.border","-   border_w: 1.0","+   border_w: p.border_w"];
@@ -1750,6 +1754,45 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       <div class="pager">
         ${prev ? `<a href="#/components/${prev}"><div class="d">← Previous</div><div class="t">${S.components[prev].title}</div></a>` : "<div></div>"}
         ${next ? `<a class="next" href="#/components/${next}"><div class="d">Next →</div><div class="t">${S.components[next].title}</div></a>` : "<div></div>"}
+      </div>`;
+  }
+
+  function templatePageHTML() {
+    const totalCount = flatNames().length;
+    return `
+      <div class="crumb"><span>Templates</span><span>/</span><span class="on">Particle Hero</span></div>
+      <h1 class="page">Particle Hero</h1>
+      <p class="lead">A complete hero template built on <span class="mono">serum.components.particle_scene</span>: one particle flock morphs through five forms — glyph, cube, sphere, heart, torus — while the statement swaps per station.</p>
+      <div class="badges">
+        <span class="pill accent">T · Template</span>
+        <span class="pill">templates/particle-hero</span>
+        <span class="pill">${totalCount} components available</span>
+      </div>
+      <div class="ps-tpl-page-hero" id="tplHero"><div id="tplMount"></div></div>
+      <h2>What's inside</h2>
+      <div class="ps-tpl-facts">
+        <div class="ps-tpl-fact"><b>5 forms</b><span>Glyph, cube, sphere, heart-tree and torus targets sampled in unit space and rendered in perspective.</span></div>
+        <div class="ps-tpl-fact"><b>60 fps tick</b><span>Stations auto-advance every ~4.5 seconds with burst pulses, orbit rings and drifting embers.</span></div>
+        <div class="ps-tpl-fact"><b>1 component</b><span>Built on particle_scene — each shape also ships as its own standalone component.</span></div>
+      </div>
+      <div class="ps-tpl-files">
+        <div class="ps-tpl-file"><b>templates/particle-hero/main.blood</b> · hero state, tick loop and station controls</div>
+        <div class="ps-tpl-file"><b>templates/particle-hero/package.blood</b> · package manifest (ui + motion + serumui path dep)</div>
+        <div class="ps-tpl-file"><b>templates/particle-hero/README.md</b> · copy and run instructions</div>
+      </div>
+      <h2 id="installation">Use it</h2>
+      <div class="cmd-bar"><span class="prompt">$</span><code>python registry/add.py --registry . --out src particle_scene</code><button class="copy-btn" data-copy="python registry/add.py --registry . --out src particle_scene">Copy</button></div>
+      <p class="muted" style="font-size:12.5px;margin-top:10px">Then copy <span class="mono">templates/particle-hero/</span> into your project (its package depends on the SerumUI package via a relative path) and run <span class="mono">blood run serum.template.particle_hero.main</span>.</p>
+      <h2 id="source">Template source</h2>
+      <div class="code-wrap"><div class="code-head"><span>templates/particle-hero/main.blood</span><span class="grow"></span><button class="copy-btn" id="copyTplSource">Copy</button></div><pre class="code-lines" id="tplSource"><span class="ln">Loading template source…</span></pre></div>
+      <h2>Components used</h2>
+      <div class="badges">
+        <a class="pill accent" href="#/components/particle_scene">particle_scene</a>
+        <a class="pill" href="#/components/particle_glyph">particle_glyph</a>
+        <a class="pill" href="#/components/particle_cube">particle_cube</a>
+        <a class="pill" href="#/components/particle_sphere">particle_sphere</a>
+        <a class="pill" href="#/components/particle_heart">particle_heart</a>
+        <a class="pill" href="#/components/particle_torus">particle_torus</a>
       </div>`;
   }
 
@@ -1854,6 +1897,7 @@ ${flatNames().join(" · ")}</pre></div>
   }
 
   function tocHTML(route) {
+    if (route.type === "templates") return `<div class="toc-title">On this page</div><a data-to="tplHero">Live preview</a><a data-to="installation">Use it</a><a data-to="source">Template source</a>`;
     if (route.type === "featured") return `<div class="toc-title">Featured</div>${FEATURED_SHOWCASE.map((item) => `<a data-to="feat-${item.slug}">${S.components[item.slug]?.title || item.slug}</a>`).join("")}`;
     if (route.type === "component") return `<div class="toc-title">On this page</div><a data-to="viewTabs">Preview</a><a data-to="installation">Installation</a><a data-to="usage">Usage</a><a data-to="props">Signature &amp; parameters</a>`;
     if (route.type === "docs" && route.id === "theming") return `<div class="toc-title">On this page</div><a data-to="theme-packs">Theme packs</a><a data-to="blood-code">In your Blood code</a><a data-to="token-ref">Token reference</a>`;
@@ -1862,6 +1906,7 @@ ${flatNames().join(" · ")}</pre></div>
 
   function parseRoute() {
     const h = location.hash || "#/";
+    if (h === "#/templates" || h === "#/templates/" || h === "#/templates/particle-hero") return { type: "templates" };
     if (h === "#/components" || h === "#/components/" || h === "#/components/featured") return { type: "featured" };
     let m = h.match(/^#\/components\/([a-z_]+)$/);
     if (m && S.components[m[1]]) return { type: "component", slug: m[1] };
@@ -1880,6 +1925,7 @@ ${flatNames().join(" · ")}</pre></div>
     if (homeCleanup) { homeCleanup(); homeCleanup = null; }
 
     if (isHome) view.innerHTML = homeHTML();
+    else if (route.type === "templates") view.innerHTML = templatePageHTML();
     else if (route.type === "featured") view.innerHTML = featuredPageHTML();
     else if (route.type === "docs") view.innerHTML = docsHTML(route.id);
     else view.innerHTML = componentHTML(route.slug);
@@ -1894,6 +1940,7 @@ ${flatNames().join(" · ")}</pre></div>
       const k = a.dataset.k;
       const on = (route.type === "home" && k === "home")
         || ((route.type === "component" || route.type === "featured") && k === "components")
+        || (route.type === "templates" && k === "templates")
         || (route.type === "docs" && route.id === "theming" && k === "theming")
         || (route.type === "docs" && route.id === "registry" && k === "registry")
         || (route.type === "docs" && route.id !== "theming" && route.id !== "registry" && k === "docs");
@@ -1906,6 +1953,16 @@ ${flatNames().join(" · ")}</pre></div>
       bindHome(view);
     } else if (route.type === "featured") {
       demoCleanup = mountFeaturedDemos(view);
+    } else if (route.type === "templates") {
+      const holder = $("#tplMount");
+      if (holder && window.V04_DEMOS && window.V04_DEMOS.particle_hero_template) {
+        holder.innerHTML = window.V04_DEMOS.particle_hero_template.html();
+        const root = holder.firstElementChild;
+        const cleanup = window.V04_DEMOS.particle_hero_template.mount(root, () => {});
+        if (typeof cleanup === "function") demoCleanup = cleanup;
+      }
+      fetch("../templates/particle-hero/main.blood").then((r) => r.text()).then((t) => { const el = $("#tplSource"); if (el) el.innerHTML = highlight(t); }).catch(() => { const el = $("#tplSource"); if (el) el.textContent = "Source unavailable (open via local HTTP server)."; });
+      $("#copyTplSource")?.addEventListener("click", (e) => fetch("../templates/particle-hero/main.blood").then((r) => r.text()).then((t) => toastCopy(e.currentTarget, t)));
     } else if (route.type === "component") {
       $$("#viewTabs button").forEach((b) => b.addEventListener("click", () => { codeMode = b.dataset.m === "code"; render(); }));
       if (codeMode) {
@@ -1942,6 +1999,7 @@ ${flatNames().join(" · ")}</pre></div>
 
   function searchItems() {
     return [
+      { title: "Particle Hero", sub: "Templates", h: "#/templates" },
       ...Object.entries(S.docs).map(([id, d]) => ({ title: d.title, sub: d.group, h: "#/docs/" + id })),
       ...flatNames().map((slug) => ({ title: S.components[slug].title, sub: "Components · " + S.components[slug].category, h: "#/components/" + slug }))
     ];

@@ -1,0 +1,347 @@
+// Shared particle-world helpers: theme palette, deterministic shape samplers and
+// native canvas painters used by particle_scene and the five shape components.
+// All coordinates are normalized so each shape fits inside radius 0.66.
+namespace serum.particles
+
+pub const SHAPE_COUNT: u64 = 5u64
+pub const SOLO_PARTICLES: u64 = 104u64
+pub const SCENE_PARTICLES: u64 = 128u64
+pub const SOLO_EMBERS: u64 = 8u64
+pub const SCENE_EMBERS: u64 = 14u64
+
+pub struct ParticlePalette {
+    pub core: ui.Color
+    pub primary: ui.Color
+    pub secondary: ui.Color
+    pub tertiary: ui.Color
+    pub deep: ui.Color
+    pub glow: ui.Color
+}
+
+// Follows the active Serum palette: accent drives the flock, a violet companion
+// and a lavender highlight keep the luminous particle family readable on any pack.
+pub fn palette(p: serum.Palette) -> ParticlePalette {
+    let violet = ui.Color.srgb(0x9b, 0x6b, 0xff, 1.0)
+    let lavender = ui.Color.srgb(0xd8, 0xb4, 0xff, 1.0)
+    let warm_white = ui.Color.srgb(0xff, 0xf2, 0xf0, 1.0)
+    let primary = p.accent
+    let secondary = ui.Color.mix_srgb(violet, p.accent, 0.30)
+    let tertiary = ui.Color.mix_srgb(lavender, p.accent, 0.30)
+    let core = ui.Color.mix_srgb(warm_white, p.accent, 0.18)
+    let deep = ui.Color.mix_srgb(p.accent, p.bg, 0.52)
+    let glow = ui.Color.mix_srgb(p.accent, violet, 0.42)
+    ParticlePalette { core, primary, secondary, tertiary, deep, glow }
+}
+
+pub fn c01(x: f32) -> f32 {
+    if std.f32.is_finite(x) { std.num.clamp<f32>(x, 0.0, 1.0) } else { 0.0 }
+}
+
+pub fn shape_index(shape: u64) -> u64 {
+    shape % SHAPE_COUNT
+}
+
+pub fn shape_label(shape: u64) -> str {
+    let s = shape_index(shape)
+    if s == 0u64 { "GLYPH" } else if s == 1u64 { "CUBE" } else if s == 2u64 { "SPHERE" } else if s == 3u64 { "HEART" } else { "TORUS" }
+}
+
+// Frame counter to seconds: 60 ticks per second, wrapped so long sessions stay precise.
+pub fn tick_time(tick: u64) -> f32 {
+    (tick % 36000u64).to_f32() * 0.0166667
+}
+
+// Deterministic hash in [0, 1) from a float seed.
+priv fn h1(x: f32) -> f32 {
+    let s = std.f32.sin(x * 12.9898 + 4.1414) * 43758.5453
+    let f = s - std.f32.floor(s)
+    if std.f32.is_finite(f) { f } else { 0.5 }
+}
+
+// ---------- shape samplers (unit space, max radius ~0.66) ----------
+
+pub fn sample_shape(shape: u64, i: u64, n: u64) -> (f32, f32, f32) {
+    let s = shape_index(shape)
+    if s == 0u64 { sample_glyph(i, n) }
+    else if s == 1u64 { sample_cube(i, n) }
+    else if s == 2u64 { sample_sphere(i, n) }
+    else if s == 3u64 { sample_heart(i, n) }
+    else { sample_torus(i, n) }
+}
+
+// Glyph: ring band with a tilted slash (the Ø mark).
+pub fn sample_glyph(i: u64, n: u64) -> (f32, f32, f32) {
+    let fi = i.to_f32()
+    let r = h1(fi * 1.37 + 0.2)
+    if r < 0.32 {
+        let t = (h1(fi * 2.13 + 0.5) * 2.0 - 1.0) * 0.74
+        let x = std.f32.sin(1.18682) * t
+        let y = std.f32.cos(1.18682) * t
+        let jx = (h1(fi * 3.71 + 0.9) - 0.5) * 0.07
+        let jy = (h1(fi * 4.19 + 0.1) - 0.5) * 0.07
+        let z = (h1(fi * 5.7 + 0.3) - 0.5) * 0.26
+        (x + jx, y + jy, z)
+    } else {
+        let t = std.f32.fract((i.to_f32() * 0.6180339887 + 0.31)) * std.f32.TAU
+        let band = 0.50 + (h1(fi * 2.71 + 0.7) - 0.5) * 0.22 * (0.7 + 0.6 * h1(fi * 3.3 + 0.2))
+        let x = std.f32.cos(t) * band
+        let y = std.f32.sin(t) * band
+        let z = (h1(fi * 5.3 + 0.4) - 0.5) * 0.40
+        (x, y, z)
+    }
+}
+
+// Cube: points on six faces with a slight rounding toward the sphere.
+pub fn sample_cube(i: u64, n: u64) -> (f32, f32, f32) {
+    let fi = i.to_f32()
+    let s: f32 = 0.62
+    let face = (h1(fi * 1.37 + 0.11) * 6.0).to_u64() % 6u64
+    let a = (h1(fi * 2.13 + 0.3) * 2.0 - 1.0) * s
+    let b = (h1(fi * 3.71 + 0.7) * 2.0 - 1.0) * s
+    let x = if face % 3u64 == 2u64 { if face == 2u64 { s } else { -s } } else { a }
+    let y = if face % 3u64 == 1u64 { if face == 1u64 { s } else { -s } } else if face % 3u64 == 2u64 { a } else { b }
+    let z = if face % 3u64 == 0u64 { if face == 0u64 { s } else { -s } } else { b }
+    let len = std.f32.sqrt(x * x + y * y + z * z)
+    let inv = if len > 0.001 { 1.0 / len } else { 0.0 }
+    let target = s * 1.12
+    let rx = x + (x * inv * target - x) * 0.22
+    let ry = y + (y * inv * target - y) * 0.22
+    let rz = z + (z * inv * target - z) * 0.22
+    (rx * 0.60, ry * 0.60, rz * 0.60)
+}
+
+// Sphere: Fibonacci lattice for even coverage.
+pub fn sample_sphere(i: u64, n: u64) -> (f32, f32, f32) {
+    let nn = std.num.max(n, 1u64).to_f32()
+    let fi = i.to_f32()
+    let z = 1.0 - 2.0 * ((fi + 0.5) / nn)
+    let rad = std.f32.sqrt(std.num.max<f32>(0.0, 1.0 - z * z))
+    let theta = fi * 2.39996323
+    let r = 0.63 * (0.985 + 0.03 * h1(fi * 3.3 + 0.7))
+    (r * rad * std.f32.cos(theta), r * z, r * rad * std.f32.sin(theta))
+}
+
+// Heart-tree: wide parametric heart canopy on a sparse trunk and two branches.
+pub fn sample_heart(i: u64, n: u64) -> (f32, f32, f32) {
+    let fi = i.to_f32()
+    let r = h1(fi * 1.37 + 0.5)
+    let scale: f32 = 0.62
+    let lift: f32 = 0.12
+    if r < 0.16 {
+        let t = h1(fi * 2.71 + 0.3)
+        if t < 0.78 {
+            let x = (h1(fi * 3.3 + 0.1) - 0.5) * 0.07
+            let y = -0.62 + t * 0.50
+            let z = (h1(fi * 4.1 + 0.2) - 0.5) * 0.07
+            (x, y, z)
+        } else {
+            let side = if h1(fi * 5.3 + 0.7) < 0.5 { -1.0 } else { 1.0 }
+            let s2 = h1(fi * 6.1 + 0.4)
+            let x = side * (0.10 + s2 * 0.30)
+            let y = -0.28 + s2 * 0.28
+            let z = (h1(fi * 7.7 + 0.8) - 0.5) * 0.06
+            (x, y, z)
+        }
+    } else {
+        if r < 0.68 {
+            let t = std.f32.fract(fi * 0.6180339887 + 0.17) * std.f32.TAU
+            let hx = 16.0 * std.f32.pow(std.f32.sin(t), 3.0) / 17.0
+            let hy = (13.0 * std.f32.cos(t) - 5.0 * std.f32.cos(2.0 * t) - 2.0 * std.f32.cos(3.0 * t) - std.f32.cos(4.0 * t)) / 17.0
+            let j = 0.96 + 0.08 * h1(fi * 3.9 + 0.6)
+            (hx * scale * j, hy * scale * j + lift, (h1(fi * 4.3 + 0.2) - 0.5) * 0.14)
+        } else {
+            let f = std.f32.sqrt(std.f32.fract(fi * 0.7548776662 + 0.23))
+            let t = std.f32.fract(fi * 0.5698402910 + 0.61) * std.f32.TAU
+            let hx = 16.0 * std.f32.pow(std.f32.sin(t), 3.0) / 17.0
+            let hy = (13.0 * std.f32.cos(t) - 5.0 * std.f32.cos(2.0 * t) - 2.0 * std.f32.cos(3.0 * t) - std.f32.cos(4.0 * t)) / 17.0
+            (hx * scale * f * 0.92, hy * scale * f * 0.92 + lift, (h1(fi * 4.7 + 0.9) - 0.5) * 0.26)
+        }
+    }
+}
+
+// Torus: ring of radius 0.9 with tube radius 0.3.
+pub fn sample_torus(i: u64, n: u64) -> (f32, f32, f32) {
+    let fi = i.to_f32()
+    let u = fi * 2.39996323
+    let v = std.f32.fract(fi * 0.7548776662 + 0.13) * std.f32.TAU
+    let rr = 0.30 * (0.94 + 0.12 * h1(fi * 3.9 + 0.4))
+    let ring = 0.90 + rr * std.f32.cos(v)
+    let x = ring * std.f32.cos(u)
+    let y = ring * std.f32.sin(u) * 0.98
+    let z = rr * std.f32.sin(v)
+    (x * 0.55, y * 0.55, z * 0.55)
+}
+
+// ---------- canvas painters ----------
+
+// Soft radial glow fan (12 triangles): bright translucent centre fading to the rim.
+pub fn paint_glow(mut c: ui.canvas.Ctx, cx: f32, cy: f32, radius: f32, pal: ParticlePalette, burst: f32) {
+    let b = c01(burst)
+    let r = std.num.max<f32>(radius, 1.0) * (1.0 + 0.10 * b)
+    let inner = pal.glow.with_alpha(0.14 + 0.16 * b)
+    let rim = pal.glow.with_alpha(0.0)
+    for i in 0..12u64 {
+        let a0 = i.to_f32() * 0.5235988
+        let a1 = (i + 1u64).to_f32() * 0.5235988
+        c.tri(
+            ui.canvas.Pt.new(cx, cy),
+            ui.canvas.Pt.new(cx + std.f32.cos(a0) * r, cy + std.f32.sin(a0) * r),
+            ui.canvas.Pt.new(cx + std.f32.cos(a1) * r, cy + std.f32.sin(a1) * r),
+            inner, rim, rim, 0u32
+        )
+    }
+}
+
+// Faint orbit rings plus two travelling arc segments.
+pub fn paint_orbits(mut c: ui.canvas.Ctx, cx: f32, cy: f32, radius: f32, t: f32, phase: f32, pal: ParticlePalette) {
+    c.arc(ui.canvas.Pt.new(cx, cy), radius * 1.24, 0.0, std.f32.TAU,
+        ui.canvas.StrokeStyle { width: 1.0, ink: pal.primary.with_alpha(0.16) })
+    c.arc(ui.canvas.Pt.new(cx, cy), radius * 1.46, 0.0, std.f32.TAU,
+        ui.canvas.StrokeStyle { width: 1.0, ink: pal.secondary.with_alpha(0.10) })
+    let a0 = t * 0.55 + phase * std.f32.TAU
+    c.arc(ui.canvas.Pt.new(cx, cy), radius * 1.24, a0, a0 + 0.9,
+        ui.canvas.StrokeStyle { width: 1.5, ink: pal.core.with_alpha(0.55) })
+    let a1 = -t * 0.42 + 1.2
+    c.arc(ui.canvas.Pt.new(cx, cy), radius * 1.46, a1, a1 + 0.55,
+        ui.canvas.StrokeStyle { width: 1.2, ink: pal.tertiary.with_alpha(0.35) })
+}
+
+// Particle flock: one tiny triangle per particle, rotated, tilted and perspective-scaled.
+// `from..to` lets callers split the flock across two canvases to stay within the 128-triangle budget.
+pub fn paint_particles(
+    mut c: ui.canvas.Ctx, shape: u64, cx: f32, cy: f32, radius: f32,
+    t: f32, burst: f32, pal: ParticlePalette, total: u64, from: u64, to: u64
+) {
+    let s = shape_index(shape)
+    let b = c01(burst)
+    let rot = if s == 0u64 { std.f32.sin(t * 0.55) * 0.26 }
+        else if s == 1u64 { t * 0.55 + 0.3 }
+        else if s == 2u64 { t * 0.32 }
+        else if s == 3u64 { std.f32.sin(t * 0.50) * 0.22 }
+        else { t * 0.42 }
+    let cr = std.f32.cos(rot)
+    let sr = std.f32.sin(rot)
+    let tilt = if s == 4u64 { 0.58 } else if s == 1u64 { 0.34 } else { 0.0 }
+    let ct = std.f32.cos(tilt)
+    let st = std.f32.sin(tilt)
+    let scale = radius / 0.66
+    let nn = std.num.max(total, 1u64)
+    let hi = std.num.min(to, nn)
+    let lo = std.num.min(from, hi)
+    for i in lo..hi {
+        let (x0, y0, z0) = sample_shape(s, i, nn)
+        let pulse = 1.0 + b * 0.14
+        let x1 = x0 * pulse
+        let y1 = y0 * pulse
+        let z1 = z0 * pulse
+        let xr = x1 * cr + z1 * sr
+        let zr = -x1 * sr + z1 * cr
+        let yr = y1 * ct - zr * st
+        let zr2 = y1 * st + zr * ct
+        let fi = i.to_f32()
+        let jx = (h1(fi * 1.91 + t * 0.7) - 0.5) * 2.4
+        let jy = (h1(fi * 2.37 + t * 0.6 + 3.1) - 0.5) * 2.4
+        let persp = 1.0 / (1.0 + zr2 * 0.26)
+        let px = cx + xr * scale * persp + jx * persp
+        let py = cy - yr * scale * persp + jy * persp
+        let depth = c01(0.5 - zr2 * 0.8)
+        let base = 1.5 + 1.25 * h1(fi * 0.77 + 0.4)
+        let size = base * persp * (0.9 + 0.25 * b)
+        let pick = h1(fi * 0.618 + 0.123)
+        let col = if pick < 0.40 { pal.primary }
+            else if pick < 0.66 { pal.secondary }
+            else if pick < 0.86 { pal.tertiary }
+            else if pick < 0.98 { pal.deep }
+            else { pal.core }
+        let alpha = c01((0.32 + 0.56 * depth) * (0.74 + 0.26 * b) + 0.10)
+        let ink = ui.Color.mix_srgb(col, pal.core, 0.10 + 0.30 * b).with_alpha(alpha)
+        c.tri_solid(
+            ui.canvas.Pt.new(px, py - size * 1.15),
+            ui.canvas.Pt.new(px + size, py + size * 0.72),
+            ui.canvas.Pt.new(px - size * 0.82, py + size * 0.52),
+            ink, 0u32
+        )
+    }
+}
+
+// Drifting embers spawned from the shape surface; deterministic in time.
+pub fn paint_embers(
+    mut c: ui.canvas.Ctx, shape: u64, cx: f32, cy: f32, radius: f32,
+    t: f32, burst: f32, pal: ParticlePalette, count: u64
+) {
+    let s = shape_index(shape)
+    let b = c01(burst)
+    let scale = radius / 0.66
+    let n = std.num.min(count, 20u64)
+    for k in 0..n {
+        let fk = k.to_f32()
+        let seed = h1(fk * 2.77 + 0.3)
+        let age = std.f32.fract(t * 0.34 + h1(fk * 1.31 + 0.7))
+        let idx = (seed * 200.0).to_u64()
+        let (x0, y0, z0) = sample_shape(s, idx, 200u64)
+        let len = std.num.max<f32>(0.05, std.f32.sqrt(x0 * x0 + y0 * y0 + z0 * z0))
+        let sp = 0.75 + 0.95 * h1(fk * 3.1 + 0.2)
+        let travel = age * sp * 1.55 * (1.0 - age * 0.45)
+        let ang = age * 5.2 + fk * 1.7
+        let swirl = (1.0 - age) * 0.16
+        let rx = x0 + (x0 / len) * travel + std.f32.sin(ang) * swirl
+        let ry = y0 + (y0 / len) * travel + age * 0.34 + std.f32.cos(ang) * swirl * 0.7
+        let rz = z0 + (z0 / len) * travel
+        let persp = 1.0 / (1.0 + rz * 0.22)
+        let px = cx + rx * scale * persp
+        let py = cy - ry * scale * persp
+        let fade = std.f32.sin(std.f32.PI * age)
+        let alpha = c01(fade * (0.55 + 0.30 * b))
+        let size = (1.2 + 1.5 * h1(fk * 4.1 + 0.5)) * (1.0 - age * 0.5) * (1.0 + 0.4 * b)
+        let ink = ui.Color.mix_srgb(pal.tertiary, pal.core, c01(age * 0.8 + 0.1)).with_alpha(alpha)
+        c.tri_solid(
+            ui.canvas.Pt.new(px, py - size * 1.3),
+            ui.canvas.Pt.new(px + size, py + size * 0.8),
+            ui.canvas.Pt.new(px - size * 0.85, py + size * 0.6),
+            ink, 0u32
+        )
+    }
+}
+
+// Energy pulse rings while burst is active plus a phase progress ring.
+pub fn paint_pulse(mut c: ui.canvas.Ctx, cx: f32, cy: f32, radius: f32, phase: f32, burst: f32, pal: ParticlePalette) {
+    let b = c01(burst)
+    let ph = c01(phase)
+    if b > 0.02 {
+        c.arc(ui.canvas.Pt.new(cx, cy), radius * (1.05 + 0.35 * (1.0 - b)), 0.0, std.f32.TAU,
+            ui.canvas.StrokeStyle { width: 1.6, ink: pal.core.with_alpha(0.42 * b) })
+        c.arc(ui.canvas.Pt.new(cx, cy), radius * (1.18 + 0.25 * (1.0 - b)), 0.0, std.f32.TAU,
+            ui.canvas.StrokeStyle { width: 1.0, ink: pal.primary.with_alpha(0.22 * b) })
+    }
+    c.ring(ui.canvas.Pt.new(cx, cy), radius * 1.62, -1.5708, -1.5708 + std.f32.TAU, ph,
+        ui.canvas.StrokeStyle { width: 1.4, ink: pal.primary.with_alpha(0.5) })
+}
+
+// Scene backdrop: violet nebula wash up top, horizon glow band and twinkling specks.
+pub fn paint_backdrop(mut c: ui.canvas.Ctx, w: f32, h: f32, t: f32, pal: ParticlePalette) {
+    let top_a = pal.secondary.with_alpha(0.10)
+    let top_b = pal.secondary.with_alpha(0.0)
+    let mid_y = h * 0.46
+    c.tri(ui.canvas.Pt.new(0.0, 0.0), ui.canvas.Pt.new(w * 0.55, 0.0), ui.canvas.Pt.new(w * 0.30, mid_y), top_a, top_a, top_b, 0u32)
+    c.tri(ui.canvas.Pt.new(w * 0.55, 0.0), ui.canvas.Pt.new(w, 0.0), ui.canvas.Pt.new(w * 0.72, mid_y), top_a, top_a, top_b, 0u32)
+    c.tri(ui.canvas.Pt.new(0.0, 0.0), ui.canvas.Pt.new(w * 0.30, mid_y), ui.canvas.Pt.new(0.0, mid_y * 0.8), top_a, top_b, top_b, 0u32)
+    c.tri(ui.canvas.Pt.new(w, 0.0), ui.canvas.Pt.new(w, mid_y * 0.8), ui.canvas.Pt.new(w * 0.72, mid_y), top_a, top_b, top_b, 0u32)
+    let base_y = h * 0.80
+    let glow_a = pal.glow.with_alpha(0.16)
+    let glow_b = pal.glow.with_alpha(0.0)
+    for i in 0..6u64 {
+        let x0 = w * i.to_f32() / 6.0
+        let x1 = w * (i + 1u64).to_f32() / 6.0
+        c.tri(ui.canvas.Pt.new(x0, base_y), ui.canvas.Pt.new(x1, base_y), ui.canvas.Pt.new(x1, h), glow_a, glow_a, glow_b, 0u32)
+    }
+    c.line(ui.canvas.Pt.new(w * 0.06, base_y), ui.canvas.Pt.new(w * 0.94, base_y),
+        ui.canvas.StrokeStyle { width: 1.0, ink: pal.glow.with_alpha(0.28) })
+    for k in 0..10u64 {
+        let fk = k.to_f32()
+        let sx = h1(fk * 3.1 + 0.4) * w
+        let sy = h1(fk * 5.7 + 1.2) * base_y * 0.9
+        let tw = c01(0.5 + 0.5 * std.f32.sin(t * 1.3 + fk * 2.1))
+        c.line(ui.canvas.Pt.new(sx, sy), ui.canvas.Pt.new(sx + 0.6, sy + 0.6),
+            ui.canvas.StrokeStyle { width: 1.4, ink: pal.tertiary.with_alpha(0.16 + 0.30 * tw) })
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "particle_sphere",
+  "namespace": "serum.components",
+  "category": "particles",
+  "files": [
+    "src/components/particle_sphere.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "bloodFit": "A",
+  "description": "Particle sphere: a luminous orb flock on a Fibonacci lattice, slowly orbiting with depth-scaled particles, orbit rings, embers and a burst pulse."
+}

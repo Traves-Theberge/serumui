@@ -1,0 +1,14 @@
+{
+  "name": "particle_cube",
+  "namespace": "serum.components",
+  "category": "particles",
+  "files": [
+    "src/components/particle_cube.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "bloodFit": "A",
+  "description": "Particle cube: a rounded cube flock sampled across six faces, slowly turning in perspective with orbit rings, embers and a burst pulse."
+}

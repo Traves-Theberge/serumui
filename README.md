@@ -12,12 +12,12 @@
 
 **Native, copy-paste UI component library and registry for the [Blood](https://blood-lang.org) programming language.**
 
-71 components built on `pkg/ui` and `ui.kit` &middot; 6 Blood-family palettes &middot; Zero CSS dependencies
+77 components built on `pkg/ui` and `ui.kit` &middot; 6 Blood-family palettes &middot; Zero CSS dependencies
 
 <br>
 
 [![Blood v0.0.25](https://img.shields.io/badge/Blood-v0.0.25-e8605b?style=flat-square&labelColor=080b0f)](https://github.com/anomalyco/blood/releases/tag/v0.0.25)
-[![Components](https://img.shields.io/badge/Components-71-dee2e7?style=flat-square&labelColor=080b0f)](https://serumui.pages.dev/site/#/components/featured)
+[![Components](https://img.shields.io/badge/Components-77-dee2e7?style=flat-square&labelColor=080b0f)](https://serumui.pages.dev/site/#/components/featured)
 [![Palettes](https://img.shields.io/badge/Palettes-6-e8605b?style=flat-square&labelColor=080b0f)](https://serumui.pages.dev/site/#/docs/theming)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7ccd8e?style=flat-square&labelColor=080b0f)](LICENSE)
 
@@ -112,7 +112,7 @@ serum.components.text_editor(
 
 ---
 
-## Component Catalog (71)
+## Component Catalog (77)
 
 Interactive previews, live palette switching, and full `.blood` source are available on [**serumui.pages.dev**](https://serumui.pages.dev/site/#/components/featured).
 
@@ -123,6 +123,7 @@ Interactive previews, live palette switching, and full `.blood` source are avail
 | **Navigation** | 10 | `ruler`, `tabs`, `stepper`, `floating_dock`, `spotlight_navbar`, `animated_accordion`, `file_tree`, `highlight_grid`, `hover_reveal_list`, `circle_menu` |
 | **Feedback** | 7 | `equaliser`, `skeleton`, `toast`, `kinetic_loader`, `toast_stack`, `pulse_rings`, `empty_state` |
 | **Buttons** | 6 | `button`, `shimmer_button`, `confirm_button`, `icon_button`, `magnetic_button`, `liquid_button` |
+| **Particles** | 6 | `particle_scene`, `particle_glyph`, `particle_cube`, `particle_sphere`, `particle_heart`, `particle_torus` |
 | **Blocks** | 5 | `footer_four_grids`, `collapsible_sidebar`, `widget_grid`, `calendar_grid`, `terminal_window` |
 | **Inputs** | 5 | `switch_toggle`, `ai_composer`, `slide_to_confirm`, `text_editor`, `markdown_editor` |
 | **Data** | 3 | `data_table`, `stat_card`, `sparkline` |
@@ -154,7 +155,7 @@ All six packs share the exact `pkg/ui/tokens/theme.blood` ladder and expose the 
 | Resource | Description |
 |---|---|
 | [`/llms.txt`](https://serumui.pages.dev/llms.txt) | Compact agent-facing catalog and install guide |
-| [`/registry.json`](https://serumui.pages.dev/registry.json) | Full machine-readable index of all 71 components |
+| [`/registry.json`](https://serumui.pages.dev/registry.json) | Full machine-readable index of all 77 components |
 | [`/registry/r/{name}.json`](https://serumui.pages.dev/registry/r/button.json) | Per-component manifest (`files`, `requires`, `bloodFit`, `inspiredBy`) |
 | [`/registry/openapi.json`](https://serumui.pages.dev/registry/openapi.json) | OpenAPI 3.1 schema for the registry |
 | [`registry/add.py`](registry/add.py) | Zero-dependency Python copy-paste installer |
@@ -169,7 +170,7 @@ serumui/
 │   ├── tokens.blood          # Six serum.Pack definitions and semantic Palette roles
 │   ├── theme.blood           # Theme helpers
 │   ├── motion.blood          # Shared spring presets
-│   └── components/           # 71 registry components across .blood files
+│   └── components/           # 77 registry components across .blood files
 ├── gallery/                  # Native Blood gallery app (serum.gallery.main)
 ├── registry/
 │   ├── add.py                # CLI installer

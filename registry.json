@@ -1,6 +1,6 @@
 {
   "name": "serum",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Blood-themed, copy-paste component library for the Blood programming language (pkg/ui and ui.kit), with six Blood-family theme packs, a live gallery and an agent-friendly registry.",
   "blood": "0.0.25",
   "namespace": "serum.components",
@@ -1000,6 +1000,90 @@
       ],
       "bloodFit": "D",
       "description": "Native markdown editor with formatting toolbar, Write/Split/Preview modes, ui.SharedDocument editing and a pure-Blood live preview renderer."
+    },
+    {
+      "name": "particle_scene",
+      "namespace": "serum.components",
+      "category": "particles",
+      "files": [
+        "src/components/particle_scene.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "bloodFit": "A",
+      "description": "Particle world scene: a flock of particles morphs through five forms (glyph, cube, sphere, heart, torus) over a nebula horizon with orbit rings, pulse rings and drifting embers."
+    },
+    {
+      "name": "particle_glyph",
+      "namespace": "serum.components",
+      "category": "particles",
+      "files": [
+        "src/components/particle_glyph.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "bloodFit": "A",
+      "description": "Particle glyph: the Ø mark as a shimmering particle flock — a ring band crossed by a tilted slash, with orbit rings, embers and a burst pulse."
+    },
+    {
+      "name": "particle_cube",
+      "namespace": "serum.components",
+      "category": "particles",
+      "files": [
+        "src/components/particle_cube.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "bloodFit": "A",
+      "description": "Particle cube: a rounded cube flock sampled across six faces, slowly turning in perspective with orbit rings, embers and a burst pulse."
+    },
+    {
+      "name": "particle_sphere",
+      "namespace": "serum.components",
+      "category": "particles",
+      "files": [
+        "src/components/particle_sphere.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "bloodFit": "A",
+      "description": "Particle sphere: a luminous orb flock on a Fibonacci lattice, slowly orbiting with depth-scaled particles, orbit rings, embers and a burst pulse."
+    },
+    {
+      "name": "particle_heart",
+      "namespace": "serum.components",
+      "category": "particles",
+      "files": [
+        "src/components/particle_heart.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "bloodFit": "A",
+      "description": "Particle heart-tree: a parametric heart canopy with a light interior fill over a sparse trunk and two branches, drifting gently in perspective."
+    },
+    {
+      "name": "particle_torus",
+      "namespace": "serum.components",
+      "category": "particles",
+      "files": [
+        "src/components/particle_torus.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "bloodFit": "A",
+      "description": "Particle torus: a tilted particle ring — the loop that closes the five-shape journey — with orbit rings, embers and a burst pulse."
     }
   ]
 }

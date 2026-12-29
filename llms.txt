@@ -1,6 +1,6 @@
 # SerumUI
 
-> SerumUI is a Blood-themed, copy-paste UI component library and registry for the Blood programming language (v0.0.25), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes 71 components, six Blood-family theme packs, a live web showcase (https://serumui.pages.dev), a native gallery app (`serum.gallery.main`), headless interaction tests, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
+> SerumUI is a Blood-themed, copy-paste UI component library and registry for the Blood programming language (v0.0.25), built on `pkg/ui` and `ui.kit`. It follows the shadcn/ui copy-paste ownership model: no runtime package to import, components are plain Blood functions over `ui.View<Msg>` that you copy into your project and own. Includes 77 components, six Blood-family theme packs, a live web showcase (https://serumui.pages.dev), a native gallery app (`serum.gallery.main`), headless interaction tests, and an agent-ready registry (`llms.txt`, `registry.json`, `openapi.json`, `registry/add.py`).
 
 ## Install
 
@@ -9,7 +9,7 @@ blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb
 blood pkg add motion
 ```
 
-Copy component sources from `src/components/<name>.blood` plus `src/tokens.blood`, `src/theme.blood`, and `src/motion.blood` into your project. Every component accepts `p: serum.Palette` from `serum.palette(theme, pack)`.
+Copy component sources from `src/components/<name>.blood` plus `src/tokens.blood`, `src/theme.blood`, `src/motion.blood`, and `src/particles.blood` (shared particle helpers) into your project. Every component accepts `p: serum.Palette` from `serum.palette(theme, pack)`.
 
 Run the gallery:
 
@@ -35,7 +35,7 @@ python3 registry/add.py --registry https://serumui.pages.dev --out ./src button 
 
 Each manifest lists `name`, `namespace` (`serum.components`), `category`, `files`, `requires`, `inspiredBy`, `bloodFit` (`D` = maps directly to `pkg/ui`, `A` = adapted via `v.canvas` or springs), and `description`.
 
-## Components (71)
+## Components (77)
 
 ### Keyboard
 - `mechanical_keyboard`: Sculpted 75% mechanical keyboard with Crimson, Classic, Dolch, and Scarlet colorways, chamfered keycaps, press travel, and `on_key` callback.
@@ -97,6 +97,14 @@ Each manifest lists `name`, `namespace` (`serum.components`), `category`, `files
 - `animated_list`: Staggered fade-enter list with crimson index dots.
 - `sparkles_text`: Semibold headline with three orbiting accent sparkles.
 
+### Particles
+- `particle_scene`: Particle world scene — a flock morphs through five forms (0 glyph, 1 cube, 2 sphere, 3 heart, 4 torus) over a nebula horizon with orbit rings, pulse rings and drifting embers.
+- `particle_glyph`: The Ø mark as a shimmering particle flock — a ring band crossed by a tilted slash.
+- `particle_cube`: Rounded cube flock sampled across six faces, turning in perspective.
+- `particle_sphere`: Fibonacci-lattice orb flock with depth-scaled particles and orbit rings.
+- `particle_heart`: Parametric heart canopy with a light interior fill over a sparse trunk and two branches.
+- `particle_torus`: Tilted particle ring that closes the five-shape journey.
+
 ### Inputs
 - `switch_toggle`: Spring-translated knob toggle with Blood accent track.
 - `ai_composer`: Prompt composer surface with model pill and ready-gated send button.
@@ -125,6 +133,10 @@ Each manifest lists `name`, `namespace` (`serum.components`), `category`, `files
 - `terminal_window`: macOS-style terminal window with traffic-light chrome, typewriter command entry, colored output and blinking cursor.
 - `code_diff`: GitHub-style code diff with dual line-number gutters, green/red line bands, syntax tinting and collapsible hunks.
 - `empty_state`: Empty state card with accent icon tile, supporting copy, primary/secondary actions and an animated empty-to-populated transition.
+
+## Templates
+
+- **Particle Hero** (`templates/particle-hero/`): full hero screen built on `particle_scene` with five auto-advancing stations, statement swap and burst pulses. Run `blood run serum.template.particle_hero.main`; live preview at `https://serumui.pages.dev/site/#/templates`.
 
 ## Design tokens
 

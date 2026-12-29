@@ -51,7 +51,7 @@ def main():
         return 0
 
     os.makedirs(args.out, exist_ok=True)
-    core = ["src/tokens.blood", "src/theme.blood", "src/motion.blood"]
+    core = ["src/tokens.blood", "src/theme.blood", "src/motion.blood", "src/particles.blood"]
     files = list(core)
     for name in args.components:
         if name not in names:

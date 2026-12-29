@@ -1,0 +1,14 @@
+{
+  "name": "particle_scene",
+  "namespace": "serum.components",
+  "category": "particles",
+  "files": [
+    "src/components/particle_scene.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "bloodFit": "A",
+  "description": "Particle world scene: a flock of particles morphs through five forms (glyph, cube, sphere, heart, torus) over a nebula horizon with orbit rings, pulse rings and drifting embers."
+}

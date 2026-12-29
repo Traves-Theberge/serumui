@@ -1,0 +1,14 @@
+{
+  "name": "particle_torus",
+  "namespace": "serum.components",
+  "category": "particles",
+  "files": [
+    "src/components/particle_torus.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "bloodFit": "A",
+  "description": "Particle torus: a tilted particle ring — the loop that closes the five-shape journey — with orbit rings, embers and a burst pulse."
+}

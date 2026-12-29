@@ -1,0 +1,14 @@
+{
+  "name": "particle_glyph",
+  "namespace": "serum.components",
+  "category": "particles",
+  "files": [
+    "src/components/particle_glyph.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "bloodFit": "A",
+  "description": "Particle glyph: the Ø mark as a shimmering particle flock — a ring band crossed by a tilted slash, with orbit rings, embers and a burst pulse."
+}

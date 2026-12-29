@@ -10,6 +10,7 @@ window.SERUM = {
   categories: [
     { id: "buttons",  label: "Buttons",      items: ["button","shimmer_button","confirm_button","icon_button","magnetic_button","liquid_button"] },
     { id: "display",  label: "Display",      items: ["badge","status_dot","kbd","ruler","equaliser","progress_bar","skeleton","marquee","number_ticker","flip_words","code_block","ascii_glitch_ripple","animated_beam","typing_animation","animated_list","sparkles_text","ascii_art","text_hover_effect","container_text_flip","backlight","dither_grid","particle_field","code_diff"] },
+    { id: "particles", label: "Particles",   items: ["particle_scene","particle_glyph","particle_cube","particle_sphere","particle_heart","particle_torus"] },
     { id: "surfaces", label: "Surfaces",     items: ["card","spotlight_card","glow_border","bento_grid","tilt_card","cards_block","comet_card","draggable_card","magic_card","glass_folder_cards","folder_stack","border_beam"] },
     { id: "nav",      label: "Navigation",   items: ["tabs","stepper","command_palette","floating_dock","spotlight_navbar","animated_accordion","file_tree","highlight_grid","hover_reveal_list","circle_menu"] },
     { id: "feedback", label: "Feedback",     items: ["toast","sheet","kinetic_loader","toast_stack","pulse_rings","empty_state"] },
@@ -577,6 +578,68 @@ window.SERUM = {
         ["on_key", "|str| -> Msg", "Callback emitted on key press"]
       ],
       usage: "serum.components.mechanical_keyboard(mut v, \"kb\", s.active_key, .Crimson, p, .KeyPress)"
+    },
+    particle_scene: {
+      title: "Particle scene", file: "src/components/particle_scene.blood", category: "Particles", fit: "A",
+      description: "Particle world scene: a flock of particles morphs through five forms (glyph, cube, sphere, heart, torus) over a nebula horizon with orbit rings, pulse rings and drifting embers.",
+      signature: "pub fn particle_scene<Msg>(mut v: ui.View<Msg>, key: str, shape: u64, phase: f32, tick: u64, burst: f32, p: serum.Palette)",
+      props: [
+        ["shape", "u64", "Active form: 0 glyph, 1 cube, 2 sphere, 3 heart, 4 torus (clamped)"],
+        ["phase", "f32", "Journey progress 0..1 (clamped) driving the orbit arc"],
+        ["tick", "u64", "Frame counter at 60 ticks per second"],
+        ["burst", "f32", "Energy pulse 0..1 — expands the flock, adds rings and embers"]
+      ],
+      usage: "serum.components.particle_scene(mut v, \"scene\", s.shape, s.phase, s.tick, s.burst, p)"
+    },
+    particle_glyph: {
+      title: "Particle glyph", file: "src/components/particle_glyph.blood", category: "Particles", fit: "A",
+      description: "Particle glyph: the Ø mark as a shimmering particle flock — a ring band crossed by a tilted slash, with orbit rings, embers and a burst pulse.",
+      signature: "pub fn particle_glyph<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)",
+      props: [
+        ["tick", "u64", "Frame counter at 60 ticks per second"],
+        ["burst", "f32", "Energy pulse 0..1 — expands the flock and brightens particles"]
+      ],
+      usage: "serum.components.particle_glyph(mut v, \"glyph\", s.tick, s.burst, p)"
+    },
+    particle_cube: {
+      title: "Particle cube", file: "src/components/particle_cube.blood", category: "Particles", fit: "A",
+      description: "Particle cube: a rounded cube flock sampled across six faces, slowly turning in perspective with orbit rings, embers and a burst pulse.",
+      signature: "pub fn particle_cube<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)",
+      props: [
+        ["tick", "u64", "Frame counter at 60 ticks per second"],
+        ["burst", "f32", "Energy pulse 0..1 — expands the flock and brightens particles"]
+      ],
+      usage: "serum.components.particle_cube(mut v, \"cube\", s.tick, s.burst, p)"
+    },
+    particle_sphere: {
+      title: "Particle sphere", file: "src/components/particle_sphere.blood", category: "Particles", fit: "A",
+      description: "Particle sphere: a luminous orb flock on a Fibonacci lattice, slowly orbiting with depth-scaled particles, orbit rings, embers and a burst pulse.",
+      signature: "pub fn particle_sphere<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)",
+      props: [
+        ["tick", "u64", "Frame counter at 60 ticks per second"],
+        ["burst", "f32", "Energy pulse 0..1 — expands the flock and brightens particles"]
+      ],
+      usage: "serum.components.particle_sphere(mut v, \"sphere\", s.tick, s.burst, p)"
+    },
+    particle_heart: {
+      title: "Particle heart", file: "src/components/particle_heart.blood", category: "Particles", fit: "A",
+      description: "Particle heart-tree: a parametric heart canopy with a light interior fill over a sparse trunk and two branches, drifting gently in perspective.",
+      signature: "pub fn particle_heart<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)",
+      props: [
+        ["tick", "u64", "Frame counter at 60 ticks per second"],
+        ["burst", "f32", "Energy pulse 0..1 — expands the flock and brightens particles"]
+      ],
+      usage: "serum.components.particle_heart(mut v, \"heart\", s.tick, s.burst, p)"
+    },
+    particle_torus: {
+      title: "Particle torus", file: "src/components/particle_torus.blood", category: "Particles", fit: "A",
+      description: "Particle torus: a tilted particle ring — the loop that closes the five-shape journey — with orbit rings, embers and a burst pulse.",
+      signature: "pub fn particle_torus<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)",
+      props: [
+        ["tick", "u64", "Frame counter at 60 ticks per second"],
+        ["burst", "f32", "Energy pulse 0..1 — expands the flock and brightens particles"]
+      ],
+      usage: "serum.components.particle_torus(mut v, \"torus\", s.tick, s.burst, p)"
     },
     text_editor: {
       title: "Text editor", file: "src/components/text_editor.blood", category: "Inputs & AI", fit: "D",

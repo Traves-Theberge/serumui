@@ -1,0 +1,34 @@
+// Particle cube: a rounded cube flock sampled across six faces, slowly turning in
+// perspective with orbit rings, embers and a burst pulse.
+namespace serum.components
+
+pub fn particle_cube<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette) {
+    let w: f32 = 300.0
+    let h: f32 = 260.0
+    let pal = serum.particles.palette(p)
+    let b = serum.particles.c01(burst)
+    let t = serum.particles.tick_time(tick)
+    let total: u64 = serum.particles.SOLO_PARTICLES
+    let cx = w * 0.5
+    let cy = h * 0.5
+    let radius: f32 = 80.0
+    let ph = std.f32.fract(t * 0.22)
+
+    let frame_sid = v.style(ui.Style {
+        bg: .Some(ui.Color.mix_srgb(p.sunken, pal.secondary, 0.05))
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 14.0
+        clip_children: true
+    })
+
+    v.stack(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: h }, style: frame_sid }) { mut v =>
+        v.canvas("field", ui.Size { w, h }, |mut c, _| {
+            serum.particles.paint_glow(mut c, cx, cy, radius * 1.36, pal, b)
+            serum.particles.paint_orbits(mut c, cx, cy, radius, t, ph, pal)
+            serum.particles.paint_particles(mut c, 1u64, cx, cy, radius, t, b, pal, total, 0u64, total)
+            serum.particles.paint_embers(mut c, 1u64, cx, cy, radius, t, b, pal, serum.particles.SOLO_EMBERS)
+            serum.particles.paint_pulse(mut c, cx, cy, radius, ph, b, pal)
+        })
+    }
+}
