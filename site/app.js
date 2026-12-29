@@ -8,6 +8,9 @@
   if (!S.packs[pack]) pack = "CrimsonNocturne";
   let filter = "";
   let codeMode = false;
+  let previewViewport = "desktop";
+  let previewCustomW = null;
+  let previewFs = false;
   let cmdOpen = false;
   let cmdIdx = 0;
   let activeCat = "all";
@@ -1725,6 +1728,15 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
   function refreshDemos() { if (slugFromHash()) { if (demoCleanup) demoCleanup(); bindDemo(slugFromHash()); } }
   function slugFromHash() { const m = location.hash.match(/^#\/components\/([a-z_]+)$/); return m && S.components[m[1]] ? m[1] : null; }
 
+  const BLEED_SLUGS = new Set([
+    "aurora","balatro","ferrofluid","molten_metal","liquid_chrome",
+    "topography","crt_warp","holo_mosaic","light_rays","radar","meta_balls"
+  ]);
+
+  function aiPromptFor(slug, c, cmd) {
+    return `Install and use SerumUI's \`${slug}\` component (${c.file}):\n\n\`\`\`sh\n${cmd}\n\`\`\`\n\nSignature:\n\`\`\`blood\n${c.signature}\n\`\`\`\n\nUsage:\n\`\`\`blood\n${c.usage}\n\`\`\``;
+  }
+
   function componentHTML(slug) {
     const c = S.components[slug];
     const cat = S.categories.find((x) => x.items.includes(slug));
@@ -1732,16 +1744,49 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
     const pos = flat.indexOf(slug);
     const prev = flat[pos - 1], next = flat[pos + 1];
     const cmd = `python registry/add.py --registry . --out src ${slug}`;
+    const isBleed = BLEED_SLUGS.has(slug);
+    const isFlat = ["command_palette", "sheet", "data_table"].includes(slug);
+    const widthStyle = previewCustomW && previewViewport === "desktop" ? ` style="width:${previewCustomW}px"` : "";
+    const vpAttr = previewCustomW ? "custom" : previewViewport;
     return `
       <div class="crumb"><span>Components</span><span>/</span><span>${cat.label}</span><span>/</span><span class="on">${c.title}</span></div>
       <h1 class="page">${c.title}</h1>
       <p class="lead">${esc(c.description)}</p>
-      <div class="badges"><span class="pill accent">${c.fit} · ${c.fit === "D" ? "Direct" : "Adaptable"}</span><span class="pill">${esc(c.file)}</span></div>
-      <div class="tabs-line" id="viewTabs"><button class="${!codeMode ? "on" : ""}" data-m="preview">Preview</button><button class="${codeMode ? "on" : ""}" data-m="code">Code</button><div class="right"><span class="mono faint" style="font-size:11px">Blood v0.0.25</span></div></div>
+      <div class="badges"><span class="pill accent">${c.fit} · ${c.fit === "D" ? "Direct" : "Adaptable"}</span><span class="pill">${esc(c.file)}</span><span class="pill">Blood v0.0.25</span></div>
+      <div class="pv-toolbar" id="viewTabs">
+        <div class="pv-seg">
+          <button class="${!codeMode ? "on" : ""}" data-m="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>
+          <button class="${codeMode ? "on" : ""}" data-m="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button>
+        </div>
+        <div class="pv-tools-right">
+          ${!codeMode ? `
+          <div class="pv-icon-group" role="group" aria-label="Viewport size">
+            <button type="button" class="pv-icon-btn ${vpAttr === "desktop" ? "on" : ""}" data-vp="desktop" title="Desktop (full width)" aria-label="Desktop width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
+            <button type="button" class="pv-icon-btn ${vpAttr === "tablet" ? "on" : ""}" data-vp="tablet" title="Tablet (768px)" aria-label="Tablet width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="18" r=".8" fill="currentColor"/></svg></button>
+            <button type="button" class="pv-icon-btn ${vpAttr === "mobile" ? "on" : ""}" data-vp="mobile" title="Mobile (390px)" aria-label="Mobile width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="7" y="2.5" width="10" height="19" rx="2"/><circle cx="12" cy="18.2" r=".8" fill="currentColor"/></svg></button>
+          </div>
+          <div class="pv-icon-group">
+            <button type="button" class="pv-icon-btn" id="pvFullscreenBtn" title="Fullscreen preview (Esc to exit)" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+          </div>
+          ` : ""}
+          <button type="button" class="pv-ai-btn" id="pvCopyAi" title="Copy component prompt for coding agents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy for AI</button>
+        </div>
+      </div>
       ${codeMode ? `
-        <div class="code-wrap" style="margin-top:16px"><div class="code-head"><span>${esc(c.file)}</span><span class="grow"></span><a class="copy-btn" href="../${esc(c.file)}" target="_blank">Raw ↗</a><button class="copy-btn" id="copySource">Copy</button></div><pre class="code-lines" id="sourceCode"><span class="ln">Loading source…</span></pre></div>
+        <div class="code-wrap pv-code-wrap"><div class="code-head"><span>${esc(c.file)}</span><span class="grow"></span><a class="copy-btn" href="../${esc(c.file)}" target="_blank">Raw ↗</a><button class="copy-btn" id="copySource">Copy</button></div><pre class="code-lines" id="sourceCode"><span class="ln">Loading source…</span></pre></div>
       ` : `
-        <div class="preview-box"><div class="preview-stage ${["command_palette", "sheet", "data_table"].includes(slug) ? "flat" : ""}">${demoHTML(slug)}</div><div class="preview-bar"><span>Live preview · styled by active Serum palette</span><span>${S.packs[pack].label} · ${S.packs[pack].dark ? "Dark" : "Light"}</span></div></div>
+        <div class="pv-viewport-shell" id="pvShell">
+          <div class="pv-frame${previewFs ? " is-fullscreen" : ""}" id="pvFrame" data-vp="${vpAttr}"${widthStyle}>
+            <span class="pv-width-pill" id="pvWidthPill">${previewCustomW ? previewCustomW + "px" : "100%"}</span>
+            <button type="button" class="pv-fs-close" id="pvFsClose" aria-label="Exit fullscreen">Esc · Exit</button>
+            <div class="preview-box${isBleed ? " is-bleed" : ""}">
+              <button type="button" class="pv-refresh-btn" id="pvRefreshBtn" title="Reload preview" aria-label="Reload preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
+              <div class="preview-stage ${isFlat ? "flat" : ""}" id="pvStage">${demoHTML(slug)}</div>
+              <div class="preview-bar"><span>Live preview · styled by active Serum palette</span><span>${S.packs[pack].label} · ${S.packs[pack].dark ? "Dark" : "Light"}</span></div>
+            </div>
+            <button type="button" class="pv-resize-handle" id="pvResizeHandle" title="Drag to resize width · Double-click to reset" aria-label="Resize preview width"></button>
+          </div>
+        </div>
       `}
       <h2 id="installation">Installation</h2>
       <div class="cmd-bar"><span class="prompt">$</span><code>${cmd}</code><button class="copy-btn" data-copy="${cmd}">Copy</button></div>
@@ -1919,6 +1964,11 @@ ${flatNames().join(" · ")}</pre></div>
     const route = parseRoute();
     const isHome = route.type === "home";
     document.body.classList.toggle("is-home", isHome);
+    document.body.classList.toggle("is-component", route.type === "component");
+    if (route.type !== "component" && previewFs) {
+      previewFs = false;
+      document.body.classList.remove("pv-is-fs");
+    }
 
     const view = $("#view");
     if (demoCleanup) { demoCleanup(); demoCleanup = null; }
@@ -1964,14 +2014,104 @@ ${flatNames().join(" · ")}</pre></div>
       fetch("../templates/particle-hero/main.blood").then((r) => r.text()).then((t) => { const el = $("#tplSource"); if (el) el.innerHTML = highlight(t); }).catch(() => { const el = $("#tplSource"); if (el) el.textContent = "Source unavailable (open via local HTTP server)."; });
       $("#copyTplSource")?.addEventListener("click", (e) => fetch("../templates/particle-hero/main.blood").then((r) => r.text()).then((t) => toastCopy(e.currentTarget, t)));
     } else if (route.type === "component") {
-      $$("#viewTabs button").forEach((b) => b.addEventListener("click", () => { codeMode = b.dataset.m === "code"; render(); }));
+      $$("#viewTabs button[data-m]").forEach((b) => b.addEventListener("click", () => { codeMode = b.dataset.m === "code"; render(); }));
+      const aiBtn = $("#pvCopyAi");
+      if (aiBtn) {
+        const c = S.components[route.slug];
+        const cmd = `python registry/add.py --registry . --out src ${route.slug}`;
+        aiBtn.addEventListener("click", () => toastCopy(aiBtn, aiPromptFor(route.slug, c, cmd)));
+      }
       if (codeMode) {
         const c = S.components[route.slug];
         fetch("../" + c.file).then((r) => r.text()).then((t) => { $("#sourceCode").innerHTML = highlight(t); }).catch(() => { $("#sourceCode").textContent = "Source unavailable (open via local HTTP server)."; });
         $("#copySource").addEventListener("click", (e) => fetch("../" + c.file).then((r) => r.text()).then((t) => toastCopy(e.currentTarget, t)));
       } else {
         bindDemo(route.slug);
-        demoCleanup = () => { const d = $("#d"); if (d && d._cleanup) d._cleanup(); };
+        const frame = $("#pvFrame");
+        const shell = $("#pvShell");
+        const stage = $("#pvStage");
+        const widthPill = $("#pvWidthPill");
+        const refreshBtn = $("#pvRefreshBtn");
+        const fsBtn = $("#pvFullscreenBtn");
+        const fsClose = $("#pvFsClose");
+        const handle = $("#pvResizeHandle");
+
+        const setFs = (on) => {
+          previewFs = !!on;
+          frame?.classList.toggle("is-fullscreen", previewFs);
+          document.body.classList.toggle("pv-is-fs", previewFs);
+          setTimeout(() => window.dispatchEvent(new Event("resize")), 40);
+        };
+        const onFsKey = (e) => { if (e.key === "Escape" && previewFs) setFs(false); };
+        document.addEventListener("keydown", onFsKey);
+        fsBtn?.addEventListener("click", () => setFs(!previewFs));
+        fsClose?.addEventListener("click", () => setFs(false));
+
+        $$("#viewTabs [data-vp]").forEach((btn) => btn.addEventListener("click", () => {
+          previewViewport = btn.dataset.vp;
+          previewCustomW = null;
+          if (frame) {
+            frame.dataset.vp = previewViewport;
+            frame.style.width = "";
+          }
+          $$("#viewTabs [data-vp]").forEach((x) => x.classList.toggle("on", x === btn));
+          setTimeout(() => window.dispatchEvent(new Event("resize")), 240);
+        }));
+
+        refreshBtn?.addEventListener("click", () => {
+          refreshBtn.classList.remove("spin");
+          void refreshBtn.offsetWidth;
+          refreshBtn.classList.add("spin");
+          const prevD = $("#d");
+          if (prevD && prevD._cleanup) { try { prevD._cleanup(); } catch (_) {} }
+          if (stage) stage.innerHTML = demoHTML(route.slug);
+          bindDemo(route.slug);
+          setTimeout(() => refreshBtn.classList.remove("spin"), 440);
+        });
+
+        let dragOff = null;
+        const onResizeMove = (e) => {
+          if (!dragOff || !frame || !shell) return;
+          const maxW = Math.max(360, shell.clientWidth);
+          const w = Math.round(Math.min(maxW, Math.max(340, dragOff.startW + (e.clientX - dragOff.startX) * 2)));
+          previewCustomW = w;
+          frame.dataset.vp = "custom";
+          frame.style.width = w + "px";
+          if (widthPill) widthPill.textContent = w + "px";
+          $$("#viewTabs [data-vp]").forEach((x) => x.classList.remove("on"));
+        };
+        const onResizeEnd = () => {
+          if (!dragOff) return;
+          dragOff = null;
+          frame?.classList.remove("is-resizing");
+          window.removeEventListener("pointermove", onResizeMove);
+          window.removeEventListener("pointerup", onResizeEnd);
+          window.dispatchEvent(new Event("resize"));
+        };
+        handle?.addEventListener("pointerdown", (e) => {
+          if (!frame || previewFs) return;
+          e.preventDefault();
+          dragOff = { startX: e.clientX, startW: frame.getBoundingClientRect().width };
+          frame.classList.add("is-resizing");
+          if (widthPill) widthPill.textContent = Math.round(dragOff.startW) + "px";
+          window.addEventListener("pointermove", onResizeMove);
+          window.addEventListener("pointerup", onResizeEnd);
+        });
+        handle?.addEventListener("dblclick", () => {
+          previewCustomW = null;
+          previewViewport = "desktop";
+          if (frame) { frame.dataset.vp = "desktop"; frame.style.width = ""; }
+          $$("#viewTabs [data-vp]").forEach((x) => x.classList.toggle("on", x.dataset.vp === "desktop"));
+          setTimeout(() => window.dispatchEvent(new Event("resize")), 240);
+        });
+
+        demoCleanup = () => {
+          document.removeEventListener("keydown", onFsKey);
+          window.removeEventListener("pointermove", onResizeMove);
+          window.removeEventListener("pointerup", onResizeEnd);
+          document.body.classList.remove("pv-is-fs");
+          const d = $("#d"); if (d && d._cleanup) d._cleanup();
+        };
       }
     } else if (route.type === "docs" && route.id === "registry") {
       fetch("../registry/r/button.json").then((r) => r.text()).then((t) => {

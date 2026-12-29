@@ -4,8 +4,8 @@
 (function () {
   'use strict';
 
-  var SHAPES = ['Glyph', 'Cube', 'Sphere', 'Heart', 'Torus'];
-  var SHAPE_TAG = ['Ø RING + SLASH', 'SIX FACES · ROUNDED', 'FIBONACCI ORB', 'HEART-TREE', 'TILTED TORUS'];
+  var SHAPES = ['Blood', 'Cube', 'Sphere', 'Heart', 'Torus'];
+  var SHAPE_TAG = ['3D BLOOD DROP · LOGO', 'SIX FACES · ROUNDED', 'FIBONACCI ORB', 'HEART-TREE', 'TILTED TORUS'];
 
   function fmt(n) {
     return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -74,7 +74,7 @@
     return '<div class="stage-inner ps-root ps-wide ps-bleed" id="d">' +
       '<div class="ps-panel">' +
         '<canvas class="ps-canvas" id="psCanvas" aria-label="Particle world scene"></canvas>' +
-        '<div class="ps-hud-top"><span class="ps-tag">PARTICLE WORLD</span><span class="ps-shape-label" id="psShapeLabel">GLYPH</span></div>' +
+        '<div class="ps-hud-top"><span class="ps-tag">PARTICLE WORLD</span><span class="ps-shape-label" id="psShapeLabel">BLOOD</span></div>' +
         '<div class="ps-hud-bottom"><span class="ps-hint">Move to disturb · click to pulse</span><span class="ps-readout" id="psReadout"></span></div>' +
       '</div>' +
       '<div class="ps-controls">' +
@@ -150,7 +150,7 @@
 
   /* ---------------- Particle Hero template preview ---------------- */
   var TPL_LINES = [
-    ['ONE MARK. FIVE FORMS.', 'A particle glyph gathers from the dark — ring, slash, one continuous flock.'],
+    ['BUILT FOR BLOOD.', 'A classic 3D blood drop gathers from the dark — sculpted cleanly from one continuous flock.'],
     ['STRUCTURE, SUSPENDED.', 'The same flock folds into a rounded cube, its faces lit by their own velocity.'],
     ['A SINGLE ORBIT.', 'Density becomes a sphere — a luminous shell that breathes with every heartbeat.'],
     ['SIGNAL WITH PULSE.', 'The canopy lifts into a heart-tree: outline, interior glow and two branches.'],

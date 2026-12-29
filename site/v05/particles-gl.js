@@ -35,7 +35,7 @@
   var NARROW_SCALE = 0.42;
   var FOV = 50;
   var STATION_P = [0.09, 0.29, 0.525, 0.705, 0.82];
-  var SHAPE_NAMES = ['Glyph', 'Cube', 'Sphere', 'Heart', 'Torus'];
+  var SHAPE_NAMES = ['Blood', 'Cube', 'Sphere', 'Heart', 'Torus'];
 
   /* ---------------- theme derivation (follows the active Serum palette) ---------------- */
   function parseCssColor(str, fb) {
@@ -193,24 +193,38 @@
     return out;
   }
 
-  function sampleGlyph(n, rand) {
-    var out = new Float32Array(n * 3), R = 0.5, band = 0.1;
-    var slashTilt = (68 * Math.PI) / 180;
+  function sampleBloodLogo(n, rand) {
+    // Iconic smooth 3D blood drop: mathematically spherical base + tangent-smooth tapered tip.
+    var out = new Float32Array(n * 3);
+    var R = 0.44;
+    var yEq = -0.18;
+    var tipH = 0.86;
+    var TAU = Math.PI * 2;
     for (var i = 0; i < n; i++) {
-      if (rand() < 0.32) {
-        var t = rand() * 2 - 1;
-        out[i * 3] = Math.sin(slashTilt) * t * R * 1.15 + (rand() - 0.5) * 0.05;
-        out[i * 3 + 1] = Math.cos(slashTilt) * t * R * 1.15 + (rand() - 0.5) * 0.05;
-        out[i * 3 + 2] = (rand() - 0.5) * 0.16;
+      var y, rSurf;
+      if (rand() < 0.42) {
+        // Plump hemispherical bottom
+        var z0 = -rand(); // [-1, 0]
+        y = yEq + z0 * R;
+        rSurf = R * Math.sqrt(Math.max(0, 1 - z0 * z0));
       } else {
-        var a = rand() * Math.PI * 2;
-        var rr = R + (rand() - 0.5) * band * 2 * (0.7 + rand() * 0.6);
-        out[i * 3] = Math.cos(a) * rr;
-        out[i * 3 + 1] = Math.sin(a) * rr;
-        out[i * 3 + 2] = (rand() - 0.5) * 0.34;
+        // Smooth tangent-continuous teardrop taper to a crisp top tip
+        var s = Math.pow(rand(), 0.88); // [0, 1]
+        y = yEq + s * tipH;
+        rSurf = R * Math.cos(s * Math.PI * 0.5) * (1 - 0.38 * s);
       }
+      var fill = rand() < 0.82 ? (0.91 + 0.09 * Math.sqrt(rand())) : (0.35 + 0.56 * Math.cbrt(rand()));
+      var r = rSurf * fill;
+      var ang = rand() * TAU;
+      out[i * 3] = Math.cos(ang) * r;
+      out[i * 3 + 1] = y;
+      out[i * 3 + 2] = Math.sin(ang) * r;
     }
     return out;
+  }
+
+  function sampleGlyph(n, rand) {
+    return sampleBloodLogo(n, rand);
   }
 
   /* ---------------- GLSL sources ---------------- */

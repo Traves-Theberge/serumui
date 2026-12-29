@@ -43,7 +43,7 @@ pub fn shape_index(shape: u64) -> u64 {
 
 pub fn shape_label(shape: u64) -> str {
     let s = shape_index(shape)
-    if s == 0u64 { "GLYPH" } else if s == 1u64 { "CUBE" } else if s == 2u64 { "SPHERE" } else if s == 3u64 { "HEART" } else { "TORUS" }
+    if s == 0u64 { "BLOOD" } else if s == 1u64 { "CUBE" } else if s == 2u64 { "SPHERE" } else if s == 3u64 { "HEART" } else { "TORUS" }
 }
 
 // Frame counter to seconds: 60 ticks per second, wrapped so long sessions stay precise.
@@ -69,26 +69,25 @@ pub fn sample_shape(shape: u64, i: u64, n: u64) -> (f32, f32, f32) {
     else { sample_torus(i, n) }
 }
 
-// Glyph: ring band with a tilted slash (the Ø mark).
+// Iconic smooth 3D blood drop: spherical bottom + tangent-smooth tapered tip.
 pub fn sample_glyph(i: u64, n: u64) -> (f32, f32, f32) {
     let fi = i.to_f32()
-    let r = h1(fi * 1.37 + 0.2)
-    if r < 0.32 {
-        let t = (h1(fi * 2.13 + 0.5) * 2.0 - 1.0) * 0.74
-        let x = std.f32.sin(1.18682) * t
-        let y = std.f32.cos(1.18682) * t
-        let jx = (h1(fi * 3.71 + 0.9) - 0.5) * 0.07
-        let jy = (h1(fi * 4.19 + 0.1) - 0.5) * 0.07
-        let z = (h1(fi * 5.7 + 0.3) - 0.5) * 0.26
-        (x + jx, y + jy, z)
+    let rad: f32 = 0.44
+    let y_eq: f32 = -0.18
+    let tip_h: f32 = 0.86
+    let u = h1(fi * 1.37 + 0.2)
+    let is_bottom = h1(fi * 3.11 + 0.7) < 0.42
+    let y = if is_bottom { y_eq - u * rad } else { y_eq + std.f32.pow(u, 0.88) * tip_h }
+    let r_surf = if is_bottom {
+        rad * std.f32.sqrt(std.f32.max(0.0, 1.0 - u * u))
     } else {
-        let t = std.f32.fract((i.to_f32() * 0.6180339887 + 0.31)) * std.f32.TAU
-        let band = 0.50 + (h1(fi * 2.71 + 0.7) - 0.5) * 0.22 * (0.7 + 0.6 * h1(fi * 3.3 + 0.2))
-        let x = std.f32.cos(t) * band
-        let y = std.f32.sin(t) * band
-        let z = (h1(fi * 5.3 + 0.4) - 0.5) * 0.40
-        (x, y, z)
+        let s = std.f32.pow(u, 0.88)
+        rad * std.f32.cos(s * 1.5707963) * (1.0 - 0.38 * s)
     }
+    let fill = if h1(fi * 2.13 + 0.5) < 0.82 { 0.91 + 0.09 * std.f32.sqrt(h1(fi * 4.71 + 0.3)) } else { 0.35 + 0.56 * h1(fi * 5.3 + 0.4) }
+    let r = r_surf * fill
+    let ang = std.f32.fract(fi * 0.6180339887 + 0.17) * std.f32.TAU
+    (std.f32.cos(ang) * r, y, std.f32.sin(ang) * r)
 }
 
 // Cube: points on six faces with a slight rounding toward the sphere.
