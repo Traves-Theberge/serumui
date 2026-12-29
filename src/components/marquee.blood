@@ -1,7 +1,7 @@
 /// Horizontal marquee shifted by a clamped phase via a leading layout spacer.
-namespace serum.components
+namespace serumui.components
 
-pub fn marquee<Msg>(mut v: ui.View<Msg>, key: str, items: [str], phase: f32, width: f32, p: serum.Palette) {
+pub fn marquee<Msg>(mut v: ui.View<Msg>, key: str, items: [str], phase: f32, width: f32, p: serumui.Palette) {
     if items.len() == 0u64 { return }
     let w: f32 = if std.f32.is_finite(width) { std.num.max<f32>(4.0, width) } else { 4.0 }
     let raw: f32 = if std.f32.is_finite(phase) { phase } else { 0.0 }

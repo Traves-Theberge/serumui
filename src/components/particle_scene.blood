@@ -1,19 +1,19 @@
 // Particle world scene: five flocking shapes (glyph, cube, sphere, heart, torus) over a
 // nebula horizon with orbit rings, energy pulse rings and drifting embers.
 // shape: 0 glyph, 1 cube, 2 sphere, 3 heart, 4 torus (clamped). phase: 0..1 journey.
-namespace serum.components
+namespace serumui.components
 
 pub fn particle_scene<Msg>(
-    mut v: ui.View<Msg>, key: str, shape: u64, phase: f32, tick: u64, burst: f32, p: serum.Palette
+    mut v: ui.View<Msg>, key: str, shape: u64, phase: f32, tick: u64, burst: f32, p: serumui.Palette
 ) {
     let w: f32 = 560.0
     let h: f32 = 320.0
-    let pal = serum.particles.palette(p)
-    let s = serum.particles.shape_index(shape)
-    let ph = serum.particles.c01(phase)
-    let b = serum.particles.c01(burst)
-    let t = serum.particles.tick_time(tick)
-    let total: u64 = serum.particles.SCENE_PARTICLES
+    let pal = serumui.particles.palette(p)
+    let s = serumui.particles.shape_index(shape)
+    let ph = serumui.particles.c01(phase)
+    let b = serumui.particles.c01(burst)
+    let t = serumui.particles.tick_time(tick)
+    let total: u64 = serumui.particles.SCENE_PARTICLES
     let half: u64 = total / 2u64
     let cx = w * 0.5
     let cy = h * 0.50
@@ -38,16 +38,16 @@ pub fn particle_scene<Msg>(
     v.stack(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: h }, style: frame_sid }) { mut v =>
         // Layer 1: backdrop, halo, orbit rings and the far half of the flock (10 + 12 + 64 = 86 tris).
         v.canvas("backdrop", ui.Size { w, h }, |mut c, _| {
-            serum.particles.paint_backdrop(mut c, w, h, t, pal)
-            serum.particles.paint_glow(mut c, cx, cy, radius * 1.42, pal, b)
-            serum.particles.paint_orbits(mut c, cx, cy, radius, t, ph, pal)
-            serum.particles.paint_particles(mut c, s, cx, cy, radius, t, b, pal, total, 0u64, half)
+            serumui.particles.paint_backdrop(mut c, w, h, t, pal)
+            serumui.particles.paint_glow(mut c, cx, cy, radius * 1.42, pal, b)
+            serumui.particles.paint_orbits(mut c, cx, cy, radius, t, ph, pal)
+            serumui.particles.paint_particles(mut c, s, cx, cy, radius, t, b, pal, total, 0u64, half)
         })
         // Layer 2: near half of the flock, embers and pulse rings (64 + 14 = 78 tris).
         v.canvas("front", ui.Size { w, h }, |mut c, _| {
-            serum.particles.paint_particles(mut c, s, cx, cy, radius, t, b, pal, total, half, total)
-            serum.particles.paint_embers(mut c, s, cx, cy, radius, t, b, pal, serum.particles.SCENE_EMBERS)
-            serum.particles.paint_pulse(mut c, cx, cy, radius, ph, b, pal)
+            serumui.particles.paint_particles(mut c, s, cx, cy, radius, t, b, pal, total, half, total)
+            serumui.particles.paint_embers(mut c, s, cx, cy, radius, t, b, pal, serumui.particles.SCENE_EMBERS)
+            serumui.particles.paint_pulse(mut c, cx, cy, radius, ph, b, pal)
         })
         v.col("hud", ui.Box.fill()) { mut v =>
             v.decorative()
@@ -55,7 +55,7 @@ pub fn particle_scene<Msg>(
                 v.decorative()
                 v.text("tag", "PARTICLE WORLD", tag_sid)
                 v.space()
-                v.text("shape", serum.particles.shape_label(s), name_sid)
+                v.text("shape", serumui.particles.shape_label(s), name_sid)
             }
         }
     }

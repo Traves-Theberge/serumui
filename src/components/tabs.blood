@@ -1,8 +1,8 @@
-namespace serum.components
+namespace serumui.components
 
 pub fn tabs<Msg>(
     mut v: ui.View<Msg>, key: str, labels: [str], selected: u64, width: f32,
-    p: serum.Palette, pick: |u64| -> Msg
+    p: serumui.Palette, pick: |u64| -> Msg
 ) {
     // Sliding choice plate behind static hit targets, adapted from ui.kit.segments_shell.
     if labels.len() == 0u64 || !std.f32.is_finite(width) || width <= 4.0 { return }

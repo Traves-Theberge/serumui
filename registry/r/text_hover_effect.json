@@ -1,6 +1,6 @@
 {
   "name": "text_hover_effect",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "display",
   "files": [
     "src/components/text_hover_effect.blood"

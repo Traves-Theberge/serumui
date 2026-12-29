@@ -1,6 +1,6 @@
 {
   "name": "magnetic_button",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "buttons",
   "files": [
     "src/components/magnetic_button.blood"

@@ -1,7 +1,7 @@
 /// Tabular monospace numeric readout with a muted label and crimson accent bar.
-namespace serum.components
+namespace serumui.components
 
-pub fn number_ticker<Msg>(mut v: ui.View<Msg>, key: str, value: u64, label: str, p: serum.Palette) {
+pub fn number_ticker<Msg>(mut v: ui.View<Msg>, key: str, value: u64, label: str, p: serumui.Palette) {
     let label_st = v.style(ui.Style {
         font: ui.Font.sized(11.0, ui.FACE_MEDIUM)
         color: .Some(p.muted)

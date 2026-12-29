@@ -1,7 +1,7 @@
 // Aceternity ContainerTextFlip native model: inline dark slate pill with animated
 // crossfade, per-letter blur-in stagger, and spring width across cycling words.
 // progress (0..1) is treated as one full cycle phase over the 4-word sequence.
-namespace serum.components
+namespace serumui.components
 
 priv fn ctf_letter_row<Msg>(mut v: ui.View<Msg>, key: str, word: str, t: f32, base_col: ui.Color) {
     let limit = std.num.min(word.len(), 96u64)
@@ -36,7 +36,7 @@ priv fn ctf_letter_row<Msg>(mut v: ui.View<Msg>, key: str, word: str, t: f32, ba
 }
 
 pub fn container_text_flip<Msg>(
-    mut v: ui.View<Msg>, key: str, front: str, back: str, progress: f32, p: serum.Palette
+    mut v: ui.View<Msg>, key: str, front: str, back: str, progress: f32, p: serumui.Palette
 ) {
     let raw: f32 = if std.f32.is_finite(progress) { progress } else { 0.0 }
     let t: f32 = std.num.clamp<f32>(raw, 0.0, 1.0)

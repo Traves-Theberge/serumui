@@ -1,5 +1,5 @@
 // Border Beam: smooth multi-hue perimeter beam (core + soft trail + bloom) walking by phase.
-namespace serum.components
+namespace serumui.components
 
 priv fn bb_perim_x(d: f32, w: f32, h: f32) -> f32 {
     if d < w {
@@ -25,7 +25,7 @@ priv fn bb_perim_y(d: f32, w: f32, h: f32) -> f32 {
     }
 }
 
-pub fn border_beam<Msg>(mut v: ui.View<Msg>, key: str, title: str, phase: f32, p: serum.Palette, body: |mut ui.View<Msg>| -> ()) {
+pub fn border_beam<Msg>(mut v: ui.View<Msg>, key: str, title: str, phase: f32, p: serumui.Palette, body: |mut ui.View<Msg>| -> ()) {
     let ph: f32 = if std.f32.is_finite(phase) { std.num.clamp<f32>(phase, 0.0, 100000.0) } else { 0.0 }
     let frac = ph - ph.to_u64().to_f32()
     let shell_w: f32 = 348.0

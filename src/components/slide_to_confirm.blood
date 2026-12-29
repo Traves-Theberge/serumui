@@ -1,8 +1,8 @@
 // Capsule slide-to-confirm with a crimson fill and a clickable translated knob.
-namespace serum.components
+namespace serumui.components
 
 pub fn slide_to_confirm<Msg>(
-    mut v: ui.View<Msg>, key: str, label: str, progress: f32, p: serum.Palette, move confirm: Msg
+    mut v: ui.View<Msg>, key: str, label: str, progress: f32, p: serumui.Palette, move confirm: Msg
 ) {
     let raw: f32 = if std.f32.is_finite(progress) { progress } else { 0.0 }
     let t: f32 = std.num.clamp<f32>(raw, 0.0, 1.0)

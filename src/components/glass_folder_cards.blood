@@ -1,9 +1,9 @@
 // 21st.dev glass folder cards: dotted desk, folder tab + colorful back art, frosted glass front,
 // and active folder open with fanned clickable file sheets above.
-namespace serum.components
+namespace serumui.components
 
 priv fn glass_folder_item<Msg>(
-    mut v: ui.View<Msg>, i: u64, label: str, is_sel: bool, p: serum.Palette, pick: |u64| -> Msg
+    mut v: ui.View<Msg>, i: u64, label: str, is_sel: bool, p: serumui.Palette, pick: |u64| -> Msg
 ) {
     let back_c: ui.Color = if i % 2u64 == 0u64 {
         ui.Color.mix_srgb(ui.Color.from_rgb(0x14b8a6u32, 1.0), p.accent, 0.25)
@@ -91,7 +91,7 @@ priv fn glass_folder_item<Msg>(
 
 pub fn glass_folder_cards<Msg>(
     mut v: ui.View<Msg>, key: str, labels: [str], active: u64,
-    p: serum.Palette, pick: |u64| -> Msg
+    p: serumui.Palette, pick: |u64| -> Msg
 ) {
     let count = std.num.min(labels.len(), 3u64)
     let desk_sid = v.style(ui.Style {

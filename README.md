@@ -16,7 +16,7 @@
 
 <br>
 
-[![Blood v0.0.25](https://img.shields.io/badge/Blood-v0.0.25-e8605b?style=flat-square&labelColor=080b0f)](https://github.com/anomalyco/blood/releases/tag/v0.0.25)
+[![Blood v0.0.26](https://img.shields.io/badge/Blood-v0.0.26-e8605b?style=flat-square&labelColor=080b0f)](https://github.com/anomalyco/blood/releases/tag/v0.0.26)
 [![Components](https://img.shields.io/badge/Components-77-dee2e7?style=flat-square&labelColor=080b0f)](https://serumui.pages.dev/site/#/components/featured)
 [![Palettes](https://img.shields.io/badge/Palettes-6-e8605b?style=flat-square&labelColor=080b0f)](https://serumui.pages.dev/site/#/docs/theming)
 [![License: MIT](https://img.shields.io/badge/License-MIT-7ccd8e?style=flat-square&labelColor=080b0f)](LICENSE)
@@ -47,7 +47,7 @@ SerumUI brings the copy-paste component ownership model to native Blood applicat
 - **Web:** runs through `ui.web` in WebAssembly with a lightweight DOM bridge for text input and accessibility.
 - **Showcase:** [`serumui.pages.dev`](https://serumui.pages.dev) provides an interactive browser preview so you can inspect components and swap palettes before compiling.
 
-> **Compatibility:** SerumUI targets **Blood `v0.0.25`**. Blood is pre-1.0 software with breaking changes expected before 1.0, and Windows `pkg/ui` support remains experimental. Verify changes against headless scene tests (`blood test`), `ui.web`, and macOS/Linux CI.
+> **Compatibility:** SerumUI targets **Blood `v0.0.26`**. Blood is pre-1.0 software with breaking changes expected before 1.0, and Windows `pkg/ui` support remains experimental. Verify changes against headless scene tests (`blood test`), `ui.web`, and macOS/Linux CI.
 
 ---
 
@@ -66,6 +66,8 @@ Requires Python 3 and zero third-party packages.
 ```sh
 blood pkg add ui --allow-ffi --allow-callback blood_ui_live_relayout_cb
 blood pkg add motion
+blood pkg add ui.authority
+blood pkg add ui.tokens
 
 # From a remote registry
 python3 registry/add.py --registry https://serumui.pages.dev --out ./src button tabs text_editor markdown_editor
@@ -87,14 +89,14 @@ Read https://serumui.pages.dev/llms.txt and install button, tabs, and mechanical
 
 ## Usage
 
-Pick one of the six `serum.Pack` palettes and pass it into any component draw helper:
+Pick one of the six `serumui.Pack` palettes and pass it into any component draw helper:
 
 ```blood
-let p = serum.palette(ui.tokens.Theme.Dark, .CrimsonNocturne)
+let p = serumui.palette(ui.tokens.Theme.Dark, .CrimsonNocturne)
 
-serum.components.button(
+serumui.components.button(
     mut v, "publish", "Publish",
-    serum.components.ButtonSpec { kind: .Primary, size: .Md },
+    serumui.components.ButtonSpec { kind: .Primary, size: .Md },
     p, .Publish
 )
 ```
@@ -102,10 +104,10 @@ serum.components.button(
 For multiline editing, `text_editor` and `markdown_editor` bind directly to Blood's authoritative `ui.SharedDocument` and `View.editor_in_styled`:
 
 ```blood
-serum.components.text_editor(
+serumui.components.text_editor(
     mut v, "notes", "Notes",
     s.doc, s.pane, s.text,
-    serum.components.TextEditorConfig.default(),
+    serumui.components.TextEditorConfig.default(),
     p
 )
 ```
@@ -167,7 +169,7 @@ All six packs share the exact `pkg/ui/tokens/theme.blood` ladder and expose the 
 ```text
 serumui/
 ├── src/
-│   ├── tokens.blood          # Six serum.Pack definitions and semantic Palette roles
+│   ├── tokens.blood          # Six serumui.Pack definitions and semantic Palette roles
 │   ├── theme.blood           # Theme helpers
 │   ├── motion.blood          # Shared spring presets
 │   └── components/           # 77 registry components across .blood files
@@ -209,7 +211,7 @@ See [DESIGN.md](DESIGN.md), [CONTRACT.md](CONTRACT.md), and [API-CONTRACT.md](AP
 
 Issues and pull requests are welcome — whether fixing `pkg/ui` compatibility across Blood releases, proposing new components, or improving interactive previews.
 
-1. Keep component signatures aligned with `CONTRACT.md` and `serum.Palette`.
+1. Keep component signatures aligned with `CONTRACT.md` and `serumui.Palette`.
 2. Add or update the corresponding manifest in `registry/r/` and entry in `registry.json`.
 3. Include a concise description of how you verified the change (and note if `blood test` was not run locally).
 

@@ -1,5 +1,5 @@
 /// Blood-themed push buttons, shimmer, confirm, and icon variants.
-namespace serum.components
+namespace serumui.components
 
 priv const DISABLED_OPACITY: f32 = 0.45
 
@@ -50,7 +50,7 @@ priv fn btn_metrics(size: ButtonSize) -> BtnMetrics {
     }
 }
 
-priv fn btn_colors(kind: ButtonKind, p: serum.Palette) -> (ui.Color, ui.Color, ui.Color, f32) {
+priv fn btn_colors(kind: ButtonKind, p: serumui.Palette) -> (ui.Color, ui.Color, ui.Color, f32) {
     match kind {
         ButtonKind.Primary => (
             p.accent,
@@ -79,7 +79,7 @@ priv fn btn_colors(kind: ButtonKind, p: serum.Palette) -> (ui.Color, ui.Color, u
     }
 }
 
-pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, spec: ButtonSpec, p: serum.Palette, move msg: Msg) {
+pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, spec: ButtonSpec, p: serumui.Palette, move msg: Msg) {
     let (bg, fg, border, border_w) = btn_colors(spec.kind, p)
     let m = btn_metrics(spec.size)
     let w: ui.Sizing = if spec.fill { .Fill } else { .Hug }
@@ -104,7 +104,7 @@ pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, spec: ButtonSpec, 
         })
         return
     }
-    let (hover_bg, pressed_bg) = serum.hover_pair(bg, fg)
+    let (hover_bg, pressed_bg) = serumui.hover_pair(bg, fg)
     let id = v.scope_id().child(key)
     let st = v.style(ui.Style {
         font: font
@@ -122,7 +122,7 @@ pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, spec: ButtonSpec, 
 }
 
 /// Primary action with a bounded animated accent light sweep while `active`.
-pub fn shimmer_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, active: bool, p: serum.Palette, move msg: Msg) {
+pub fn shimmer_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, active: bool, p: serumui.Palette, move msg: Msg) {
     let spec = ButtonSpec {
         kind: .Primary
         size: .Md
@@ -155,7 +155,7 @@ pub fn shimmer_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, active: bo
 }
 
 /// Two-stage destructive action: first click arms, second click confirms.
-pub fn confirm_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, armed: bool, p: serum.Palette, move arm: Msg, move confirm: Msg) {
+pub fn confirm_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, armed: bool, p: serumui.Palette, move arm: Msg, move confirm: Msg) {
     let kind: ButtonKind = if armed { .Danger } else { .Secondary }
     let spec = ButtonSpec {
         kind: kind
@@ -174,7 +174,7 @@ pub fn confirm_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, armed: boo
     }
 }
 
-pub fn icon_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: str, spec: ButtonSpec, p: serum.Palette, move msg: Msg) {
+pub fn icon_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: str, spec: ButtonSpec, p: serumui.Palette, move msg: Msg) {
     let (bg, fg, border, border_w) = btn_colors(spec.kind, p)
     let m = btn_metrics(spec.size)
     let side = m.h
@@ -194,7 +194,7 @@ pub fn icon_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: str, 
         }
         return
     }
-    let (hover_bg, pressed_bg) = serum.hover_pair(bg, fg)
+    let (hover_bg, pressed_bg) = serumui.hover_pair(bg, fg)
     v.stack(key, ui.Box { w: .Fixed { pt: side }, h: .Fixed { pt: side } }) { mut v =>
         let action_id = v.scope_id().child("action")
         let action_st = v.style(ui.Style {

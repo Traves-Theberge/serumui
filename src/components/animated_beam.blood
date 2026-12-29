@@ -1,7 +1,7 @@
 // Endpoint pills connected by a hairline track and a traveling crimson light dot.
-namespace serum.components
+namespace serumui.components
 
-pub fn animated_beam<Msg>(mut v: ui.View<Msg>, key: str, from: str, to: str, phase: f32, p: serum.Palette) {
+pub fn animated_beam<Msg>(mut v: ui.View<Msg>, key: str, from: str, to: str, phase: f32, p: serumui.Palette) {
     let t: f32 = if std.f32.is_finite(phase) { std.num.clamp(phase, 0.0, 1.0) } else { 0.0 }
     let beam_w: f32 = 160.0
     let dot_w: f32 = 8.0

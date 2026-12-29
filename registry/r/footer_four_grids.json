@@ -1,6 +1,6 @@
 {
   "name": "footer_four_grids",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "blocks",
   "files": [
     "src/components/footer_four_grids.blood"

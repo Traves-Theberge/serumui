@@ -1,8 +1,8 @@
-namespace serum.components
+namespace serumui.components
 
 pub fn stat_card<Msg>(
     mut v: ui.View<Msg>, key: str, label: str, value: str, delta: str, positive: bool,
-    p: serum.Palette
+    p: serumui.Palette
 ) {
     // Tremor-inspired KPI card: muted 11.5pt label, 24pt readout, tone-coded delta pill.
     let card_sid = v.style(ui.Style {

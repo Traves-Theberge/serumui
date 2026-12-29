@@ -1,7 +1,7 @@
-namespace serum.components
+namespace serumui.components
 
 pub fn sheet<Msg>(
-    mut v: ui.View<Msg>, key: str, title: str, p: serum.Palette,
+    mut v: ui.View<Msg>, key: str, title: str, p: serumui.Palette,
     body: |mut ui.View<Msg>| -> (), move close: Msg
 ) {
     // Awwwards "Slide Up Case Study Viewer" translation: full-viewport overlay scrim

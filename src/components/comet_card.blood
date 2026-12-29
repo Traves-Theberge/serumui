@@ -1,6 +1,6 @@
 // Aceternity CometCard native model: spring tilt/translate depth plate, deep layered
 // shadow, and a radial specular glare highlight (no comet streaks).
-namespace serum.components
+namespace serumui.components
 
 priv fn cc_quad(mut c: ui.canvas.Ctx, x0: f32, y0: f32, x1: f32, y1: f32, a: ui.Color, b: ui.Color) {
     let p00 = ui.canvas.Pt.new(x0, y0)
@@ -43,7 +43,7 @@ priv fn cc_paint_poster(mut c: ui.canvas.Ctx, px: f32, py: f32, accent: ui.Color
 }
 
 pub fn comet_card<Msg>(
-    mut v: ui.View<Msg>, key: str, title: str, tick: u64, p: serum.Palette,
+    mut v: ui.View<Msg>, key: str, title: str, tick: u64, p: serumui.Palette,
     body: |mut ui.View<Msg>| -> ()
 ) {
     // Model pointer orbit from tick (normalized [-0.5, 0.5]-like coordinates)

@@ -1,7 +1,7 @@
 /// Hairline-bordered surface container with an optional title and subtitle header.
-namespace serum.components
+namespace serumui.components
 
-pub fn card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, p: serum.Palette, body: |mut ui.View<Msg>| -> ()) {
+pub fn card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, p: serumui.Palette, body: |mut ui.View<Msg>| -> ()) {
     let st = v.style(ui.Style {
         bg: .Some(p.surface)
         border_w: p.border_w

@@ -1,6 +1,6 @@
 // Serum motion helpers — colors anchored on the official Blood pkg/ui/tokens/theme.blood
 // DARK_TONES / DARK_INKS and LIGHT_TONES / LIGHT_INKS palette.
-namespace serum
+namespace serumui
 
 // Opts a style into the UI spring animation track.
 pub fn animated(base: ui.Style) -> ui.Style {

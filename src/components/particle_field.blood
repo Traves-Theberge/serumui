@@ -1,9 +1,9 @@
 // Magic UI Floating 3D Particles: polar orbital swirl + upward drift + perspective FOV.
-namespace serum.components
+namespace serumui.components
 
 priv const PARTICLE_MAX: u64 = 48u64
 
-pub fn particle_field<Msg>(mut v: ui.View<Msg>, key: str, count: u64, tick: u64, p: serum.Palette) {
+pub fn particle_field<Msg>(mut v: ui.View<Msg>, key: str, count: u64, tick: u64, p: serumui.Palette) {
     let n = std.num.clamp(count, 0u64, PARTICLE_MAX)
     let w: f32 = 320.0
     let h: f32 = 176.0

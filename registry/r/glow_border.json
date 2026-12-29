@@ -1,6 +1,6 @@
 {
   "name": "glow_border",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/glow_border.blood"

@@ -1,6 +1,6 @@
 {
   "name": "particle_cube",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "particles",
   "files": [
     "src/components/particle_cube.blood"

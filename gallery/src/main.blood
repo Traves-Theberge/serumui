@@ -1,7 +1,7 @@
 namespace serum.gallery
 
 struct State {
-    pack: serum.Pack = .CrimsonNocturne
+    pack: serumui.Pack = .CrimsonNocturne
     light: bool = false
     tab: u64 = 0
     query: str = ""
@@ -18,121 +18,121 @@ struct State {
     ProgressUp, ProgressDown, CloseSheet, OpenSheet, Reset
 }
 
-fn pack_at(i: u64) -> Option<serum.Pack> {
-    if i == 0 { .Some(serum.Pack.CrimsonNocturne) }
-    else if i == 1 { .Some(serum.Pack.ArterialLight) }
-    else if i == 2 { .Some(serum.Pack.SlateLab) }
-    else if i == 3 { .Some(serum.Pack.Ember) }
-    else if i == 4 { .Some(serum.Pack.HighContrast) }
-    else if i == 5 { .Some(serum.Pack.PlasmaNord) }
+fn pack_at(i: u64) -> Option<serumui.Pack> {
+    if i == 0 { .Some(serumui.Pack.CrimsonNocturne) }
+    else if i == 1 { .Some(serumui.Pack.ArterialLight) }
+    else if i == 2 { .Some(serumui.Pack.SlateLab) }
+    else if i == 3 { .Some(serumui.Pack.Ember) }
+    else if i == 4 { .Some(serumui.Pack.HighContrast) }
+    else if i == 5 { .Some(serumui.Pack.PlasmaNord) }
     else { .None }
 }
 
 fn draw(s: State, mut v: ui.View<Msg>) {
-    let p = serum.palette(if s.light { ui.tokens.Theme.Light } else { ui.tokens.Theme.Dark }, s.pack)
+    let p = serumui.palette(if s.light { ui.tokens.Theme.Light } else { ui.tokens.Theme.Dark }, s.pack)
     let title_style = v.style(ui.Style { font: ui.Font.sized(20.0, ui.FACE_SEMIBOLD), color: .Some(p.text) })
     let caption_style = v.style(ui.Style { font: ui.Font.sized(12.0, ui.FACE_MEDIUM), color: .Some(p.muted) })
     let section_style = v.style(ui.Style { font: ui.Font.sized(13.0, ui.FACE_SEMIBOLD), color: .Some(p.text) })
-    let primary = serum.components.ButtonSpec { kind: .Primary, size: .Md }
-    let secondary = serum.components.ButtonSpec { kind: .Secondary, size: .Md }
-    let ghost = serum.components.ButtonSpec { kind: .Ghost, size: .Md }
-    let danger = serum.components.ButtonSpec { kind: .Danger, size: .Md }
+    let primary = serumui.components.ButtonSpec { kind: .Primary, size: .Md }
+    let secondary = serumui.components.ButtonSpec { kind: .Secondary, size: .Md }
+    let ghost = serumui.components.ButtonSpec { kind: .Ghost, size: .Md }
+    let danger = serumui.components.ButtonSpec { kind: .Danger, size: .Md }
     let pack_names = ["Crimson Nocturne", "Arterial Light", "Slate Lab", "Ember", "High Contrast", "Plasma Nord",]
     let root_style = v.style(ui.Style { bg: .Some(p.bg), pad: ui.Insets.all(24.0) })
     v.col("root", ui.Box { h: .Fill, style: root_style }) { mut v =>
         v.row("header", ui.Box { align: .Center, gap: 12.0 }) { mut v =>
             v.text("title", "Serum", title_style)
-            serum.components.badge(mut v, "version", "for Blood v0.0.25", .Neutral, p)
+            serumui.components.badge(mut v, "version", "for Blood v0.0.26", .Neutral, p)
             v.space()
-            serum.components.tabs(mut v, "tabs", ["Primitives", "Composites", "Data",], s.tab, 360.0, p, |i| Msg.Tab(i))
-            serum.components.button(mut v, "theme", if s.light { "Dark" } else { "Light" }, secondary, p, .ToggleLight)
+            serumui.components.tabs(mut v, "tabs", ["Primitives", "Composites", "Data",], s.tab, 360.0, p, |i| Msg.Tab(i))
+            serumui.components.button(mut v, "theme", if s.light { "Dark" } else { "Light" }, secondary, p, .ToggleLight)
         }
-        serum.components.ruler(mut v, "ruler", s.progress, s.ruler_ticks, p)
+        serumui.components.ruler(mut v, "ruler", s.progress, s.ruler_ticks, p)
         v.scroll("body", ui.Box { gap: 14.0 }) { mut v =>
             if s.tab == 0 {
                 v.text("prim-head", "Buttons & actions", section_style)
                 v.row("button-variants", ui.Box { align: .Center, gap: 10.0 }) { mut v =>
-                    serum.components.button(mut v, "btn-primary", "Primary", primary, p, .Confirm)
-                    serum.components.button(mut v, "btn-secondary", "Secondary", secondary, p, .Reset)
-                    serum.components.button(mut v, "btn-ghost", "Ghost", ghost, p, .ToggleLight)
-                    serum.components.button(mut v, "btn-danger", "Danger", danger, p, .Arm)
-                    serum.components.icon_button(mut v, "btn-icon", "Signal", "bolt", secondary, p, .Confirm)
+                    serumui.components.button(mut v, "btn-primary", "Primary", primary, p, .Confirm)
+                    serumui.components.button(mut v, "btn-secondary", "Secondary", secondary, p, .Reset)
+                    serumui.components.button(mut v, "btn-ghost", "Ghost", ghost, p, .ToggleLight)
+                    serumui.components.button(mut v, "btn-danger", "Danger", danger, p, .Arm)
+                    serumui.components.icon_button(mut v, "btn-icon", "Signal", "bolt", secondary, p, .Confirm)
                 }
                 v.row("button-special", ui.Box { align: .Center, gap: 10.0 }) { mut v =>
-                    serum.components.shimmer_button(mut v, "shimmer", "Shimmer", s.armed, p, .Confirm)
-                    serum.components.confirm_button(mut v, "confirm", "Confirm action", s.armed, p, .Arm, .Confirm)
+                    serumui.components.shimmer_button(mut v, "shimmer", "Shimmer", s.armed, p, .Confirm)
+                    serumui.components.confirm_button(mut v, "confirm", "Confirm action", s.armed, p, .Arm, .Confirm)
                     v.text("clicks", "Clicks: ${s.clicks}", caption_style)
                 }
                 v.text("badges-head", "Badges & status", section_style)
                 v.row("badges", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
-                    serum.components.badge(mut v, "badge-accent", "Accent", .Accent, p)
-                    serum.components.badge(mut v, "badge-neutral", "Neutral", .Neutral, p)
-                    serum.components.badge(mut v, "badge-ok", "Ok", .Ok, p)
-                    serum.components.badge(mut v, "badge-warn", "Warn", .Warn, p)
-                    serum.components.badge(mut v, "badge-danger", "Danger", .Danger, p)
-                    serum.components.badge(mut v, "badge-link", "Link", .Link, p)
+                    serumui.components.badge(mut v, "badge-accent", "Accent", .Accent, p)
+                    serumui.components.badge(mut v, "badge-neutral", "Neutral", .Neutral, p)
+                    serumui.components.badge(mut v, "badge-ok", "Ok", .Ok, p)
+                    serumui.components.badge(mut v, "badge-warn", "Warn", .Warn, p)
+                    serumui.components.badge(mut v, "badge-danger", "Danger", .Danger, p)
+                    serumui.components.badge(mut v, "badge-link", "Link", .Link, p)
                 }
                 v.row("status-row", ui.Box { align: .Center, gap: 12.0 }) { mut v =>
-                    serum.components.status_dot(mut v, "dot-ok", "Live", .Ok, p)
-                    serum.components.status_dot(mut v, "dot-warn", "Pending", .Warn, p)
-                    serum.components.status_dot(mut v, "dot-danger", "Stopped", .Danger, p)
-                    serum.components.kbd(mut v, "kbd-theme", "Cmd L", p)
+                    serumui.components.status_dot(mut v, "dot-ok", "Live", .Ok, p)
+                    serumui.components.status_dot(mut v, "dot-warn", "Pending", .Warn, p)
+                    serumui.components.status_dot(mut v, "dot-danger", "Stopped", .Danger, p)
+                    serumui.components.kbd(mut v, "kbd-theme", "Cmd L", p)
                 }
                 v.text("motion-head", "Progress & motion", section_style)
-                serum.components.ruler(mut v, "ruler-demo", s.progress, s.ruler_ticks, p)
-                serum.components.progress_bar(mut v, "progress", s.progress, "Gallery progress", p)
+                serumui.components.ruler(mut v, "ruler-demo", s.progress, s.ruler_ticks, p)
+                serumui.components.progress_bar(mut v, "progress", s.progress, "Gallery progress", p)
                 v.row("progress-controls", ui.Box { align: .Center, gap: 10.0 }) { mut v =>
-                    serum.components.button(mut v, "progress-down", "Less", ghost, p, .ProgressDown)
-                    serum.components.button(mut v, "progress-up", "More", ghost, p, .ProgressUp)
-                    serum.components.equaliser(mut v, "equaliser", [0.32, 0.74, 0.51, 0.88, 0.41,], p)
+                    serumui.components.button(mut v, "progress-down", "Less", ghost, p, .ProgressDown)
+                    serumui.components.button(mut v, "progress-up", "More", ghost, p, .ProgressUp)
+                    serumui.components.equaliser(mut v, "equaliser", [0.32, 0.74, 0.51, 0.88, 0.41,], p)
                 }
-                serum.components.skeleton(mut v, "skeleton", 240.0, 12.0, p)
-                serum.components.card(mut v, "card", "Clinical surfaces", "Hairline borders, measured springs", p) { mut v =>
+                serumui.components.skeleton(mut v, "skeleton", 240.0, 12.0, p)
+                serumui.components.card(mut v, "card", "Clinical surfaces", "Hairline borders, measured springs", p) { mut v =>
                     v.text("card-title", "Nested card content", section_style)
                     v.text("card-body", "Serum composes primitives as plain Blood functions over ui.View.", caption_style)
-                    serum.components.badge(mut v, "card-badge", "Copy-paste", .Accent, p)
+                    serumui.components.badge(mut v, "card-badge", "Copy-paste", .Accent, p)
                 }
             } else if s.tab == 1 {
                 v.text("comp-head", "Command palette", section_style)
                 v.row("query-presets", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
-                    serum.components.button(mut v, "query-all", "All", ghost, p, .Query(""))
-                    serum.components.button(mut v, "query-light", "Light", ghost, p, .Query("Light"))
-                    serum.components.button(mut v, "query-nord", "Nord", ghost, p, .Query("Nord"))
+                    serumui.components.button(mut v, "query-all", "All", ghost, p, .Query(""))
+                    serumui.components.button(mut v, "query-light", "Light", ghost, p, .Query("Light"))
+                    serumui.components.button(mut v, "query-nord", "Nord", ghost, p, .Query("Nord"))
                     v.text("query-value", "Query: ${s.query}", caption_style)
                 }
-                serum.components.command_palette(mut v, "palette", s.query, pack_names, s.selected, p, |i| Msg.Pick(i), .CloseSheet)
+                serumui.components.command_palette(mut v, "palette", s.query, pack_names, s.selected, p, |i| Msg.Pick(i), .CloseSheet)
                 v.text("feedback-head", "Feedback & flow", section_style)
-                serum.components.toast(mut v, "toast", "Serum ready", "6 theme packs, 20 components", .Ok, p, .OpenSheet, "Inspect")
-                serum.components.stepper(mut v, "stepper", ["Tokens", "Primitives", "Composites", "Registry",], s.tab, p)
-                serum.components.button(mut v, "open-sheet", "Open theme sheet", primary, p, .OpenSheet)
+                serumui.components.toast(mut v, "toast", "Serum ready", "6 theme packs, 20 components", .Ok, p, .OpenSheet, "Inspect")
+                serumui.components.stepper(mut v, "stepper", ["Tokens", "Primitives", "Composites", "Registry",], s.tab, p)
+                serumui.components.button(mut v, "open-sheet", "Open theme sheet", primary, p, .OpenSheet)
             } else {
                 v.text("data-head", "Dashboard primitives", section_style)
                 v.row("stats", ui.Box { gap: 12.0 }) { mut v =>
-                    serum.components.stat_card(mut v, "stat-components", "Components", "20", "+6", true, p)
-                    serum.components.stat_card(mut v, "stat-packs", "Theme packs", "6", "Blood native", true, p)
-                    serum.components.stat_card(mut v, "stat-deps", "Dependencies", "2", "ui + motion", true, p)
+                    serumui.components.stat_card(mut v, "stat-components", "Components", "20", "+6", true, p)
+                    serumui.components.stat_card(mut v, "stat-packs", "Theme packs", "6", "Blood native", true, p)
+                    serumui.components.stat_card(mut v, "stat-deps", "Dependencies", "2", "ui + motion", true, p)
                 }
-                serum.components.sparkline(mut v, "spark", [0.20, 0.45, 0.38, 0.62, 0.71, 0.58, 0.86,], 280.0, 64.0, p)
+                serumui.components.sparkline(mut v, "spark", [0.20, 0.45, 0.38, 0.62, 0.71, 0.58, 0.86,], 280.0, 64.0, p)
                 let rows: Vec<Vec<str>> = [
                     ["Button", "shadcn / Untitled UI", "Ready"],
                     ["Ruler", "Awwwards", "Ready"],
                     ["Shimmer Button", "Magic UI", "Ready"],
                     ["Command Palette", "ObsidianUI", "Ready"],
                 ]
-                serum.components.data_table(mut v, "table", ["Component", "Origin", "Status",], rows, s.selected, p, |i| Msg.Pick(i))
+                serumui.components.data_table(mut v, "table", ["Component", "Origin", "Status",], rows, s.selected, p, |i| Msg.Pick(i))
             }
         }
     }
     if s.tab == 1 && s.sheet_open {
-        serum.components.sheet(mut v, "sheet", "Theme packs", p, |mut v| {
+        serumui.components.sheet(mut v, "sheet", "Theme packs", p, |mut v| {
             v.text("sheet-head", "Choose a Blood-family pack", section_style)
             v.row("sheet-packs", ui.Box { gap: 8.0 }) { mut v =>
-                serum.components.button(mut v, "pack-0", "Crimson Nocturne", primary, p, .Pack(0))
-                serum.components.button(mut v, "pack-1", "Arterial Light", secondary, p, .Pack(1))
-                serum.components.button(mut v, "pack-2", "Slate Lab", secondary, p, .Pack(2))
-                serum.components.button(mut v, "pack-3", "Ember", secondary, p, .Pack(3))
-                serum.components.button(mut v, "pack-4", "High Contrast", secondary, p, .Pack(4))
-                serum.components.button(mut v, "pack-5", "Plasma Nord", secondary, p, .Pack(5))
+                serumui.components.button(mut v, "pack-0", "Crimson Nocturne", primary, p, .Pack(0))
+                serumui.components.button(mut v, "pack-1", "Arterial Light", secondary, p, .Pack(1))
+                serumui.components.button(mut v, "pack-2", "Slate Lab", secondary, p, .Pack(2))
+                serumui.components.button(mut v, "pack-3", "Ember", secondary, p, .Pack(3))
+                serumui.components.button(mut v, "pack-4", "High Contrast", secondary, p, .Pack(4))
+                serumui.components.button(mut v, "pack-5", "Plasma Nord", secondary, p, .Pack(5))
             }
             v.text("sheet-caption", "Escape closes the sheet", caption_style)
         }, .CloseSheet)

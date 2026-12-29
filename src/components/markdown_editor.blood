@@ -1,6 +1,6 @@
 /// Markdown editor with formatting toolbar, Write / Split / Preview modes, and native preview.
 /// Built on `ui.SharedDocument` + `View.editor_in_styled` with zero CSS dependencies.
-namespace serum.components
+namespace serumui.components
 
 @derive(Copy, Eq) pub enum MarkdownMode { Write, Split, Preview }
 @derive(Copy, Eq) pub enum MarkdownAction { Heading, Bold, Italic, Code, Quote, List, Link }
@@ -8,7 +8,7 @@ namespace serum.components
 /// Read-only markdown preview renderer over bounded line slices (`lines`, up to 64 rows).
 /// Handles headings (`#`, `##`, `###`), blockquotes (`>`), bullets (`- `, `* `),
 /// horizontal rules (`---`), and fenced code blocks (```).
-pub fn markdown_preview<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serum.Palette) {
+pub fn markdown_preview<Msg>(mut v: ui.View<Msg>, key: str, lines: [str], p: serumui.Palette) {
     let count = std.num.min(lines.len(), 64u64)
     let h1_sid = v.style(ui.Style {
         font: ui.Font.sized(20.0, ui.FACE_SEMIBOLD)
@@ -131,7 +131,7 @@ pub fn markdown_editor<Msg>(
     preview_lines: [str],
     mode: MarkdownMode,
     height: f32,
-    p: serum.Palette,
+    p: serumui.Palette,
     on_mode: |MarkdownMode| -> Msg,
     on_action: |MarkdownAction| -> Msg
 ) {

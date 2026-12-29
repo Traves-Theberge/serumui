@@ -1,7 +1,7 @@
 // Character-slice text with a deterministic ASCII scramble wave driven by tick when active.
-namespace serum.components
+namespace serumui.components
 
-pub fn ascii_glitch_ripple<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, active: bool, p: serum.Palette) {
+pub fn ascii_glitch_ripple<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, active: bool, p: serumui.Palette) {
     if text.is_empty() { return }
     let glyphs = "#%&@*=+:.?!"
     let wave = tick % text.len()

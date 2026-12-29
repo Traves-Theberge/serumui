@@ -1,6 +1,6 @@
 /// Multiline native text editor built on `ui.SharedDocument` and `View.editor_in_styled`.
 /// Keeps editing, selection, IME composition, and undo/redo history in Blood's `pkg/ui` engine.
-namespace serum.components
+namespace serumui.components
 
 pub struct TextEditorConfig {
     pub title: str,
@@ -53,7 +53,7 @@ pub fn text_editor<Msg>(
     owner: ui.authority.Owner,
     text: str,
     cfg: TextEditorConfig,
-    p: serum.Palette
+    p: serumui.Palette
 ) {
     let h: f32 = if std.f32.is_finite(cfg.height) && cfg.height >= 80.0 { cfg.height } else { 220.0 }
     let shown_title = if cfg.title.is_empty() { "Untitled" } else { cfg.title }

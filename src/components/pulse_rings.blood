@@ -1,7 +1,7 @@
 // Central crimson dot with three concentric tick-driven pulse rings.
-namespace serum.components
+namespace serumui.components
 
-pub fn pulse_rings<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, p: serum.Palette) {
+pub fn pulse_rings<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, p: serumui.Palette) {
     let dot_sid = v.style(ui.Style {
         bg: .Some(p.accent)
         corners: .Capsule

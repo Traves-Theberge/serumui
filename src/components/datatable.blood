@@ -1,8 +1,8 @@
-namespace serum.components
+namespace serumui.components
 
 pub fn data_table<Msg>(
     mut v: ui.View<Msg>, key: str, headers: [str], rows: Vec<Vec<str>>, selected: u64,
-    p: serum.Palette, pick: |u64| -> Msg
+    p: serumui.Palette, pick: |u64| -> Msg
 ) {
     // Dense desktop table with hairline chrome and a crimson selected-row accent.
     // Virtualization hook: replace `v.col("rows", ..)` with `v.list(key, box, at)`

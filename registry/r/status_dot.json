@@ -1,6 +1,6 @@
 {
   "name": "status_dot",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "indicators",
   "files": [
     "src/components/badge.blood"

@@ -1,6 +1,6 @@
 # Particle Hero — SerumUI template
 
-A complete hero screen built on `serum.components.particle_scene`: one particle flock
+A complete hero screen built on `serumui.components.particle_scene`: one particle flock
 morphs through five forms — **glyph (Ø)**, **cube**, **sphere**, **heart-tree** and
 **torus** — while the statement swaps per station.
 
@@ -9,7 +9,7 @@ morphs through five forms — **glyph (Ø)**, **cube**, **sphere**, **heart-tree
 | File | Purpose |
 |---|---|
 | `main.blood` | Hero state, 60 fps tick loop, station controls, `ui.run` entry |
-| `package.blood` | Package manifest depending on `ui`, `motion` and the SerumUI package via a relative path |
+| `package.blood` | Package manifest depending on `ui`, `ui.tokens`, `motion` and the SerumUI package via a relative path |
 
 ## Run it
 
@@ -40,7 +40,7 @@ blood check
 2. Copy this folder into your project and point the `serumui` path dependency in
    `package.blood` at the folder that contains `tokens.blood` / `theme.blood` / `motion.blood`.
 
-3. Swap the palette pack in `draw` (`serum.palette(ui.tokens.Theme.Dark, .CrimsonNocturne)`)
+3. Swap the palette pack in `draw` (`serumui.palette(ui.tokens.Theme.Dark, .CrimsonNocturne)`)
    and edit the `statement()` strings to match your product.
 
 ## Controls

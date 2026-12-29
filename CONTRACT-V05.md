@@ -3,7 +3,7 @@
 Native translation of the five-form particle scene: one particle flock morphs through **glyph (Ø)**,
 **cube**, **sphere**, **heart-tree** and **torus** targets, with spring-to-target physics, curl flow,
 pointer scatter, heartbeat pulses, drifting embers and orbit rings. All code follows the active
-`serum.Palette` — accent drives the flock, a violet companion and lavender highlight keep the
+`serumui.Palette` — accent drives the flock, a violet companion and lavender highlight keep the
 luminous particle family readable on every pack.
 
 ## Files
@@ -25,12 +25,12 @@ luminous particle family readable on every pack.
 ## Exact signatures (6 new → 77 total with concurrent editor components)
 
 ```blood
-pub fn particle_scene<Msg>(mut v: ui.View<Msg>, key: str, shape: u64, phase: f32, tick: u64, burst: f32, p: serum.Palette)
-pub fn particle_glyph<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)
-pub fn particle_cube<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)
-pub fn particle_sphere<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)
-pub fn particle_heart<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)
-pub fn particle_torus<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serum.Palette)
+pub fn particle_scene<Msg>(mut v: ui.View<Msg>, key: str, shape: u64, phase: f32, tick: u64, burst: f32, p: serumui.Palette)
+pub fn particle_glyph<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serumui.Palette)
+pub fn particle_cube<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serumui.Palette)
+pub fn particle_sphere<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serumui.Palette)
+pub fn particle_heart<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serumui.Palette)
+pub fn particle_torus<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32, p: serumui.Palette)
 ```
 
 ### Parameters
@@ -41,7 +41,7 @@ pub fn particle_torus<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, burst: f32,
 | `phase` | `f32` | Journey progress `0..1` (clamped, non-finite → 0) driving the phase progress ring |
 | `tick` | `u64` | Frame counter at 60 ticks per second (`tick % 36000` → seconds); drives spin, sway, jitter, embers |
 | `burst` | `f32` | Energy pulse `0..1` (clamped) — expands the flock, brightens particles, adds pulse rings |
-| `p` | `serum.Palette` | Active palette; `serum.particles.palette(p)` derives the particle colour family |
+| `p` | `serumui.Palette` | Active palette; `serumui.particles.palette(p)` derives the particle colour family |
 
 ## Native translation notes
 

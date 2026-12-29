@@ -1,6 +1,6 @@
 {
   "name": "draggable_card",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/draggable_card.blood"

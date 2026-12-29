@@ -1,8 +1,8 @@
 /// Accent hairline surface with an animated light capsule sweeping its top edge.
-namespace serum.components
+namespace serumui.components
 
 pub fn glow_border<Msg>(
-    mut v: ui.View<Msg>, key: str, title: str, p: serum.Palette,
+    mut v: ui.View<Msg>, key: str, title: str, p: serumui.Palette,
     body: |mut ui.View<Msg>| -> ()
 ) {
     let shell_sid = v.style(ui.Style {

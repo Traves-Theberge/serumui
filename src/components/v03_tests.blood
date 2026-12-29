@@ -1,5 +1,5 @@
 // Headless interaction tests for the v0.3 first-half signature components.
-namespace serum.components
+namespace serumui.components
 
 @derive(Copy, Eq)
 priv enum V03TestMsg {
@@ -13,8 +13,8 @@ priv struct V03TestState {
     picked: u64 = 999u64
 }
 
-priv fn v03_palette() -> serum.Palette {
-    serum.palette(ui.tokens.Theme.Dark, serum.Pack.CrimsonNocturne)
+priv fn v03_palette() -> serumui.Palette {
+    serumui.palette(ui.tokens.Theme.Dark, serumui.Pack.CrimsonNocturne)
 }
 
 priv fn v03_on(mut s: V03TestState, move msg: V03TestMsg, move cmds: ui.Cmds<V03TestMsg>) -> ui.Cmds<V03TestMsg> {

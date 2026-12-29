@@ -1,6 +1,6 @@
 // Serum theme tokens — anchored on the official Blood pkg/ui/tokens/theme.blood
 // DARK_TONES / DARK_INKS and LIGHT_TONES / LIGHT_INKS palette.
-namespace serum
+namespace serumui
 
 @derive(Copy, Eq) pub enum Pack { CrimsonNocturne, ArterialLight, SlateLab, Ember, HighContrast, PlasmaNord }
 

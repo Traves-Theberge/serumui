@@ -2,13 +2,13 @@
   "name": "serum",
   "version": "0.5.0",
   "description": "Blood-themed, copy-paste component library for the Blood programming language (pkg/ui and ui.kit), with six Blood-family theme packs, a live gallery and an agent-friendly registry.",
-  "blood": "0.0.25",
-  "namespace": "serum.components",
+  "blood": "0.0.26",
+  "namespace": "serumui.components",
   "registry": "https://serumui.pages.dev/registry/r/{name}.json",
   "components": [
     {
       "name": "button",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "buttons",
       "files": [
         "src/components/button.blood"
@@ -22,7 +22,7 @@
     },
     {
       "name": "shimmer_button",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "buttons",
       "files": [
         "src/components/button.blood"
@@ -36,7 +36,7 @@
     },
     {
       "name": "confirm_button",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "buttons",
       "files": [
         "src/components/button.blood"
@@ -50,7 +50,7 @@
     },
     {
       "name": "icon_button",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "buttons",
       "files": [
         "src/components/button.blood"
@@ -64,7 +64,7 @@
     },
     {
       "name": "badge",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "badges",
       "files": [
         "src/components/badge.blood"
@@ -78,7 +78,7 @@
     },
     {
       "name": "status_dot",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "indicators",
       "files": [
         "src/components/badge.blood"
@@ -92,7 +92,7 @@
     },
     {
       "name": "card",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/card.blood"
@@ -106,7 +106,7 @@
     },
     {
       "name": "kbd",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "typography",
       "files": [
         "src/components/kbd.blood"
@@ -120,7 +120,7 @@
     },
     {
       "name": "ruler",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "navigation",
       "files": [
         "src/components/ruler.blood"
@@ -134,7 +134,7 @@
     },
     {
       "name": "equaliser",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "feedback",
       "files": [
         "src/components/equaliser.blood"
@@ -148,7 +148,7 @@
     },
     {
       "name": "progress_bar",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "indicators",
       "files": [
         "src/components/progress.blood"
@@ -162,7 +162,7 @@
     },
     {
       "name": "skeleton",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "feedback",
       "files": [
         "src/components/progress.blood"
@@ -176,7 +176,7 @@
     },
     {
       "name": "command_palette",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "overlays",
       "files": [
         "src/components/command.blood"
@@ -190,7 +190,7 @@
     },
     {
       "name": "data_table",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "data",
       "files": [
         "src/components/datatable.blood"
@@ -204,7 +204,7 @@
     },
     {
       "name": "stat_card",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "data",
       "files": [
         "src/components/statcard.blood"
@@ -218,7 +218,7 @@
     },
     {
       "name": "sparkline",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "data",
       "files": [
         "src/components/sparkline.blood"
@@ -232,7 +232,7 @@
     },
     {
       "name": "tabs",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "navigation",
       "files": [
         "src/components/tabs.blood"
@@ -246,7 +246,7 @@
     },
     {
       "name": "stepper",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "navigation",
       "files": [
         "src/components/stepper.blood"
@@ -260,7 +260,7 @@
     },
     {
       "name": "toast",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "feedback",
       "files": [
         "src/components/toast.blood"
@@ -274,7 +274,7 @@
     },
     {
       "name": "sheet",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "overlays",
       "files": [
         "src/components/sheet.blood"
@@ -288,7 +288,7 @@
     },
     {
       "name": "magnetic_button",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "buttons",
       "files": [
         "src/components/magnetic_button.blood"
@@ -302,7 +302,7 @@
     },
     {
       "name": "spotlight_card",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/spotlight_card.blood"
@@ -316,7 +316,7 @@
     },
     {
       "name": "floating_dock",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "navigation",
       "files": [
         "src/components/floating_dock.blood"
@@ -330,7 +330,7 @@
     },
     {
       "name": "spotlight_navbar",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "navigation",
       "files": [
         "src/components/spotlight_navbar.blood"
@@ -344,7 +344,7 @@
     },
     {
       "name": "marquee",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/marquee.blood"
@@ -358,7 +358,7 @@
     },
     {
       "name": "number_ticker",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/number_ticker.blood"
@@ -372,7 +372,7 @@
     },
     {
       "name": "flip_words",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/flip_words.blood"
@@ -386,7 +386,7 @@
     },
     {
       "name": "glow_border",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/glow_border.blood"
@@ -400,7 +400,7 @@
     },
     {
       "name": "kinetic_loader",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "feedback",
       "files": [
         "src/components/kinetic_loader.blood"
@@ -414,7 +414,7 @@
     },
     {
       "name": "animated_accordion",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "navigation",
       "files": [
         "src/components/animated_accordion.blood"
@@ -428,7 +428,7 @@
     },
     {
       "name": "switch_toggle",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "inputs",
       "files": [
         "src/components/switch_toggle.blood"
@@ -442,7 +442,7 @@
     },
     {
       "name": "ai_composer",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "inputs",
       "files": [
         "src/components/ai_composer.blood"
@@ -456,7 +456,7 @@
     },
     {
       "name": "file_tree",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "navigation",
       "files": [
         "src/components/file_tree.blood"
@@ -470,7 +470,7 @@
     },
     {
       "name": "code_block",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/code_block.blood"
@@ -484,7 +484,7 @@
     },
     {
       "name": "liquid_button",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "buttons",
       "files": [
         "src/components/liquid_button.blood"
@@ -498,7 +498,7 @@
     },
     {
       "name": "ascii_glitch_ripple",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/ascii_glitch_ripple.blood"
@@ -512,7 +512,7 @@
     },
     {
       "name": "highlight_grid",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "navigation",
       "files": [
         "src/components/highlight_grid.blood"
@@ -526,7 +526,7 @@
     },
     {
       "name": "animated_beam",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/animated_beam.blood"
@@ -540,7 +540,7 @@
     },
     {
       "name": "typing_animation",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/typing_animation.blood"
@@ -554,7 +554,7 @@
     },
     {
       "name": "animated_list",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/animated_list.blood"
@@ -568,7 +568,7 @@
     },
     {
       "name": "sparkles_text",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/sparkles_text.blood"
@@ -582,7 +582,7 @@
     },
     {
       "name": "slide_to_confirm",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "inputs",
       "files": [
         "src/components/slide_to_confirm.blood"
@@ -596,7 +596,7 @@
     },
     {
       "name": "bento_grid",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/bento_grid.blood"
@@ -610,7 +610,7 @@
     },
     {
       "name": "hover_reveal_list",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "navigation",
       "files": [
         "src/components/hover_reveal_list.blood"
@@ -624,7 +624,7 @@
     },
     {
       "name": "toast_stack",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "feedback",
       "files": [
         "src/components/toast_stack.blood"
@@ -638,7 +638,7 @@
     },
     {
       "name": "pulse_rings",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "feedback",
       "files": [
         "src/components/pulse_rings.blood"
@@ -652,7 +652,7 @@
     },
     {
       "name": "tilt_card",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/tilt_card.blood"
@@ -666,7 +666,7 @@
     },
     {
       "name": "ascii_art",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/ascii_art.blood"
@@ -680,7 +680,7 @@
     },
     {
       "name": "cards_block",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/cards_block.blood"
@@ -694,7 +694,7 @@
     },
     {
       "name": "text_hover_effect",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/text_hover_effect.blood"
@@ -708,7 +708,7 @@
     },
     {
       "name": "comet_card",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/comet_card.blood"
@@ -722,7 +722,7 @@
     },
     {
       "name": "container_text_flip",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/container_text_flip.blood"
@@ -736,7 +736,7 @@
     },
     {
       "name": "draggable_card",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/draggable_card.blood"
@@ -750,7 +750,7 @@
     },
     {
       "name": "footer_four_grids",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "blocks",
       "files": [
         "src/components/footer_four_grids.blood"
@@ -764,7 +764,7 @@
     },
     {
       "name": "backlight",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/backlight.blood"
@@ -778,7 +778,7 @@
     },
     {
       "name": "dither_grid",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/dither_grid.blood"
@@ -792,7 +792,7 @@
     },
     {
       "name": "particle_field",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/particle_field.blood"
@@ -806,7 +806,7 @@
     },
     {
       "name": "magic_card",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/magic_card.blood"
@@ -820,7 +820,7 @@
     },
     {
       "name": "glass_folder_cards",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/glass_folder_cards.blood"
@@ -834,7 +834,7 @@
     },
     {
       "name": "collapsible_sidebar",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "blocks",
       "files": [
         "src/components/collapsible_sidebar.blood"
@@ -848,7 +848,7 @@
     },
     {
       "name": "widget_grid",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "blocks",
       "files": [
         "src/components/widget_grid.blood"
@@ -862,7 +862,7 @@
     },
     {
       "name": "calendar_grid",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "blocks",
       "files": [
         "src/components/calendar_grid.blood"
@@ -876,7 +876,7 @@
     },
     {
       "name": "folder_stack",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/folder_stack.blood"
@@ -890,7 +890,7 @@
     },
     {
       "name": "border_beam",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "surfaces",
       "files": [
         "src/components/border_beam.blood"
@@ -904,7 +904,7 @@
     },
     {
       "name": "circle_menu",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "navigation",
       "files": [
         "src/components/circle_menu.blood"
@@ -918,7 +918,7 @@
     },
     {
       "name": "terminal_window",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "blocks",
       "files": [
         "src/components/terminal_window.blood"
@@ -932,7 +932,7 @@
     },
     {
       "name": "code_diff",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "display",
       "files": [
         "src/components/code_diff.blood"
@@ -946,7 +946,7 @@
     },
     {
       "name": "empty_state",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "feedback",
       "files": [
         "src/components/empty_state.blood"
@@ -960,7 +960,7 @@
     },
     {
       "name": "mechanical_keyboard",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "keyboard",
       "files": [
         "src/components/mechanical_keyboard.blood"
@@ -974,7 +974,7 @@
     },
     {
       "name": "text_editor",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "inputs",
       "files": [
         "src/components/text_editor.blood"
@@ -988,7 +988,7 @@
     },
     {
       "name": "markdown_editor",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "inputs",
       "files": [
         "src/components/markdown_editor.blood",
@@ -1003,7 +1003,7 @@
     },
     {
       "name": "particle_scene",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "particles",
       "files": [
         "src/components/particle_scene.blood"
@@ -1017,7 +1017,7 @@
     },
     {
       "name": "particle_glyph",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "particles",
       "files": [
         "src/components/particle_glyph.blood"
@@ -1031,7 +1031,7 @@
     },
     {
       "name": "particle_cube",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "particles",
       "files": [
         "src/components/particle_cube.blood"
@@ -1045,7 +1045,7 @@
     },
     {
       "name": "particle_sphere",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "particles",
       "files": [
         "src/components/particle_sphere.blood"
@@ -1059,7 +1059,7 @@
     },
     {
       "name": "particle_heart",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "particles",
       "files": [
         "src/components/particle_heart.blood"
@@ -1073,7 +1073,7 @@
     },
     {
       "name": "particle_torus",
-      "namespace": "serum.components",
+      "namespace": "serumui.components",
       "category": "particles",
       "files": [
         "src/components/particle_torus.blood"

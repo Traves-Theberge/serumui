@@ -1,6 +1,6 @@
 {
   "name": "particle_field",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "display",
   "files": [
     "src/components/particle_field.blood"

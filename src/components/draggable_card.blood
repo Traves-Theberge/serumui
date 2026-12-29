@@ -1,6 +1,6 @@
 // Aceternity DraggableCard native model: bounded arena frame holding a raised
 // photography polaroid offset by clamped dx/dy with spring settle, velocity sheen, and photo art.
-namespace serum.components
+namespace serumui.components
 
 priv fn dc_quad(mut c: ui.canvas.Ctx, x0: f32, y0: f32, x1: f32, y1: f32, a: ui.Color, b: ui.Color) {
     let p00 = ui.canvas.Pt.new(x0, y0)
@@ -59,7 +59,7 @@ priv fn dc_paint_photo(mut c: ui.canvas.Ctx, accent: ui.Color) {
 }
 
 pub fn draggable_card<Msg>(
-    mut v: ui.View<Msg>, key: str, title: str, dx: f32, dy: f32, p: serum.Palette
+    mut v: ui.View<Msg>, key: str, title: str, dx: f32, dy: f32, p: serumui.Palette
 ) {
     let rx: f32 = if std.f32.is_finite(dx) { dx } else { 0.0 }
     let ry: f32 = if std.f32.is_finite(dy) { dy } else { 0.0 }

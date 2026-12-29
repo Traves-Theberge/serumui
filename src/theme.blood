@@ -1,6 +1,6 @@
 // Serum theme helpers — colors anchored on the official Blood pkg/ui/tokens/theme.blood
 // DARK_TONES / DARK_INKS and LIGHT_TONES / LIGHT_INKS palette.
-namespace serum
+namespace serumui
 
 // Decorative 1 pt hairline spanning its parent's width, using a 0.22 alpha subtle border.
 pub fn hairline<Msg>(mut v: ui.View<Msg>, key: str, p: Palette) {

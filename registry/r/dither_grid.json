@@ -1,6 +1,6 @@
 {
   "name": "dither_grid",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "display",
   "files": [
     "src/components/dither_grid.blood"

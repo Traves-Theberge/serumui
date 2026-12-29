@@ -1,9 +1,9 @@
 /// Ruler navigation: a 1pt hairline track with tick marks and a crimson progress fill.
-namespace serum.components
+namespace serumui.components
 
 priv const RULER_MAX_TICKS: u64 = 64u64
 
-pub fn ruler<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, ticks: u64, p: serum.Palette) {
+pub fn ruler<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, ticks: u64, p: serumui.Palette) {
     let t: f32 = if std.f32.is_finite(progress) { std.num.clamp<f32>(progress, 0.0, 1.0) } else { 0.0 }
     let n: u64 = std.num.clamp<u64>(ticks, 0u64, RULER_MAX_TICKS)
     let major_st = v.style(ui.Style { bg: .Some(p.accent), radius: 0.5 })

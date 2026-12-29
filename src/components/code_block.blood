@@ -1,8 +1,8 @@
 /// Monospaced code surface with a language pill, hairline chrome and a copy action.
-namespace serum.components
+namespace serumui.components
 
 pub fn code_block<Msg>(
-    mut v: ui.View<Msg>, key: str, lang: str, lines: [str], p: serum.Palette, move copy: Msg
+    mut v: ui.View<Msg>, key: str, lang: str, lines: [str], p: serumui.Palette, move copy: Msg
 ) {
     let count = std.num.min(lines.len(), 24u64)
     let shell_sid = v.style(ui.Style {

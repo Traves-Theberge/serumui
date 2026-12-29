@@ -1,10 +1,10 @@
 // 21st.dev 3d-folder (AnimatedFolder): manila back panel + tab, project cards fanning out above,
 // warm manila front panel overlapping the lower card edges.
-namespace serum.components
+namespace serumui.components
 
 pub fn folder_stack<Msg>(
     mut v: ui.View<Msg>, key: str, labels: [str], active: u64,
-    p: serum.Palette, pick: |u64| -> Msg
+    p: serumui.Palette, pick: |u64| -> Msg
 ) {
     let real_n = std.num.min(labels.len(), 4u64)
     let has_labels = real_n > 0u64

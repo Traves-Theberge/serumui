@@ -1,6 +1,6 @@
 {
   "name": "container_text_flip",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "display",
   "files": [
     "src/components/container_text_flip.blood"

@@ -1,5 +1,5 @@
 // Magic UI Dither: Bayer 4x4 ordered dithering of an evolving horizon sun/wave field.
-namespace serum.components
+namespace serumui.components
 
 priv const DITHER_MAX_CELLS: u64 = 256u64
 
@@ -24,7 +24,7 @@ priv fn dither_bayer4(x: u64, y: u64) -> u64 {
     }
 }
 
-pub fn dither_grid<Msg>(mut v: ui.View<Msg>, key: str, cols: u64, rows: u64, tick: u64, p: serum.Palette) {
+pub fn dither_grid<Msg>(mut v: ui.View<Msg>, key: str, cols: u64, rows: u64, tick: u64, p: serumui.Palette) {
     let c = std.num.clamp(cols, 1u64, 32u64)
     let r = std.num.clamp(std.num.min(rows, DITHER_MAX_CELLS / c), 1u64, 32u64)
     let t = (tick % 4096u64).to_f32() * 0.22

@@ -1,6 +1,6 @@
 {
   "name": "empty_state",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "feedback",
   "files": [
     "src/components/empty_state.blood"

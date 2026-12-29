@@ -1,5 +1,5 @@
 /// Indented path rows with folder/file markers and a crimson selection bar.
-namespace serum.components
+namespace serumui.components
 
 priv fn path_depth(path: str) -> u64 {
     let parts = path.split("/")
@@ -28,7 +28,7 @@ priv fn path_is_folder(paths: [str], i: u64) -> bool {
 
 pub fn file_tree<Msg>(
     mut v: ui.View<Msg>, key: str, paths: [str], selected: u64,
-    p: serum.Palette, pick: |u64| -> Msg
+    p: serumui.Palette, pick: |u64| -> Msg
 ) {
     let count = paths.len()
     if count == 0u64 { return }

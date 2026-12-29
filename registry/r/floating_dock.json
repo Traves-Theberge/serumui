@@ -1,6 +1,6 @@
 {
   "name": "floating_dock",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "navigation",
   "files": [
     "src/components/floating_dock.blood"

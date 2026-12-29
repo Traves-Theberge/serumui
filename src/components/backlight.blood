@@ -1,7 +1,7 @@
 // Magic UI Backlight: ambient blurred/saturated glow duplicate behind crisp 16:10 media.
-namespace serum.components
+namespace serumui.components
 
-pub fn backlight<Msg>(mut v: ui.View<Msg>, key: str, label: str, intensity: f32, p: serum.Palette) {
+pub fn backlight<Msg>(mut v: ui.View<Msg>, key: str, label: str, intensity: f32, p: serumui.Palette) {
     let t: f32 = if std.f32.is_finite(intensity) {
         std.num.clamp<f32>(intensity, 0.0, 1.0)
     } else {

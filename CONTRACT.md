@@ -1,9 +1,9 @@
 # Serum v0.1 — shared module contract
 
 All four workstreams code against these exact signatures. Do not change a signature without
-updating this file. Every file declares `namespace serum` (tokens/theme/motion) or
-`namespace serum.components` (components), matching upstream `ui.kit`'s multi-file namespace style.
-Every component takes `p: serum.Palette` as its theming parameter.
+updating this file. Every file declares `namespace serumui` (tokens/theme/motion) or
+`namespace serumui.components` (components), matching upstream `ui.kit`'s multi-file namespace style.
+Every component takes `p: serumui.Palette` as its theming parameter.
 
 ## Module `serum` (`src/tokens.blood`, `src/theme.blood`, `src/motion.blood`)
 
@@ -31,55 +31,55 @@ pub fn animated(base: ui.Style) -> ui.Style        // animate: true
 pub fn pressed_scale(base: ui.Style, down: bool, p: Palette) -> ui.Style  // scale 0.985
 ```
 
-## Module `serum.components` — primitives
+## Module `serumui.components` — primitives
 
 ```blood
 @derive(Copy, Eq) pub enum ButtonKind { Primary, Secondary, Ghost, Danger }
 @derive(Copy, Eq) pub enum ButtonSize { Sm, Md, Lg }
 @derive(Copy) pub struct ButtonSpec { kind: ButtonKind = .Secondary, size: ButtonSize = .Md, disabled: bool = false, fill: bool = false, radius: f32 = 6.0 }
 
-pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, spec: ButtonSpec, p: serum.Palette, move msg: Msg)
-pub fn shimmer_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, active: bool, p: serum.Palette, move msg: Msg)
-pub fn confirm_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, armed: bool, p: serum.Palette, move arm: Msg, move confirm: Msg)
-pub fn icon_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: str, spec: ButtonSpec, p: serum.Palette, move msg: Msg)
+pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, spec: ButtonSpec, p: serumui.Palette, move msg: Msg)
+pub fn shimmer_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, active: bool, p: serumui.Palette, move msg: Msg)
+pub fn confirm_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, armed: bool, p: serumui.Palette, move arm: Msg, move confirm: Msg)
+pub fn icon_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, symbol: str, spec: ButtonSpec, p: serumui.Palette, move msg: Msg)
 
 @derive(Copy, Eq) pub enum BadgeTone { Accent, Neutral, Ok, Warn, Danger, Link }
-pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serum.Palette)
-pub fn status_dot<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serum.Palette)
+pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serumui.Palette)
+pub fn status_dot<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serumui.Palette)
 
-pub fn card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, p: serum.Palette, body: |mut ui.View<Msg>| -> ())
-pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, label: str, p: serum.Palette)
-pub fn ruler<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, ticks: u64, p: serum.Palette)
-pub fn equaliser<Msg>(mut v: ui.View<Msg>, key: str, levels: [f32; 5], p: serum.Palette)
-pub fn progress_bar<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, label: str, p: serum.Palette)
-pub fn skeleton<Msg>(mut v: ui.View<Msg>, key: str, w: f32, h: f32, p: serum.Palette)
+pub fn card<Msg>(mut v: ui.View<Msg>, key: str, title: str, subtitle: str, p: serumui.Palette, body: |mut ui.View<Msg>| -> ())
+pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, label: str, p: serumui.Palette)
+pub fn ruler<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, ticks: u64, p: serumui.Palette)
+pub fn equaliser<Msg>(mut v: ui.View<Msg>, key: str, levels: [f32; 5], p: serumui.Palette)
+pub fn progress_bar<Msg>(mut v: ui.View<Msg>, key: str, progress: f32, label: str, p: serumui.Palette)
+pub fn skeleton<Msg>(mut v: ui.View<Msg>, key: str, w: f32, h: f32, p: serumui.Palette)
 ```
 
-## Module `serum.components` — composites
+## Module `serumui.components` — composites
 
 ```blood
 pub fn command_palette<Msg>(
     mut v: ui.View<Msg>, key: str, query: str, items: [str], selected: u64,
-    p: serum.Palette, pick: |u64| -> Msg, move close: Msg
+    p: serumui.Palette, pick: |u64| -> Msg, move close: Msg
 )
 pub fn data_table<Msg>(
     mut v: ui.View<Msg>, key: str, headers: [str], rows: Vec<Vec<str>>, selected: u64,
-    p: serum.Palette, pick: |u64| -> Msg
+    p: serumui.Palette, pick: |u64| -> Msg
 )
 pub fn stat_card<Msg>(
     mut v: ui.View<Msg>, key: str, label: str, value: str, delta: str, positive: bool,
-    p: serum.Palette
+    p: serumui.Palette
 )
-pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, values: [f32], w: f32, h: f32, p: serum.Palette)
+pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, values: [f32], w: f32, h: f32, p: serumui.Palette)
 pub fn tabs<Msg>(
     mut v: ui.View<Msg>, key: str, labels: [str], selected: u64, width: f32,
-    p: serum.Palette, pick: |u64| -> Msg
+    p: serumui.Palette, pick: |u64| -> Msg
 )
-pub fn stepper<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], current: u64, p: serum.Palette)
+pub fn stepper<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], current: u64, p: serumui.Palette)
 pub fn toast<Msg>(mut v: ui.View<Msg>, key: str, title: str, detail: str, tone: BadgeTone,
-                  p: serum.Palette, move action: Msg, action_label: str)
+                  p: serumui.Palette, move action: Msg, action_label: str)
 pub fn sheet<Msg>(
-    mut v: ui.View<Msg>, key: str, title: str, p: serum.Palette,
+    mut v: ui.View<Msg>, key: str, title: str, p: serumui.Palette,
     body: |mut ui.View<Msg>| -> (), move close: Msg
 )
 ```
@@ -87,15 +87,15 @@ pub fn sheet<Msg>(
 ## Gallery app (`serum/gallery/src/main.blood`)
 
 `namespace serum.gallery`, `pub fn main() -> u8`, `ui.run("Serum — Blood component gallery", 1040.0, 720.0, State {}, draw, on)`.
-Uses `serum.palette(ui.tokens.Theme.Dark, state.pack)` and composes the components above
-inside a `v.scroll` with a `serum.components.ruler` progress header and theme switcher.
+Uses `serumui.palette(ui.tokens.Theme.Dark, state.pack)` and composes the components above
+inside a `v.scroll` with a `serumui.components.ruler` progress header and theme switcher.
 
 ## Registry format (`registry/r/{name}.json`)
 
 ```json
 {
   "name": "button",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "buttons",
   "files": ["src/components/button.blood"],
   "requires": ["ui", "motion"],

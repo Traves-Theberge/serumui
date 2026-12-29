@@ -1,23 +1,23 @@
 # Serum v0.3 — signature animated components contract
 
-All new files declare `namespace serum.components`, take `p: serum.Palette`, and use only verified
+All new files declare `namespace serumui.components`, take `p: serumui.Palette`, and use only verified
 v0.0.23 API (`API-CONTRACT.md` plus the string API below). Every component must pass `blood check`.
 
 ## Exact signatures
 
 ```blood
-pub fn liquid_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, phase: u64, pressed: bool, p: serum.Palette, move msg: Msg)
-pub fn ascii_glitch_ripple<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, active: bool, p: serum.Palette)
-pub fn highlight_grid<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)
-pub fn animated_beam<Msg>(mut v: ui.View<Msg>, key: str, from: str, to: str, phase: f32, p: serum.Palette)
-pub fn typing_animation<Msg>(mut v: ui.View<Msg>, key: str, text: str, chars: u64, p: serum.Palette)
-pub fn animated_list<Msg>(mut v: ui.View<Msg>, key: str, items: [str], reveal: u64, p: serum.Palette)
-pub fn sparkles_text<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, p: serum.Palette)
-pub fn slide_to_confirm<Msg>(mut v: ui.View<Msg>, key: str, label: str, progress: f32, p: serum.Palette, move confirm: Msg)
-pub fn bento_grid<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], subtitles: [str], accented: [bool], p: serum.Palette, pick: |u64| -> Msg)
-pub fn hover_reveal_list<Msg>(mut v: ui.View<Msg>, key: str, items: [str], active: u64, p: serum.Palette, pick: |u64| -> Msg)
-pub fn toast_stack<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], p: serum.Palette)
-pub fn pulse_rings<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, p: serum.Palette)
+pub fn liquid_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, phase: u64, pressed: bool, p: serumui.Palette, move msg: Msg)
+pub fn ascii_glitch_ripple<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, active: bool, p: serumui.Palette)
+pub fn highlight_grid<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn animated_beam<Msg>(mut v: ui.View<Msg>, key: str, from: str, to: str, phase: f32, p: serumui.Palette)
+pub fn typing_animation<Msg>(mut v: ui.View<Msg>, key: str, text: str, chars: u64, p: serumui.Palette)
+pub fn animated_list<Msg>(mut v: ui.View<Msg>, key: str, items: [str], reveal: u64, p: serumui.Palette)
+pub fn sparkles_text<Msg>(mut v: ui.View<Msg>, key: str, text: str, tick: u64, p: serumui.Palette)
+pub fn slide_to_confirm<Msg>(mut v: ui.View<Msg>, key: str, label: str, progress: f32, p: serumui.Palette, move confirm: Msg)
+pub fn bento_grid<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], subtitles: [str], accented: [bool], p: serumui.Palette, pick: |u64| -> Msg)
+pub fn hover_reveal_list<Msg>(mut v: ui.View<Msg>, key: str, items: [str], active: u64, p: serumui.Palette, pick: |u64| -> Msg)
+pub fn toast_stack<Msg>(mut v: ui.View<Msg>, key: str, titles: [str], p: serumui.Palette)
+pub fn pulse_rings<Msg>(mut v: ui.View<Msg>, key: str, tick: u64, p: serumui.Palette)
 ```
 
 ## Attribution & motion intent (12 new → 46 total)

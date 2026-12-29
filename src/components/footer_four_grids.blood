@@ -1,6 +1,6 @@
 // Aceternity Simple Footer With Four Grids native model: top hairline, brand block on the left,
 // four link columns on the right, horizontal divider, and bottom copyright + status bar.
-namespace serum.components
+namespace serumui.components
 
 priv fn ff_default_heading(g: u64) -> str {
     if g == 0u64 { "Pages" } else if g == 1u64 { "Socials" } else if g == 2u64 { "Legal" } else { "Account" }
@@ -19,7 +19,7 @@ priv fn ff_default_link(g: u64, k: u64) -> str {
 }
 
 pub fn footer_four_grids<Msg>(
-    mut v: ui.View<Msg>, key: str, brand: str, groups: [str], links: [str], p: serum.Palette
+    mut v: ui.View<Msg>, key: str, brand: str, groups: [str], links: [str], p: serumui.Palette
 ) {
     let group_count = std.num.min(groups.len(), 4u64)
     let footer_sid = v.style(ui.Style {
@@ -63,7 +63,7 @@ pub fn footer_four_grids<Msg>(
     })
 
     v.col(key, ui.Box { w: .Fill, max_w: 700.0, h: .Hug, gap: 12.0, style: footer_sid }) { mut v =>
-        serum.hairline(mut v, "top_rule", p)
+        serumui.hairline(mut v, "top_rule", p)
         v.row("main", ui.Box { w: .Fill, h: .Hug, gap: 20.0, align: .Start }) { mut v =>
             // Brand column (~31% width)
             v.col("brand", ui.Box { w: .Fixed { pt: 176.0 }, h: .Hug, gap: 10.0 }) { mut v =>
@@ -102,7 +102,7 @@ pub fn footer_four_grids<Msg>(
                 }
             }
         }
-        serum.hairline(mut v, "divider", p)
+        serumui.hairline(mut v, "divider", p)
         v.row("bottom", ui.Box { w: .Fill, h: .Hug, justify: .SpaceBetween, align: .Center }) { mut v =>
             v.text("copyright", "© 2026 Serum Labs. All rights reserved.", copy_sid)
             v.row("status_pill", ui.Box { w: .Hug, h: .Hug, gap: 7.0, align: .Center, style: pill_sid }) { mut v =>

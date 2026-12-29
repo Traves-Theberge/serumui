@@ -1,6 +1,6 @@
 {
   "name": "code_diff",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "display",
   "files": [
     "src/components/code_diff.blood"

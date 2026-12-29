@@ -1,6 +1,6 @@
 // 75% sculpted mechanical keyboard modeled after Velokey's Keychron-style layout:
 // chamfered keycaps, accent Esc, dark modifiers, bone-white alphas, and physical key press state.
-namespace serum.components
+namespace serumui.components
 
 pub enum KeyboardTheme {
     Classic,
@@ -9,7 +9,7 @@ pub enum KeyboardTheme {
     Scarlet,
 }
 
-priv fn kb_colors(theme: KeyboardTheme, p: serum.Palette) -> (ui.Color, ui.Color, ui.Color, ui.Color) {
+priv fn kb_colors(theme: KeyboardTheme, p: serumui.Palette) -> (ui.Color, ui.Color, ui.Color, ui.Color) {
     match theme {
         .Classic => (ui.Color.srgb(0xf5, 0x76, 0x44, 1.0), ui.Color.srgb(0x73, 0x73, 0x73, 1.0), ui.Color.srgb(0xf5, 0xf5, 0xf5, 1.0), ui.Color.srgb(0x1f, 0x1f, 0x22, 1.0)),
         .Crimson => (p.accent, ui.Color.srgb(0x28, 0x24, 0x26, 1.0), ui.Color.srgb(0xf3, 0xf1, 0xed, 1.0), ui.Color.srgb(0x0b, 0x0a, 0x0c, 1.0)),
@@ -53,7 +53,7 @@ priv fn keycap<Msg>(
 
 pub fn mechanical_keyboard<Msg>(
     mut v: ui.View<Msg>, key: str, active_code: str, theme: KeyboardTheme,
-    p: serum.Palette, on_key: |str| -> Msg
+    p: serumui.Palette, on_key: |str| -> Msg
 ) {
     let (accent_bg, dark_bg, light_bg, chassis_bg) = kb_colors(theme, p)
     let dark_fg = ui.Color.srgb(0xff, 0xff, 0xff, 0.86)

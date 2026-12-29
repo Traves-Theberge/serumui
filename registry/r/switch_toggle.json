@@ -1,6 +1,6 @@
 {
   "name": "switch_toggle",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "inputs",
   "files": [
     "src/components/switch_toggle.blood"

@@ -1,6 +1,6 @@
 {
   "name": "calendar_grid",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "blocks",
   "files": [
     "src/components/calendar_grid.blood"

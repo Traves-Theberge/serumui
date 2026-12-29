@@ -1,5 +1,5 @@
 // Headless render and clamp tests for the v0.4 standout Aceternity translations.
-namespace serum.components
+namespace serumui.components
 
 @derive(Copy, Eq)
 priv enum V04TestMsg {
@@ -11,8 +11,8 @@ priv struct V04TestState {
     clicks: u64 = 0
 }
 
-priv fn v04_palette() -> serum.Palette {
-    serum.palette(ui.tokens.Theme.Dark, serum.Pack.CrimsonNocturne)
+priv fn v04_palette() -> serumui.Palette {
+    serumui.palette(ui.tokens.Theme.Dark, serumui.Pack.CrimsonNocturne)
 }
 
 priv fn v04_on(mut s: V04TestState, move msg: V04TestMsg, move cmds: ui.Cmds<V04TestMsg>) -> ui.Cmds<V04TestMsg> {

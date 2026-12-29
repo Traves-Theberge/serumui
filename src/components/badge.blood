@@ -1,9 +1,9 @@
 /// Capsule badges and status dots with semantic tone colors.
-namespace serum.components
+namespace serumui.components
 
 @derive(Copy, Eq) pub enum BadgeTone { Accent, Neutral, Ok, Warn, Danger, Link }
 
-priv fn badge_pair(tone: BadgeTone, p: serum.Palette) -> (ui.Color, ui.Color) {
+priv fn badge_pair(tone: BadgeTone, p: serumui.Palette) -> (ui.Color, ui.Color) {
     match tone {
         BadgeTone.Accent => (p.accent_soft, p.accent)
         BadgeTone.Neutral => (p.selected, p.muted)
@@ -14,7 +14,7 @@ priv fn badge_pair(tone: BadgeTone, p: serum.Palette) -> (ui.Color, ui.Color) {
     }
 }
 
-pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serum.Palette) {
+pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serumui.Palette) {
     let (bg, fg) = badge_pair(tone, p)
     let st = v.style(ui.Style {
         bg: .Some(bg)
@@ -32,7 +32,7 @@ pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p:
     })
 }
 
-pub fn status_dot<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serum.Palette) {
+pub fn status_dot<Msg>(mut v: ui.View<Msg>, key: str, label: str, tone: BadgeTone, p: serumui.Palette) {
     let (_, dot) = badge_pair(tone, p)
     let dot_st = v.style(ui.Style {
         bg: .Some(dot)

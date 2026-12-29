@@ -1,6 +1,6 @@
 {
   "name": "sheet",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "overlays",
   "files": [
     "src/components/sheet.blood"

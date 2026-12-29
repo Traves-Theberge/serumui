@@ -1,6 +1,6 @@
 {
   "name": "sparkline",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "data",
   "files": [
     "src/components/sparkline.blood"

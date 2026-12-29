@@ -1,6 +1,6 @@
 {
   "name": "cards_block",
-  "namespace": "serum.components",
+  "namespace": "serumui.components",
   "category": "surfaces",
   "files": [
     "src/components/cards_block.blood"
