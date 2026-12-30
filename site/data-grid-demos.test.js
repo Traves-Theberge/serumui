@@ -49,7 +49,7 @@ test("preserves the standard SerumUI preview chrome", () => {
   assert.match(source, /column\.label \+ \([\s\S]*: " ↕"/);
   assert.match(styles, /\.dgd-column-head \{[\s\S]*flex-wrap: nowrap/);
   assert.match(styles, /\.dgd-column-head \.dgd-icon-button svg \{[\s\S]*width: 14px/);
-  assert.match(styles, /@container dgd-preview \(min-width: 481px\) and \(max-width: 680px\)[\s\S]*min-width: 100% !important/);
+  assert.match(styles, /@container dgd-preview \(min-width: 481px\) and \(max-width: 680px\)[\s\S]*min-width: 100% !important[\s\S]*data-dgd-column-col="status"/);
   assert.match(source, /dgd-column-resize-handle/);
   assert.match(source, /dgd-row-resize-handle/);
   assert.match(source, /menu\.classList\.add\("is-ready"\)/);

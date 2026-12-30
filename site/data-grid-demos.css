@@ -948,8 +948,21 @@ body.is-component .dgd-example-frame .preview-stage {
   .dgd-table {
     min-width: 100% !important;
   }
+  .dgd-table col[data-dgd-column-col] {
+    width: calc(19% - 6.84px) !important;
+  }
+  .dgd-table col[data-dgd-column-col="status"] {
+    width: calc(24% - 8.64px) !important;
+  }
   .dgd-table th[data-dgd-column] {
     min-width: 0 !important;
+    padding-inline: 4px;
+  }
+  .dgd-table .dgd-column-head {
+    gap: 2px;
+  }
+  .dgd-table .dgd-column-head .dgd-icon-button {
+    width: 18px;
   }
 }
 
