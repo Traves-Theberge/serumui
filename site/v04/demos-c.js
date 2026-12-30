@@ -1120,7 +1120,7 @@
 
       function fitScale() {
         const w = stage.clientWidth || 840;
-        const target = Math.min(1.06, Math.max(0.36, (w - 16) / 832));
+        const target = Math.min(1.06, Math.max(0.22, (w - 16) / 832));
         scaler.style.transform = `scale(${target.toFixed(4)})`;
         stage.style.height = `${Math.round(332 * target + 24)}px`;
       }
