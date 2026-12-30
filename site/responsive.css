@@ -82,4 +82,8 @@
   .stage-inner .rv-bb-input,
   .stage-inner #cpQuery { min-height: 32px; }
   .stage-inner #rvDViewed { width: 20px; height: 20px; }
+  .rv-dviewed { min-height: 32px; }
+  /* Bigger hit area without changing how the button looks */
+  .rv-gf-plus { position: relative; }
+  .rv-gf-plus::after { content: ""; position: absolute; inset: -8px; }
 }
