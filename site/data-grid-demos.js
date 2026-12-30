@@ -253,7 +253,7 @@
       toolbarHtml("full-example", "Full example") +
       '<div class="dgd-example-view"><div class="dgd-example-frame" data-dgd-frame="full-example" data-vp="desktop">' +
       '<button type="button" class="pv-fs-close" data-dgd-fullscreen-close aria-label="Exit fullscreen">Esc · Exit</button>' +
-      '<div class="preview-box"><div class="preview-stage flat"><article class="dgd-flagship stage-inner">' +
+      '<div class="preview-box"><div class="preview-stage flat"><article class="dgd-flagship">' +
       '<header class="dgd-flagship-head"><div><span class="dgd-kicker">Workspace records</span>' +
       '<h3>Component health</h3><p>Typed records and controlled analysis in one compact surface.</p></div></header>' +
       '<div class="dgd-stage" data-dgd-stage="full-example"></div></article></div></div>' +

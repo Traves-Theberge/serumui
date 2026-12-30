@@ -30,6 +30,7 @@ test("preserves the standard SerumUI preview chrome", () => {
 
   assert.doesNotMatch(html, /<h1/);
   assert.doesNotMatch(html, /dgd-flagship-head"><div><h2/);
+  assert.doesNotMatch(html, /dgd-flagship stage-inner/);
   assert.match(html, /<h2><span class="dgd-heading-number">01<\/span> Full example/);
   assert.equal((html.match(/dgd-heading-number/g) || []).length, 10);
   assert.equal((html.match(/data-dgd-fullscreen(?:\s|>)/g) || []).length, 10);
