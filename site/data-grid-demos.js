@@ -2187,6 +2187,8 @@
     var localRows = rows.map(function (row) { return Object.assign({}, row); });
     var savedSnapshot = "";
     var history = createGridHistory({ rows: localRows, state: state });
+    var changedCells = new Set();
+    var changeTimer = null;
     var snapshotOutput = node("textarea", "dgd-output dgd-state-output");
     snapshotOutput.hidden = true;
     snapshotOutput.readOnly = true;
@@ -2194,6 +2196,16 @@
     function capture(message) {
       history.commit({ rows: localRows, state: state });
       render();
+      if (changedCells.size) {
+        if (changeTimer !== null) window.clearTimeout(changeTimer);
+        changeTimer = window.setTimeout(function () {
+          changedCells.clear();
+          tableRoot.querySelectorAll(".is-cell-changed,.is-row-changed").forEach(function (cell) {
+            cell.classList.remove("is-cell-changed", "is-row-changed");
+          });
+          changeTimer = null;
+        }, 1100);
+      }
       if (message) say(message + "; history " + history.size().undo + " undo / " + history.size().redo + " redo.");
     }
     function restoreSnapshot(snapshot, message) {
@@ -2264,6 +2276,9 @@
       var number = localRows.length + 1;
       var id = "tx-" + number;
       localRows = applyRowTransaction(localRows, { type: "add", row: { id: id, name: "Nova " + number, status: "Ready", count: number, score: 75, active: true, team: "Field", updated: "2026-12-29" } });
+      ["name", "status", "count", "score", "team"].forEach(function (column) {
+        changedCells.add(id + ":" + column);
+      });
       capture("Added " + id + " controlled transaction");
     });
     var updateButton = button("Update selection", "", function () {
@@ -2273,6 +2288,10 @@
         var current = data.find(function (row) { return row.id === id; });
         return current ? applyRowTransaction(data, { type: "update", id: id, changes: { status: "Review", count: current.count + 1 } }) : data;
       }, localRows);
+      ids.forEach(function (id) {
+        changedCells.add(id + ":status");
+        changedCells.add(id + ":count");
+      });
       capture("Updated " + ids.length + " selected rows");
     });
     var removeButton = button("Remove selection", "", function () {
@@ -2340,6 +2359,7 @@
         }
         var before = row.count;
         row.count = Number(text);
+        changedCells.add(row.id + ":count");
         close(false);
         capture(row.name + " count updated from " + before + " to " + row.count);
         var next = tableRoot.querySelector('[data-dgd-edit-row="' + row.id + '"]');
@@ -2446,7 +2466,12 @@
       grid.appendChild(head);
       var body = node("tbody");
       visible.forEach(function (row, rowIndex) {
-        var tr = node("tr", (state.selected.has(row.id) ? "is-selected " : "") + (state.pinnedRows.has(row.id) ? "is-row-pinned" : ""));
+        var changedRow = ["name", "status", "count", "score", "team"].some(function (column) {
+          return changedCells.has(row.id + ":" + column);
+        });
+        var tr = node("tr", (state.selected.has(row.id) ? "is-selected " : "")
+          + (state.pinnedRows.has(row.id) ? "is-row-pinned " : "")
+          + (changedRow ? "is-row-changed" : ""));
         tr.tabIndex = 0;
         tr.setAttribute("aria-label", row.name + ", row " + (state.page * state.pageSize + rowIndex + 1) + ", " + row.status + ", " + row.count + " records");
         tr.setAttribute("aria-rowindex", String(state.page * state.pageSize + rowIndex + 2));
@@ -2464,10 +2489,10 @@
         tr.appendChild(node("td", "dgd-row-number", String(state.page * state.pageSize + rowIndex + 1)));
         tr.appendChild(node("td", (state.pinnedName ? "is-pin-left " : "") + "dgd-record-name", row.name));
         var badge = node("span", "dgd-badge is-" + row.status.toLowerCase(), row.status);
-        var statusCell = node("td");
+        var statusCell = node("td", changedCells.has(row.id + ":status") ? "is-cell-changed" : "");
         statusCell.appendChild(badge);
         tr.appendChild(statusCell);
-        var countCell = node("td", "dgd-editable-cell");
+        var countCell = node("td", "dgd-editable-cell" + (changedCells.has(row.id + ":count") ? " is-cell-changed" : ""));
         var countButton = button(String(row.count), "dgd-cell-button");
         countButton.dataset.dgdEditRow = row.id;
         countButton.setAttribute("aria-label", "Edit count for " + row.name);
@@ -2475,7 +2500,7 @@
         listen(cleanups, countButton, "click", function () { editCount(countButton, row); });
         countCell.appendChild(countButton);
         tr.appendChild(countCell);
-        var scoreCell = node("td");
+        var scoreCell = node("td", changedCells.has(row.id + ":score") ? "is-cell-changed" : "");
         var progress = node("span", "dgd-progress");
         progress.setAttribute("aria-label", row.score + " percent health");
         var progressFill = node("i");
@@ -2484,7 +2509,7 @@
         scoreCell.appendChild(progress);
         scoreCell.appendChild(node("small", "dgd-score", row.score + "%"));
         tr.appendChild(scoreCell);
-        tr.appendChild(node("td", "", row.team));
+        tr.appendChild(node("td", changedCells.has(row.id + ":team") ? "is-cell-changed" : "", row.team));
         var actionCell = node("td", "is-pin-right");
         var menuButton = iconButton("more", "Actions for " + row.name);
         listen(cleanups, menuButton, "click", function () { rowMenu(row, menuButton); });
@@ -2558,6 +2583,7 @@
     toolsRight.append(refresh, undoButton, redoButton, saveButton, restoreButton, addButton, updateButton, removeButton, pinButton, pinRowsButton, exportButton);
     tools.append(toolsLeft, toolsRight);
     card.querySelector(".dgd-flagship-footer").after(snapshotOutput);
+    cleanups.push(function () { if (changeTimer !== null) window.clearTimeout(changeTimer); });
     listen(cleanups, search, "input", function () { state.query = search.value; state.page = 0; capture(filteredRows().length + " matching records"); });
     listen(cleanups, statusSelect, "change", function () { state.status = statusSelect.value; state.statusOp = "equals"; state.page = 0; capture(state.status + " status: " + filteredRows().length + " records"); });
     cleanups.push(function () { if (refreshTimer !== null) window.clearTimeout(refreshTimer); });

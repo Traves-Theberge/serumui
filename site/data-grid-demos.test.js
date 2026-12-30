@@ -306,6 +306,9 @@ test("exposes controlled state actions in async toolbar and full example", () =>
   assert.match(source, /"Remove selection"/);
   assert.match(source, /"Pin selected rows"/);
   assert.match(source, /dgd-row-number/);
+  assert.match(source, /changedCells\.add/);
+  assert.match(source, /is-cell-changed/);
+  assert.match(source, /prefers-reduced-motion/);
   assert.match(source, /Full grid state snapshot saved/);
   assert.match(source, /Full example grid state snapshot/);
   assert.match(source, /snapshotOutput\.hidden = true/);
