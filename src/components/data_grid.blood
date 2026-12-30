@@ -84,6 +84,8 @@ pub struct DataGridState {
     pub edit_text: str = ""
     pub edit_error: str = ""
     pub row_height: f32 = 36.0
+    pub resized_rows: Vec<str> = []
+    pub row_heights: Vec<f32> = []
 }
 
 @derive(Eq)
@@ -104,6 +106,7 @@ pub enum DataGridAction {
     CommitEdit
     CancelEdit
     Resize { column: u64, width: f32 }
+    ResizeRow { row_id: str, height: f32 }
     Move { column: u64, before: u64 }
     ToggleColumn { column: u64 }
     ShowAllColumns
@@ -357,6 +360,16 @@ priv fn normalize_grid_state(mut state: DataGridState, columns: [DataGridColumn]
     if !std.f32.is_finite(state.row_height) || state.row_height < 28.0 {
         state.row_height = 36.0
     }
+    while state.row_heights.len() < state.resized_rows.len() {
+        state.row_heights.push(state.row_height)
+    }
+    for i in 0..state.row_heights.len() {
+        if !std.f32.is_finite(state.row_heights[i]) {
+            state.row_heights[i] = state.row_height
+        } else {
+            state.row_heights[i] = std.num.clamp<f32>(state.row_heights[i], 28.0, 96.0)
+        }
+    }
 }
 
 priv fn grid_page_count(
@@ -500,11 +513,34 @@ pub fn data_grid_apply(
             if column < columns.len() && columns[column].resizable {
                 let floor = if std.f32.is_finite(columns[column].min_width)
                     && columns[column].min_width > 0.0
-                { columns[column].min_width } else { 72.0 }
+                { std.num.max<f32>(96.0, columns[column].min_width) } else { 96.0 }
                 next.widths[column] = if std.f32.is_finite(width) {
                     std.num.max<f32>(floor, width)
                 } else {
                     columns[column].width
+                }
+            }
+        }
+        .ResizeRow { row_id, height } => {
+            let row_exists = false
+            for row in rows {
+                if row.id == row_id { row_exists = true }
+            }
+            if row_exists {
+                let resized = std.num.clamp<f32>(
+                    if std.f32.is_finite(height) { height } else { next.row_height },
+                    28.0,
+                    96.0,
+                )
+                let at = next.resized_rows.len()
+                for i in 0..next.resized_rows.len() {
+                    if next.resized_rows[i] == row_id { at = i }
+                }
+                if at < next.row_heights.len() {
+                    next.row_heights[at] = resized
+                } else {
+                    next.resized_rows.push(row_id.clone())
+                    next.row_heights.push(resized)
                 }
             }
         }
@@ -587,10 +623,65 @@ priv fn grid_column_width(
     state: DataGridState,
     at: u64,
 ) -> f32 {
-    if at < state.widths.len()
+    let preferred = if at < state.widths.len()
         && std.f32.is_finite(state.widths[at])
         && state.widths[at] > 0.0
     { state.widths[at] } else { column.width }
+    let label_floor = column.label.len().to_f32() * 6.5 + 52.0
+    std.num.max<f32>(
+        preferred,
+        if std.f32.is_finite(column.min_width) {
+            std.num.max<f32>(96.0, std.num.max<f32>(label_floor, column.min_width))
+        } else {
+            std.num.max<f32>(96.0, label_floor)
+        },
+    )
+}
+
+priv struct GridLayout {
+    scale: f32 = 1.0
+    extra: f32 = 0.0
+}
+
+priv fn grid_layout(
+    columns: [DataGridColumn],
+    state: DataGridState,
+    viewport_width: f32,
+) -> GridLayout {
+    let count = 0u64
+    let total = 0.0
+    for column in state.order {
+        if column >= columns.len() || state.hidden[column] { continue }
+        total += grid_column_width(columns[column], state, column)
+        count += 1u64
+    }
+    if count == 0u64 { return GridLayout {} }
+    let available = std.num.max<f32>(0.0, viewport_width - 34.0)
+    if total <= available {
+        GridLayout { extra: (available - total) / count.to_f32() }
+    } else if viewport_width <= 560.0 {
+        GridLayout { scale: available / total }
+    } else {
+        GridLayout {}
+    }
+}
+
+priv fn grid_render_column_width(
+    column: DataGridColumn,
+    state: DataGridState,
+    at: u64,
+    layout: GridLayout,
+) -> f32 {
+    grid_column_width(column, state, at) * layout.scale + layout.extra
+}
+
+priv fn grid_render_row_height(state: DataGridState, row_id: str) -> f32 {
+    for i in 0..state.resized_rows.len() {
+        if i < state.row_heights.len() && state.resized_rows[i] == row_id {
+            return std.num.clamp<f32>(state.row_heights[i], 28.0, 96.0)
+        }
+    }
+    state.row_height
 }
 
 priv fn grid_button<Msg>(
@@ -612,9 +703,9 @@ priv fn grid_button<Msg>(
         pad: ui.Insets.xy(8.0, 5.0)
     })
     if enabled {
-        v.button_box(key, label, .Hug, .Hug, sid, move msg)
+        v.button_box(key, label, .Hug, .Fixed { pt: 32.0 }, sid, move msg)
     } else {
-        v.text_box(key, label, .Hug, .Hug, sid)
+        v.text_box(key, label, .Hug, .Fixed { pt: 32.0 }, sid)
         v.describe(ui.DISABLED, "")
     }
 }
@@ -623,6 +714,7 @@ priv fn grid_draw_header<Msg>(
     mut v: ui.View<Msg>,
     columns: [DataGridColumn],
     state: DataGridState,
+    layout: GridLayout,
     p: serumui.Palette,
     on_action: |DataGridAction| -> Msg,
 ) {
@@ -643,14 +735,19 @@ priv fn grid_draw_header<Msg>(
         font: ui.Font.sized(10.5, ui.FACE_REGULAR)
         pad: ui.Insets.xy(6.0, 4.0)
     })
+    let cell_sid = v.style(ui.Style {
+        border: .Some(p.subtle.with_alpha(0.45))
+        border_w: 1.0
+    })
     for column in state.order {
         if column >= columns.len() || state.hidden[column] { continue }
         let def = columns[column]
-        let width = grid_column_width(def, state, column)
+        let width = grid_render_column_width(def, state, column, layout)
         v.col_ix(column, ui.Box {
             w: .Fixed { pt: width }
             h: .Fixed { pt: 64.0 }
             pad: ui.Insets.xy(3.0, 4.0)
+            style: cell_sid
         }) { mut v =>
             let marker = if state.sort_column == column {
                 match state.sort {
@@ -696,7 +793,11 @@ priv fn grid_draw_header<Msg>(
                     })
                 }
                 if def.resizable {
-                    v.spacer("resize", .Fixed { pt: 5.0 }, .Fill)
+                    v.rect("resize", ui.Box {
+                        w: .Fixed { pt: 6.0 }
+                        h: .Fill
+                        style: v.style(ui.Style { bg: .Some(p.border) })
+                    })
                     v.on_drag(|ev: ui.DragEvent| -> Option<Msg> {
                         if ev.kind is .Move || ev.kind is .End {
                             .Some(on_action(.Resize { column, width: width + ev.dx }))
@@ -704,12 +805,22 @@ priv fn grid_draw_header<Msg>(
                             .None
                         }
                     })
+                    v.on_key(
+                        ui.KeyIn.Left,
+                        ui.Mods {},
+                        on_action(.Resize { column, width: width - 8.0 }),
+                    )
+                    v.on_key(
+                        ui.KeyIn.Right,
+                        ui.Mods {},
+                        on_action(.Resize { column, width: width + 8.0 }),
+                    )
                     v.describe(ui.SELECTABLE, "Resize ${def.label} column")
                 }
                 v.button_box(
                     "hide",
                     "×",
-                    .Fixed { pt: 22.0 },
+                    .Fixed { pt: 28.0 },
                     .Fill,
                     label_sid,
                     on_action(.ToggleColumn { column }),
@@ -737,10 +848,12 @@ priv fn grid_draw_row<Msg>(
     page: Vec<DataGridRow>,
     columns: [DataGridColumn],
     state: DataGridState,
+    layout: GridLayout,
     p: serumui.Palette,
     on_action: |DataGridAction| -> Msg,
 ) {
     let selected = contains_string(state.selected, row.id)
+    let row_height = grid_render_row_height(state, row.id)
     let row_sid = v.style(ui.Style {
         bg: .Some(if selected { p.selected } else { p.surface })
         hover_bg: .Some(p.selected)
@@ -761,9 +874,9 @@ priv fn grid_draw_row<Msg>(
         font: ui.Font.sized(12.0, ui.FACE_REGULAR)
         pad: ui.Insets.xy(7.0, 5.0)
     })
-    v.row(
+    v.stack(
         "row-${row.id}",
-        ui.Box { w: .Fill, h: .Fixed { pt: state.row_height }, style: row_sid, align: .Center },
+        ui.Box { w: .Fill, h: .Fixed { pt: row_height }, style: row_sid },
     ) { mut v =>
         if row.selectable {
             v.on_click(on_action(.Select { row_id: row.id.clone(), additive: false }))
@@ -793,95 +906,138 @@ priv fn grid_draw_row<Msg>(
                 on_action(.Select { row_id: row.id.clone(), additive: true }))
         }
         v.describe(if selected { ui.SELECTABLE | ui.SELECTED } else { ui.SELECTABLE }, "")
-        v.row("select-cell", ui.Box {
-            w: .Fixed { pt: 34.0 }
-            h: .Fill
-            align: .Center
-            justify: .Center
-        }) { mut v =>
-            if !(state.selection is .None) && row.selectable {
-                v.button_box(
-                    "selection",
-                    if selected { "✓" } else { "" },
-                    .Fixed { pt: 18.0 },
-                    .Fixed { pt: 18.0 },
-                    cell_sid,
-                    on_action(.Select { row_id: row.id.clone(), additive: true }),
-                )
-            }
-        }
-        for column in state.order {
-            if column >= columns.len() || state.hidden[column] { continue }
-            let def = columns[column]
-            let width = grid_column_width(def, state, column)
-            v.row_ix(column, ui.Box {
-                w: .Fixed { pt: width }
+        v.row("cells", ui.Box { w: .Fill, h: .Fill, align: .Center }) { mut v =>
+            v.row("select-cell", ui.Box {
+                w: .Fixed { pt: 34.0 }
                 h: .Fill
+                style: v.style(ui.Style {
+                    border: .Some(p.subtle.with_alpha(0.45))
+                    border_w: 1.0
+                })
                 align: .Center
-                pad: ui.Insets.xy(0.0, 2.0)
+                justify: .Center
             }) { mut v =>
-                if state.edit_row == row.id && state.edit_column == column {
-                    let editor = grid_effective_editor(def, grid_value_at(row, column))
-                    if editor is .Select {
-                        v.row("options", ui.Box { w: .Fill, h: .Fixed { pt: 28.0 }, gap: 2.0 }) { mut v =>
-                            for option in def.options {
-                                v.button_box(
-                                    "option-${option}",
-                                    option,
-                                    .Fill,
-                                    .Fill,
-                                    edit_sid,
-                                    on_action(.EditText { text: option.clone() }),
-                                )
-                            }
-                        }
-                    } else if editor is .Boolean {
-                        v.button_box(
-                            "boolean",
-                            state.edit_text,
-                            .Fill,
-                            .Fixed { pt: 28.0 },
-                            edit_sid,
-                            on_action(.EditText {
-                                text: if state.edit_text == "true" { "false" } else { "true" }
-                            }),
-                        )
-                    } else {
-                        v.field(
-                            "editor",
-                            "Edit ${def.label}",
-                            state.edit_text,
-                            ui.FieldSpec { w: .Fill, h: .Fixed { pt: 28.0 }, style: edit_sid },
-                            |move text| on_action(.EditText { text }),
-                        )
-                    }
-                    let parsed = data_grid_edit_value(
-                        def,
-                        grid_value_at(row, column),
-                        state.edit_text,
-                    )
-                    v.on_key(
-                        ui.KeyIn.Enter,
-                        ui.Mods {},
-                        on_action(
-                            if parsed is .Some(_) {
-                                .CommitEdit
-                            } else {
-                                .EditError { message: "Enter a valid ${def.label} value" }
-                            }
-                        ),
-                    )
-                    v.on_key(ui.KeyIn.Escape, ui.Mods {}, on_action(.CancelEdit))
-                } else {
-                    v.text_box(
-                        "value",
-                        data_grid_formatted_value(grid_value_at(row, column), def.format),
-                        .Fill,
-                        .Fill,
+                if !(state.selection is .None) && row.selectable {
+                    v.button_box(
+                        "selection",
+                        if selected { "✓" } else { "" },
+                        .Fixed { pt: 24.0 },
+                        .Fixed { pt: 24.0 },
                         cell_sid,
+                        on_action(.Select { row_id: row.id.clone(), additive: true }),
                     )
                 }
             }
+            for column in state.order {
+                if column >= columns.len() || state.hidden[column] { continue }
+                let def = columns[column]
+                let width = grid_render_column_width(def, state, column, layout)
+                    v.row_ix(column, ui.Box {
+                    w: .Fixed { pt: width }
+                    h: .Fill
+                    align: .Center
+                    pad: ui.Insets.xy(0.0, 2.0)
+                        style: v.style(ui.Style {
+                            border: .Some(p.subtle.with_alpha(0.45))
+                            border_w: 1.0
+                        })
+                }) { mut v =>
+                    if state.edit_row == row.id && state.edit_column == column {
+                        let editor = grid_effective_editor(def, grid_value_at(row, column))
+                        if editor is .Select {
+                            v.row("options", ui.Box { w: .Fill, h: .Fixed { pt: 28.0 }, gap: 2.0 }) { mut v =>
+                                for option in def.options {
+                                    v.button_box(
+                                        "option-${option}",
+                                        option,
+                                        .Fill,
+                                        .Fill,
+                                        edit_sid,
+                                        on_action(.EditText { text: option.clone() }),
+                                    )
+                                }
+                            }
+                        } else if editor is .Boolean {
+                            v.button_box(
+                                "boolean",
+                                state.edit_text,
+                                .Fill,
+                                .Fixed { pt: 28.0 },
+                                edit_sid,
+                                on_action(.EditText {
+                                    text: if state.edit_text == "true" { "false" } else { "true" }
+                                }),
+                            )
+                        } else {
+                            v.field(
+                                "editor",
+                                "Edit ${def.label}",
+                                state.edit_text,
+                                ui.FieldSpec { w: .Fill, h: .Fixed { pt: 28.0 }, style: edit_sid },
+                                |move text| on_action(.EditText { text }),
+                            )
+                        }
+                        let parsed = data_grid_edit_value(
+                            def,
+                            grid_value_at(row, column),
+                            state.edit_text,
+                        )
+                        v.on_key(
+                            ui.KeyIn.Enter,
+                            ui.Mods {},
+                            on_action(
+                                if parsed is .Some(_) {
+                                    .CommitEdit
+                                } else {
+                                    .EditError { message: "Enter a valid ${def.label} value" }
+                                }
+                            ),
+                        )
+                        v.on_key(ui.KeyIn.Escape, ui.Mods {}, on_action(.CancelEdit))
+                    } else {
+                        v.text_box(
+                            "value",
+                            data_grid_formatted_value(grid_value_at(row, column), def.format),
+                            .Fill,
+                            .Fill,
+                            cell_sid,
+                        )
+                    }
+                }
+            }
+        }
+        v.col("row-resize-zone", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+            v.spacer("row-resize-space", .Fill, .Fill)
+            v.rect("row-rule", ui.Box {
+                w: .Fill
+                h: .Fixed { pt: 1.0 }
+                style: v.style(ui.Style { bg: .Some(p.subtle.with_alpha(0.7)) })
+            })
+            v.rect("resize-row", ui.Box {
+                w: .Fill
+                h: .Fixed { pt: 6.0 }
+            })
+            v.on_drag(|ev: ui.DragEvent| -> Option<Msg> {
+                if ev.kind is .Move || ev.kind is .End {
+                    .Some(on_action(.ResizeRow {
+                        row_id: row.id.clone()
+                        height: row_height + ev.dy
+                    }))
+                } else {
+                    .None
+                }
+            })
+            v.on_key(
+                ui.KeyIn.Up,
+                ui.Mods {},
+                on_action(.ResizeRow { row_id: row.id.clone(), height: row_height - 4.0 }),
+            )
+            v.on_key(
+                ui.KeyIn.Down,
+                ui.Mods {},
+                on_action(.ResizeRow { row_id: row.id.clone(), height: row_height + 4.0 }),
+            )
+            v.describe(ui.SELECTABLE, "Resize ${row.id} row")
         }
     }
 }
@@ -902,6 +1058,9 @@ pub fn data_grid<Msg>(
     let page = data_grid_page_rows(rows, columns, normalized)
     let pages = grid_page_count(rows, columns, normalized)
     let visible_count = data_grid_visible_rows(rows, columns, normalized).len()
+    let viewport_width = v.width()
+    let compact = viewport_width <= 560.0
+    let layout = grid_layout(columns, normalized, viewport_width)
 
     let shell_sid = v.style(ui.Style {
         bg: .Some(p.surface)
@@ -930,27 +1089,57 @@ pub fn data_grid<Msg>(
     let hair_sid = v.style(ui.Style { bg: .Some(p.subtle.with_alpha(0.35)) })
 
     v.col(key, ui.Box { w: .Fill, h: .Hug, style: shell_sid }) { mut v =>
-        v.row("toolbar", ui.Box {
-            w: .Fill
-            h: .Hug
-            style: toolbar_sid
-            align: .Center
-            gap: 8.0
-        }) { mut v =>
-            v.field(
-                "query",
-                "Search all columns",
-                normalized.query,
-                ui.FieldSpec { w: .Fixed { pt: 220.0 }, h: .Fixed { pt: 28.0 }, style: query_sid },
-                |move text| on_action(.Query { text }),
-            )
-            v.spacer("toolbar-grow", .Fill, .Fill)
-            v.text("visible", "${visible_count} rows  ·  ${normalized.selected.len()} selected", muted_sid)
-            if normalized.query.len() > 0u64 {
-                grid_button(mut v, "clear", "Clear", true, p, on_action(.ClearFilters))
+        if compact {
+            v.col("toolbar", ui.Box {
+                w: .Fill
+                h: .Hug
+                style: toolbar_sid
+                gap: 8.0
+            }) { mut v =>
+                v.field(
+                    "query",
+                    "Search all columns",
+                    normalized.query,
+                    ui.FieldSpec { w: .Fill, h: .Fixed { pt: 32.0 }, style: query_sid },
+                    |move text| on_action(.Query { text }),
+                )
+                v.text("visible", "${visible_count} rows  ·  ${normalized.selected.len()} selected", muted_sid)
+                v.row("toolbar-actions", ui.Box {
+                    w: .Fill
+                    h: .Hug
+                    align: .Center
+                    gap: 8.0
+                }) { mut v =>
+                    if normalized.query.len() > 0u64 {
+                        grid_button(mut v, "clear", "Clear", true, p, on_action(.ClearFilters))
+                    }
+                    grid_button(mut v, "columns", "Columns", true, p, on_action(.ShowAllColumns))
+                    grid_button(mut v, "export", "CSV", true, p, on_action(.Export))
+                }
             }
-            grid_button(mut v, "columns", "Show all columns", true, p, on_action(.ShowAllColumns))
-            grid_button(mut v, "export", "Export CSV", true, p, on_action(.Export))
+        } else {
+            v.row("toolbar", ui.Box {
+                w: .Fill
+                h: .Hug
+                style: toolbar_sid
+                align: .Center
+                gap: 8.0
+            }) { mut v =>
+                v.field(
+                    "query",
+                    "Search all columns",
+                    normalized.query,
+                    ui.FieldSpec { w: .Fixed { pt: 220.0 }, h: .Fixed { pt: 32.0 }, style: query_sid },
+                    |move text| on_action(.Query { text }),
+                )
+                v.spacer("toolbar-grow", .Fill, .Fill)
+                v.text("visible", "${visible_count} rows  ·  ${normalized.selected.len()} selected", muted_sid)
+                if normalized.query.len() > 0u64 {
+                    grid_button(mut v, "clear", "Clear", true, p, on_action(.ClearFilters))
+                }
+                grid_button(mut v, "columns", "Show all columns", true, p, on_action(.ShowAllColumns))
+                grid_button(mut v, "export", "Export CSV", true, p, on_action(.Export))
+            }
         }
         v.rect("toolbar-rule", ui.Box { w: .Fill, h: .Fixed { pt: 1.0 }, style: hair_sid })
         v.decorative()
@@ -960,6 +1149,10 @@ pub fn data_grid<Msg>(
                     v.col("select-header", ui.Box {
                         w: .Fixed { pt: 34.0 }
                         h: .Fill
+                        style: v.style(ui.Style {
+                            border: .Some(p.subtle.with_alpha(0.45))
+                            border_w: 1.0
+                        })
                         align: .Center
                         justify: .Center
                     }) { mut v =>
@@ -980,7 +1173,7 @@ pub fn data_grid<Msg>(
                             )
                         }
                     }
-                    grid_draw_header(mut v, columns, normalized, p, on_action)
+                    grid_draw_header(mut v, columns, normalized, layout, p, on_action)
                 }
                 if page.len() == 0u64 {
                     v.text_box(
@@ -999,6 +1192,7 @@ pub fn data_grid<Msg>(
                             page,
                             columns,
                             normalized,
+                            layout,
                             p,
                             on_action,
                         )
@@ -1008,45 +1202,101 @@ pub fn data_grid<Msg>(
         }
         v.rect("footer-rule", ui.Box { w: .Fill, h: .Fixed { pt: 1.0 }, style: hair_sid })
         v.decorative()
-        v.row("footer", ui.Box {
-            w: .Fill
-            h: .Fixed { pt: 42.0 }
-            style: toolbar_sid
-            align: .Center
-            gap: 8.0
-        }) { mut v =>
-            v.text("page-label", "Page ${normalized.page + 1u64} / ${pages}", muted_sid)
-            v.spacer("footer-grow", .Fill, .Fill)
-            grid_button(
-                mut v,
-                "page-size",
-                "${normalized.page_size} / page",
-                true,
-                p,
-                on_action(.PageSize {
-                    size: if normalized.page_size == 25u64 { 50u64 } else { 25u64 }
-                }),
-            )
-            grid_button(
-                mut v,
-                "previous",
-                "Previous",
-                normalized.page > 0u64,
-                p,
-                on_action(.Page {
-                    page: if normalized.page == 0u64 { 0u64 } else { normalized.page - 1u64 }
-                }),
-            )
-            grid_button(
-                mut v,
-                "next",
-                "Next",
-                normalized.page + 1u64 < pages,
-                p,
-                on_action(.Page {
-                    page: std.num.min<u64>(normalized.page + 1u64, pages - 1u64)
-                }),
-            )
+        if compact {
+            v.col("footer", ui.Box {
+                w: .Fill
+                h: .Hug
+                style: toolbar_sid
+                gap: 8.0
+            }) { mut v =>
+                v.row("footer-meta", ui.Box {
+                    w: .Fill
+                    h: .Hug
+                    align: .Center
+                    gap: 8.0
+                }) { mut v =>
+                    v.text("page-label", "Page ${normalized.page + 1u64} / ${pages}", muted_sid)
+                    v.spacer("footer-grow", .Fill, .Fill)
+                    grid_button(
+                        mut v,
+                        "page-size",
+                        "${normalized.page_size} / page",
+                        true,
+                        p,
+                        on_action(.PageSize {
+                            size: if normalized.page_size == 25u64 { 50u64 } else { 25u64 }
+                        }),
+                    )
+                }
+                v.row("footer-actions", ui.Box {
+                    w: .Fill
+                    h: .Hug
+                    align: .Center
+                    gap: 8.0
+                }) { mut v =>
+                    grid_button(
+                        mut v,
+                        "previous",
+                        "Previous",
+                        normalized.page > 0u64,
+                        p,
+                        on_action(.Page {
+                            page: if normalized.page == 0u64 { 0u64 } else { normalized.page - 1u64 }
+                        }),
+                    )
+                    grid_button(
+                        mut v,
+                        "next",
+                        "Next",
+                        normalized.page + 1u64 < pages,
+                        p,
+                        on_action(.Page {
+                            page: std.num.min<u64>(normalized.page + 1u64, pages - 1u64)
+                        }),
+                    )
+                }
+            }
+        } else {
+            v.row("footer", ui.Box {
+                w: .Fill
+                h: .Fixed { pt: 42.0 }
+                style: toolbar_sid
+                align: .Center
+                gap: 8.0
+            }) { mut v =>
+                v.text("page-label", "Page ${normalized.page + 1u64} / ${pages}", muted_sid)
+                v.spacer("footer-grow", .Fill, .Fill)
+                grid_button(
+                    mut v,
+                    "page-size",
+                    "${normalized.page_size} / page",
+                    true,
+                    p,
+                    on_action(.PageSize {
+                        size: if normalized.page_size == 25u64 { 50u64 } else { 25u64 }
+                    }),
+                )
+                grid_button(
+                    mut v,
+                    "previous",
+                    "Previous",
+                    normalized.page > 0u64,
+                    p,
+                    on_action(.Page {
+                        page: if normalized.page == 0u64 { 0u64 } else { normalized.page - 1u64 }
+                    }),
+                )
+                grid_button(
+                    mut v,
+                    "next",
+                    "Next",
+                    normalized.page + 1u64 < pages,
+                    p,
+                    on_action(.Page {
+                        page: std.num.min<u64>(normalized.page + 1u64, pages - 1u64)
+                    }),
+                )
+            }
         }
     }
 }

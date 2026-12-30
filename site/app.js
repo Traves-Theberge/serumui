@@ -1803,7 +1803,8 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
           ["focus_row / focus_column", "str / u64", "\"\" / 0; roving grid focus."],
           ["edit_row / edit_column / edit_text / edit_error", "str / u64 / str / str", "Caller-observed edit lifecycle."],
           ["selection", "DataGridSelection", ".Multiple; also supports .None and .Single."],
-          ["row_height", "f32", "36.0; host-controlled compact density."]
+          ["row_height", "f32", "36.0; default host-controlled row density."],
+          ["resized_rows / row_heights", "Vec<str> / Vec<f32>", "[]; persisted overrides keyed by stable row ID."]
         ];
         const values = [
           ["DataGridValue", "Text / Integer / Number / Boolean / Date / Empty", "Typed stored values; Date accepts YYYY-MM-DD input."],
@@ -1819,7 +1820,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
           ["Focus", "Move the roving row/column focus target."],
           ["Edit / EditText / EditError", "Enter, update and validate the caller-owned edit."],
           ["CommitEdit / CancelEdit", "Commit or cancel the current draft."],
-          ["Resize / Move", "Mutate column width or source order."],
+          ["Resize / ResizeRow / Move", "Mutate column width, stable-ID row height, or source order."],
           ["ToggleColumn / ShowAllColumns", "Hide one column or restore visibility."],
           ["Export", "Signal the host to deliver generated CSV."]
         ];
@@ -1846,9 +1847,9 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
             ${dataGridTypeTable("Public helpers", helpers)}
           </section>
           <h2 id="data-grid-behavior">Interaction and platform behavior</h2>
-          <p>Arrow keys move row and column focus, Space toggles selection, Enter begins editing, Enter commits, and Escape cancels. Headers expose sort and filter controls; drag controls adjust width and source order.</p>
-          <p>The table body scrolls horizontally at narrow widths so hidden-overflow containers never make retained columns unreachable. The host may choose a compact <span class="mono">row_height</span> for responsive density.</p>
-          <p>Custom locale formatting, file downloads, clipboard writes, and pointer capture remain host responsibilities. The native API supplies typed values and stable state while the host applies validated edits to source records.</p>`;
+          <p>Arrow keys move row and column focus, Space toggles selection, Enter begins editing, Enter commits, and Escape cancels. Column resize handles also accept Left/Right Arrow, row resize handles accept Up/Down Arrow, and pointer drags preserve widths and row heights by stable IDs.</p>
+          <p>The component distributes extra room across visible columns on wide viewports and proportionally compacts ordinary column counts on narrow viewports. The web showcase retains local horizontal scrolling; Blood 0.0.26 exposes only vertical scroll state, so an unusually wide native column set may clip until the host hides columns.</p>
+          <p>Custom locale formatting, file downloads, clipboard writes, touch-host pointer delivery, and pointer capture remain host responsibilities. The native API supplies typed values and stable state while the host applies validated edits to source records.</p>`;
       }
 
   function componentHTML(slug) {

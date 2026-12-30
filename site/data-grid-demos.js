@@ -58,8 +58,8 @@
     {
       id: "layout",
       title: "Column layout",
-      summary: "Resize, reorder, hide, and restore ordinary columns.",
-      source: 'state.grid = data_grid_apply(state.grid,\n    .Resize { column: 0u64, width: 180.0 }, rows, columns)\nstate.grid = data_grid_apply(state.grid,\n    .Move { column: 0u64, before: 2u64 }, rows, columns)'
+      summary: "Resize rows and columns, reorder, hide, and restore ordinary columns.",
+      source: 'state.grid = data_grid_apply(state.grid,\n    .Resize { column: 0u64, width: 180.0 }, rows, columns)\nstate.grid = data_grid_apply(state.grid,\n    .ResizeRow { row_id: id.clone(), height: 48.0 }, rows, columns)\nstate.grid = data_grid_apply(state.grid,\n    .Move { column: 0u64, before: 2u64 }, rows, columns)'
     },
     {
       id: "export",
@@ -101,7 +101,8 @@
       "The host applies a valid value to its source rows before dispatching CommitEdit."
     ],
     layout: [
-      "Resize and Move update caller-owned width and source-order vectors.",
+      "Resize and ResizeRow update caller-owned widths by source column and stable row ID; Move updates source order.",
+      "Header and row-edge handles support pointer drag plus Left/Right or Up/Down Arrow keys.",
       "ToggleColumn and ShowAllColumns provide direct basic visibility controls."
     ],
     export: [
@@ -121,7 +122,7 @@
     paging: [["page / page_size", "u64 / u64 = 0 / 25", "Zero-based page and rows per page."], ["Page / PageSize", "DataGridAction", "Move or resize the page."]],
     selection: [["selected", "Vec<str> = []", "Stable selected row IDs."], ["Select / SelectPage", "DataGridAction", "Toggle a row or the visible page."]],
     editing: [["edit_row / edit_text", "str / str", "Caller-owned edit target and draft."], ["data_grid_edit_value", "Option<DataGridValue>", "Typed and option validation."]],
-    layout: [["order / widths / hidden", "Vec<u64> / Vec<f32> / Vec<bool>", "Column layout vectors."], ["Resize / Move / ToggleColumn", "DataGridAction", "Update width, source order, or visibility."]],
+    layout: [["order / widths / hidden", "Vec<u64> / Vec<f32> / Vec<bool>", "Column layout vectors."], ["row_height / resized_rows / row_heights", "f32 / Vec<str> / Vec<f32>", "Default density and stable per-row height vectors."], ["Resize / ResizeRow / Move / ToggleColumn", "DataGridAction", "Update row/column size, source order, or visibility."]],
     export: [["data_grid_csv", "(rows, columns, state) -> str", "Serialize the current visible page."], ["Export", "DataGridAction", "Host export signal."]],
     responsive: [["row_height", "f32 = 36.0", "Host-controlled density."], ["scroll body", "native behavior", "Horizontal overflow preserves access to all columns."]]
   };
@@ -328,7 +329,9 @@
     ].join("\n");
   }
 
-  function makeState() {
+  var fullWidths = { name: 110, status: 130, count: 104, score: 96, team: 197 };
+
+  function makeState(full) {
     return {
       data: rows.map(function (row) { return Object.assign({}, row); }),
       query: "",
@@ -338,9 +341,17 @@
       pageSize: 3,
       selected: new Set(),
       order: columns.map(function (column) { return column.id; }),
-      widths: columns.reduce(function (out, column) { out[column.id] = column.width; return out; }, {}),
+      widths: columns.reduce(function (out, column) {
+        out[column.id] = full ? fullWidths[column.id] : Math.max(column.width, {
+          name: 148, status: 124, count: 110, score: 100, team: 120
+        }[column.id] || column.width);
+        return out;
+      }, {}),
       hidden: new Set(),
-      editing: null
+      editing: null,
+      rowHeights: {},
+      fixedColumnLayout: false,
+      flexColumn: null
     };
   }
 
@@ -375,15 +386,101 @@
     return element;
   }
 
-  function openColumnMenu(anchor, state, id, orderIndex, rerender, say) {
+  function columnMinimumWidth(id, full) {
+    return full
+      ? { name: 110, status: 130, count: 104, score: 96, team: 132 }[id]
+      : { name: 148, status: 124, count: 110, score: 100, team: 120 }[id];
+  }
+
+  function visibleColumnIds(state) {
+    return state.order.filter(function (id) { return !state.hidden.has(id); });
+  }
+
+  function applyColumnWidths(table, state) {
+    var ids = visibleColumnIds(state);
+    var total = ids.reduce(function (sum, id) { return sum + state.widths[id]; }, 0);
+    var cols = table.querySelectorAll("col");
+    table.style.minWidth = (36 + total) + "px";
+    if (!ids.length) return;
+    if (state.fixedColumnLayout) {
+      var flexColumn = ids.indexOf(state.flexColumn) >= 0 ? state.flexColumn : ids[ids.length - 1];
+      var fixedBeforeFlex = ids.reduce(function (sum, id) {
+        return id === flexColumn ? sum : sum + state.widths[id];
+      }, 0);
+      ids.forEach(function (id, index) {
+        var col = cols[index + 1];
+        if (col) {
+          col.style.width = id === flexColumn
+            ? "calc(100% - " + (36 + fixedBeforeFlex) + "px)"
+            : state.widths[id] + "px";
+        }
+        var th = table.querySelector('[data-dgd-column="' + id + '"]');
+        if (th) th.style.minWidth = state.widths[id] + "px";
+      });
+      return;
+    }
+    ids.forEach(function (id, index) {
+      var col = cols[index + 1];
+      var share = total ? state.widths[id] / total : 0;
+      if (col) col.style.width = "calc(" + (share * 100).toFixed(6) +
+        "% - " + (36 * share).toFixed(6) + "px)";
+      var th = table.querySelector('[data-dgd-column="' + id + '"]');
+      if (th) th.style.minWidth = state.widths[id] + "px";
+    });
+  }
+
+  function applyRowHeight(row, height) {
+    row.style.height = height + "px";
+    Array.prototype.forEach.call(row.children, function (cell) {
+      cell.style.height = height + "px";
+    });
+  }
+
+  function freezeColumnWidths(table, state, resizingId) {
+    var ids = visibleColumnIds(state);
+    ids.forEach(function (id) {
+      var th = table.querySelector('[data-dgd-column="' + id + '"]');
+      if (th) state.widths[id] = th.getBoundingClientRect().width;
+    });
+    state.fixedColumnLayout = true;
+    state.flexColumn = ids[ids.length - 1] === resizingId ? ids[0] : ids[ids.length - 1];
+    applyColumnWidths(table, state);
+  }
+
+  function autoFitColumn(table, state, id, full) {
+    var ids = visibleColumnIds(state);
+    freezeColumnWidths(table, state, id);
+    var at = ids.indexOf(id);
+    var contentWidth = columnMinimumWidth(id, full);
+    table.querySelectorAll("tbody tr").forEach(function (row) {
+      var cell = row.children[at + 1];
+      if (cell) {
+        var badge = cell.querySelector(".dgd-badge");
+        var width = badge
+          ? badge.getBoundingClientRect().width + 20
+          : cell.textContent.trim().length * 7 + 20;
+        contentWidth = Math.max(contentWidth, width);
+      }
+    });
+    state.widths[id] = Math.max(columnMinimumWidth(id, full), Math.min(360, contentWidth));
+    applyColumnWidths(table, state);
+  }
+
+  function openColumnMenu(anchor, state, id, orderIndex, full, rerender, say) {
     document.querySelectorAll("[data-dgd-column-menu]").forEach(function (open) { open.remove(); });
+    document.querySelectorAll('[aria-haspopup="menu"][aria-expanded="true"]').forEach(function (open) {
+      open.setAttribute("aria-expanded", "false");
+    });
     var menu = node("div", "dgd-popover dgd-menu");
     menu.setAttribute("data-dgd-column-menu", "");
     menu.setAttribute("role", "menu");
+    var table = anchor.closest(".dgd-table");
+    if (table && !state.fixedColumnLayout) freezeColumnWidths(table, state, id);
 
     function close() {
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", keydown);
+      anchor.setAttribute("aria-expanded", "false");
       menu.remove();
     }
     function outside(event) {
@@ -431,13 +528,13 @@
       rerender();
     }, orderIndex + 1 >= state.order.length);
     item("Increase width", function () {
-      state.widths[id] = Math.min(240, state.widths[id] + 20);
+      state.widths[id] = Math.min(360, state.widths[id] + 20);
       rerender();
     });
     item("Decrease width", function () {
-      state.widths[id] = Math.max(72, state.widths[id] - 20);
+      state.widths[id] = Math.max(columnMinimumWidth(id, full), state.widths[id] - 20);
       rerender();
-    });
+    }, state.widths[id] <= columnMinimumWidth(id, full));
     item("Hide column", function () {
       state.hidden.add(id);
       rerender();
@@ -445,10 +542,15 @@
     });
 
     document.body.appendChild(menu);
+    anchor.setAttribute("aria-expanded", "true");
     var anchorRect = anchor.getBoundingClientRect();
     var menuRect = menu.getBoundingClientRect();
     menu.style.left = Math.max(8, Math.min(anchorRect.right - menuRect.width, window.innerWidth - menuRect.width - 8)) + "px";
-    menu.style.top = Math.min(anchorRect.bottom + 4, window.innerHeight - menuRect.height - 8) + "px";
+    menu.style.top = Math.max(
+      8,
+      Math.min(anchorRect.bottom + 4, window.innerHeight - menuRect.height - 8)
+    ) + "px";
+    menu.classList.add("is-ready");
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", keydown);
     var first = menu.querySelector("button:not(:disabled)");
@@ -542,11 +644,9 @@
     state.order.forEach(function (id) {
       if (state.hidden.has(id)) return;
       var definition = columns.filter(function (column) { return column.id === id; })[0];
-      var width = full
-        ? { name: 130, status: 126, count: 96, score: 88, team: 244 }[id] || state.widths[id]
-        : state.widths[id] || definition.width;
+      var width = state.widths[id] || definition.width;
       var col = document.createElement("col");
-      col.style.width = width + "px";
+      col.setAttribute("data-dgd-column-col", id);
       colgroup.appendChild(col);
     });
     table.appendChild(colgroup);
@@ -572,11 +672,7 @@
       if (state.hidden.has(id)) return;
       var column = columns.filter(function (item) { return item.id === id; })[0];
       var th = node("th");
-      var displayWidth = full
-        ? { name: 130, status: 126, count: 96, score: 88, team: 244 }[id] || state.widths[id]
-        : state.widths[id];
-      th.style.width = displayWidth + "px";
-      th.style.minWidth = displayWidth + "px";
+      th.setAttribute("data-dgd-column", id);
       var head = node("div", "dgd-column-head");
       var sortLabel = column.label + (
         state.sort && state.sort.column === id
@@ -595,12 +691,13 @@
       });
       head.appendChild(sortButton);
       var menuButton = button("···", "dgd-icon-button", function () {
-        openColumnMenu(menuButton, state, id, orderIndex, function () {
+        openColumnMenu(menuButton, state, id, orderIndex, full, function () {
           renderGrid(stage, state, mode, say);
         }, say);
       });
       menuButton.setAttribute("aria-label", column.label + " column menu");
       menuButton.setAttribute("aria-haspopup", "menu");
+      menuButton.setAttribute("aria-expanded", "false");
       head.appendChild(menuButton);
       if (full && id === "status") {
         var filterButton = button("", "dgd-icon-button", function () {
@@ -629,6 +726,68 @@
         });
         th.appendChild(filter);
       }
+      var resize = node("button", "dgd-column-resize-handle");
+      resize.type = "button";
+      resize.setAttribute("aria-label", "Resize " + column.label + " column");
+      resize.title = "Drag or use Left and Right Arrow";
+      resize.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        var direction = event.key === "ArrowLeft" ? -1 : 1;
+        state.widths[id] = Math.max(
+          columnMinimumWidth(id, full),
+          Math.min(360, state.widths[id] + direction * 8)
+        );
+        renderGrid(stage, state, mode, say);
+        say(column.label + " column width " + state.widths[id] + " pixels");
+        var replacement = stage.querySelector(
+          '[data-dgd-column="' + id + '"] .dgd-column-resize-handle'
+        );
+        if (replacement) replacement.focus();
+      });
+      resize.addEventListener("pointerdown", function (event) {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        resize.setPointerCapture(event.pointerId);
+        document.documentElement.classList.add("dgd-is-resizing-column");
+        freezeColumnWidths(table, state, id);
+        var startX = event.clientX;
+        var startWidth = state.widths[id];
+        var changed = false;
+        resize.classList.add("is-resizing");
+        function move(moveEvent) {
+          var nextWidth = Math.max(
+            columnMinimumWidth(id, full),
+            Math.min(360, startWidth + moveEvent.clientX - startX)
+          );
+          changed = changed || Math.abs(nextWidth - startWidth) > 0.5;
+          state.widths[id] = nextWidth;
+          applyColumnWidths(table, state);
+        }
+        function end() {
+          document.removeEventListener("pointermove", move);
+          document.removeEventListener("pointerup", end);
+          document.removeEventListener("pointercancel", end);
+          document.documentElement.classList.remove("dgd-is-resizing-column");
+          resize.classList.remove("is-resizing");
+          if (changed) {
+            renderGrid(stage, state, mode, say);
+            say(column.label + " column width " + Math.round(state.widths[id]) + " pixels");
+          }
+        }
+        document.addEventListener("pointermove", move);
+        document.addEventListener("pointerup", end);
+        document.addEventListener("pointercancel", end);
+      });
+      resize.addEventListener("dblclick", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        autoFitColumn(table, state, id, full);
+        renderGrid(stage, state, mode, say);
+        say(column.label + " column auto-fitted");
+      });
+      th.appendChild(resize);
       header.appendChild(th);
     });
     thead.appendChild(header);
@@ -637,6 +796,7 @@
     var tbody = node("tbody");
     current.forEach(function (row) {
       var tr = node("tr", state.selected.has(row.id) ? "is-selected" : "");
+      var rowHeight = state.rowHeights[row.id] || (full ? 38 : 34);
       var checkCell = node("td", "dgd-select-col");
       var check = node("input", "dgd-check");
       check.type = "checkbox";
@@ -649,6 +809,54 @@
         renderGrid(stage, state, mode, say);
       });
       checkCell.appendChild(check);
+      var rowResize = node("button", "dgd-row-resize-handle");
+      rowResize.type = "button";
+      rowResize.setAttribute("aria-label", "Resize " + row.name + " row");
+      rowResize.title = "Drag or use Up and Down Arrow";
+      rowResize.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+        event.preventDefault();
+        var direction = event.key === "ArrowUp" ? -1 : 1;
+        state.rowHeights[row.id] = Math.max(32, Math.min(96, (
+          state.rowHeights[row.id] || rowHeight
+        ) + direction * 4));
+        renderGrid(stage, state, mode, say);
+        say(row.name + " row height " + state.rowHeights[row.id] + " pixels");
+        var replacement = stage.querySelector(
+          '[data-dgd-row="' + row.id + '"] .dgd-row-resize-handle'
+        );
+        if (replacement) replacement.focus();
+      });
+      rowResize.addEventListener("pointerdown", function (event) {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        rowResize.setPointerCapture(event.pointerId);
+        document.documentElement.classList.add("dgd-is-resizing-row");
+        var startY = event.clientY;
+        var startHeight = state.rowHeights[row.id] || rowHeight;
+        rowResize.classList.add("is-resizing");
+        function move(moveEvent) {
+          state.rowHeights[row.id] = Math.max(
+            32,
+            Math.min(96, startHeight + moveEvent.clientY - startY)
+          );
+          applyRowHeight(tr, state.rowHeights[row.id]);
+        }
+        function end() {
+          document.removeEventListener("pointermove", move);
+          document.removeEventListener("pointerup", end);
+          document.removeEventListener("pointercancel", end);
+          document.documentElement.classList.remove("dgd-is-resizing-row");
+          renderGrid(stage, state, mode, say);
+          say(row.name + " row height " + Math.round(state.rowHeights[row.id]) + " pixels");
+        }
+        document.addEventListener("pointermove", move);
+        document.addEventListener("pointerup", end);
+        document.addEventListener("pointercancel", end);
+      });
+      checkCell.appendChild(rowResize);
+      tr.setAttribute("data-dgd-row", row.id);
       tr.appendChild(checkCell);
       state.order.forEach(function (id) {
         if (state.hidden.has(id)) return;
@@ -704,9 +912,11 @@
         }
         tr.appendChild(td);
       });
+      applyRowHeight(tr, rowHeight);
       tbody.appendChild(tr);
     });
     table.appendChild(tbody);
+    applyColumnWidths(table, state);
     wrap.appendChild(table);
     stage.appendChild(wrap);
 
@@ -750,7 +960,7 @@
   function bindExample(root, id) {
     var stage = root.querySelector('[data-dgd-stage="' + id + '"]');
     if (!stage) return function () {};
-    var state = makeState();
+    var state = makeState(id === "full-example");
     var section = stage.closest(".dgd-section") || root;
     var live = section.querySelector(".dgd-live");
     function say(message) { if (live) live.textContent = message; }

@@ -90,6 +90,22 @@ priv fn grid_test_draw(state: GridTestState, mut v: ui.View<GridTestMsg>) {
     )
 }
 
+priv fn plain_grid_test_draw(state: GridTestState, mut v: ui.View<GridTestMsg>) {
+    plain_grid(
+        mut v,
+        "plain",
+        ["Name", "Status", "Score"],
+        [
+            ["Beta", "Ready", "$20"],
+            ["Alpha", "Blocked", "$10"],
+            ["Gamma", "Open", "$30"],
+        ],
+        0u64,
+        serumui.palette(ui.tokens.Theme.Dark, serumui.Pack.CrimsonNocturne),
+        |row| .Grid(.Page { page: row }),
+    )
+}
+
 test "data grid searches, filters, sorts stably, and paginates" {
     let rows = grid_test_rows()
     let columns = grid_test_columns()
@@ -187,7 +203,17 @@ test "data grid updates editing, width, order, and visibility safely" {
     assert state.edit_row.is_empty()
 
     state = data_grid_apply(state, .Resize { column: 0u64, width: -10.0 }, rows, columns)
-    assert state.widths[0u64] == 72.0
+    assert state.widths[0u64] == 96.0
+    state = data_grid_apply(
+        state,
+        .ResizeRow { row_id: "beta", height: 54.0 },
+        rows,
+        columns,
+    )
+    assert grid_render_row_height(state, "beta") == 54.0
+    state = data_grid_apply(state, .Sort { column: 1u64 }, rows, columns)
+    state = data_grid_apply(state, .Query { text: "Ready" }, rows, columns)
+    assert grid_render_row_height(state, "beta") == 54.0
     state = data_grid_apply(state, .Move { column: 0u64, before: 2u64 }, rows, columns)
     assert state.order[0u64] == 1u64
     assert state.order[1u64] == 0u64
@@ -236,4 +262,28 @@ test "data grid renders and emits sort and selection actions" {
     scene.input_with(mut state, .Activate { id: row }, grid_test_draw, grid_test_on)
     assert state.grid.selected.len() == 1u64
     assert state.grid.selected[0u64] == "beta"
+}
+
+test "data and plain grids fill or compact at responsive widths" {
+    let widths = [320.0f32, 390.0f32, 768.0f32, 1024.0f32, 1440.0f32, 1920.0f32]
+    for width in widths {
+        let state = GridTestState { grid: data_grid_state(grid_test_columns()) }
+        let scene = ui.Scene.open<GridTestMsg>(128, width, 720.0)
+        scene.prefer(.Instant)
+        let shell = ui.FakeShell {}
+        let _ = scene.step_with(state, mut shell, ui.OutlineText {}, grid_test_draw)
+        let last = scene.rect_of(
+            ui.key("grid").child("body").child("table").child("header").index(2u64),
+        ) ?? ui.Rect.zero()
+        assert last.x + last.w <= width + 0.75
+        assert last.w >= 72.0
+
+        let plain = ui.Scene.open<GridTestMsg>(128, width, 720.0)
+        plain.prefer(.Instant)
+        let plain_shell = ui.FakeShell {}
+        let _ = plain.step_with(state, mut plain_shell, ui.OutlineText {}, plain_grid_test_draw)
+        let plain_last = plain.rect_of(ui.key("plain").child("header").child("h2")) ?? ui.Rect.zero()
+        assert plain_last.x + plain_last.w <= width + 0.75
+        assert plain_last.w >= 71.0
+    }
 }

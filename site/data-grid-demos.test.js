@@ -44,10 +44,15 @@ test("preserves the standard SerumUI preview chrome", () => {
   assert.match(source, /colgroup/);
   assert.match(styles, /dgd-flagship > \.dgd-stage/);
   assert.match(styles, /\.dgd-table \{[\s\S]*table-layout: fixed/);
-  assert.match(source, /name: 130, status: 126, count: 96, score: 88, team: 244/);
+  assert.match(source, /name: 110, status: 130, count: 104, score: 96, team: 197/);
   assert.match(source, /column\.label \+ \([\s\S]*: " ↕"/);
   assert.match(styles, /\.dgd-column-head \{[\s\S]*flex-wrap: nowrap/);
   assert.match(styles, /\.dgd-column-head \.dgd-icon-button svg \{[\s\S]*width: 14px/);
+  assert.match(source, /dgd-column-resize-handle/);
+  assert.match(source, /dgd-row-resize-handle/);
+  assert.match(source, /menu\.classList\.add\("is-ready"\)/);
+  assert.match(styles, /body\.is-component \.dgd-example-frame \.preview-stage/);
+  assert.match(styles, /\.dgd-table td \+ td[\s\S]*border-left: 1px solid/);
 });
 
 test("builds complete prompts for every basic example", () => {
@@ -109,7 +114,7 @@ test("documents the reduced native signature and defaults", () => {
     "pub selection: DataGridSelection = .Multiple",
     "pub row_height: f32 = 36.0"
   ].forEach((declaration) => assert.ok(native.includes(declaration), declaration));
-  assert.match(catalog, /Controlled typed data grid with search, per-column filters/);
+  assert.match(catalog, /Controlled typed data grid with responsive wide\/narrow layout/);
   assert.match(app, /ToggleColumn/);
   assert.match(app, /data_grid_csv/);
   assert.doesNotMatch(native, /virtual|parent_id|DataGridPin|DataGridMenuItem|scroll_y|expanded|aggregate/i);
