@@ -304,10 +304,20 @@ test("exposes controlled state actions in async toolbar and full example", () =>
   assert.match(source, /"Add transaction"/);
   assert.match(source, /"Add row"/);
   assert.match(source, /"Remove selection"/);
+  assert.match(source, /"Pin selected rows"/);
+  assert.match(source, /dgd-row-number/);
   assert.match(source, /Full grid state snapshot saved/);
   assert.match(source, /Full example grid state snapshot/);
   assert.match(source, /snapshotOutput\.hidden = true/);
   assert.match(source, /snapshotOutput\.hidden = false/);
+});
+
+test("keeps pinned rows stable at the start without mutating source order", () => {
+  const behavior = demos.behavior;
+  const pinned = new Set(["r3", "r1"]);
+  const ordered = behavior.pinRowsFirst(behavior.rows, pinned);
+  assert.deepEqual(Array.from(ordered, (row) => row.id), ["r1", "r3", "r2", "r4", "r5"]);
+  assert.deepEqual(Array.from(behavior.rows, (row) => row.id), ["r1", "r2", "r3", "r4", "r5"]);
 });
 
 test("quick filter requires every token and ignores case", () => {

@@ -112,6 +112,13 @@
     }).map(function (entry) { return entry.row; });
   }
 
+  function pinRowsFirst(data, pinnedRows) {
+    return data.map(function (row, index) { return { row: row, index: index }; }).sort(function (a, b) {
+      var pinDifference = Number(pinnedRows.has(b.row.id)) - Number(pinnedRows.has(a.row.id));
+      return pinDifference || a.index - b.index;
+    }).map(function (entry) { return entry.row; });
+  }
+
   function cloneGridValue(value) {
     if (Object.prototype.toString.call(value) === "[object Set]") return { __dgdSet: Array.from(value) };
     if (Array.isArray(value)) return value.map(cloneGridValue);
@@ -2174,7 +2181,8 @@
       error: "",
       refreshing: false,
       revision: 1,
-      pinnedName: true
+      pinnedName: true,
+      pinnedRows: new Set()
     };
     var localRows = rows.map(function (row) { return Object.assign({}, row); });
     var savedSnapshot = "";
@@ -2192,6 +2200,7 @@
       if (!snapshot) return;
       localRows = snapshot.rows;
       state = snapshot.state;
+      if (!state.pinnedRows) state.pinnedRows = new Set();
       search.value = state.query;
       statusSelect.value = state.status;
       render();
@@ -2270,12 +2279,19 @@
       var ids = Array.from(state.selected);
       if (!ids.length) { say("Select a row before removing."); return; }
       localRows = ids.reduce(function (data, id) { return applyRowTransaction(data, { type: "remove", id: id }); }, localRows);
+      ids.forEach(function (id) { state.pinnedRows.delete(id); });
       state.selected.clear();
       capture("Removed " + ids.length + " selected rows");
     });
     var pinButton = button("Toggle identity pin", "", function () {
       state.pinnedName = !state.pinnedName;
       capture("Identity column " + (state.pinnedName ? "pinned left" : "unpinned"));
+    });
+    var pinRowsButton = button("Pin selected rows", "", function () {
+      if (!state.selected.size) { say("Select a row before pinning."); return; }
+      state.selected.forEach(function (id) { state.pinnedRows.add(id); });
+      state.page = 0;
+      capture("Pinned " + state.selected.size + " selected rows at the top.");
     });
 
     function filteredRows() {
@@ -2295,7 +2311,7 @@
       if (state.sort === "name-desc") visible.sort(function (a, b) { return b.name.localeCompare(a.name); });
       if (state.sort === "count-asc") visible.sort(function (a, b) { return a.count - b.count; });
       if (state.sort === "count-desc") visible.sort(function (a, b) { return b.count - a.count; });
-      return visible;
+      return state.pinnedRows.size ? pinRowsFirst(visible, state.pinnedRows) : visible;
     }
 
     function pageRows() {
@@ -2339,14 +2355,21 @@
     }
 
     function rowMenu(row, anchor) {
-      menuAt(anchor, ["Select row", "Deselect row", "Edit count", "Pin column", "Remove row"], function (item) {
+      menuAt(anchor, ["Select row", "Deselect row", "Edit count", (state.pinnedRows.has(row.id) ? "Unpin row" : "Pin row"), "Pin column", "Remove row"], function (item) {
         if (item === "Select row") state.selected.add(row.id);
         if (item === "Deselect row") state.selected.delete(row.id);
         if (item === "Edit count") editCount(anchor, row);
         else if (item === "Remove row") {
           localRows = applyRowTransaction(localRows, { type: "remove", id: row.id });
           state.selected.delete(row.id);
+          state.pinnedRows.delete(row.id);
           capture("Removed " + row.name);
+        } else if (item === "Pin row") {
+          state.pinnedRows.add(row.id);
+          capture("Pinned " + row.name + " at the top");
+        } else if (item === "Unpin row") {
+          state.pinnedRows.delete(row.id);
+          capture("Unpinned " + row.name);
         } else if (item === "Pin column") {
           state.pinnedName = !state.pinnedName;
           capture("Identity pin " + (state.pinnedName ? "enabled" : "disabled"));
@@ -2375,6 +2398,7 @@
       var selectTh = node("th", "dgd-select-col");
       selectTh.appendChild(checkTarget(selectAll));
       hr.appendChild(selectTh);
+      hr.appendChild(node("th", "dgd-row-number", "#"));
       [
         ["name", "Record"],
         ["status", "Status"],
@@ -2422,9 +2446,10 @@
       grid.appendChild(head);
       var body = node("tbody");
       visible.forEach(function (row, rowIndex) {
-        var tr = node("tr", state.selected.has(row.id) ? "is-selected" : "");
+        var tr = node("tr", (state.selected.has(row.id) ? "is-selected " : "") + (state.pinnedRows.has(row.id) ? "is-row-pinned" : ""));
         tr.tabIndex = 0;
-        tr.setAttribute("aria-label", row.name + ", " + row.status + ", " + row.count + " records");
+        tr.setAttribute("aria-label", row.name + ", row " + (state.page * state.pageSize + rowIndex + 1) + ", " + row.status + ", " + row.count + " records");
+        tr.setAttribute("aria-rowindex", String(state.page * state.pageSize + rowIndex + 2));
         var checkCell = node("td", "dgd-select-col");
         var check = node("input", "dgd-check");
         check.type = "checkbox";
@@ -2436,6 +2461,7 @@
         });
         checkCell.appendChild(checkTarget(check));
         tr.appendChild(checkCell);
+        tr.appendChild(node("td", "dgd-row-number", String(state.page * state.pageSize + rowIndex + 1)));
         tr.appendChild(node("td", (state.pinnedName ? "is-pin-left " : "") + "dgd-record-name", row.name));
         var badge = node("span", "dgd-badge is-" + row.status.toLowerCase(), row.status);
         var statusCell = node("td");
@@ -2529,7 +2555,7 @@
     var toolsLeft = node("div", "dgd-flagship-tools-left");
     toolsLeft.append(search, statusLabel);
     var toolsRight = node("div", "dgd-flagship-tools-right");
-    toolsRight.append(refresh, undoButton, redoButton, saveButton, restoreButton, addButton, updateButton, removeButton, pinButton, exportButton);
+    toolsRight.append(refresh, undoButton, redoButton, saveButton, restoreButton, addButton, updateButton, removeButton, pinButton, pinRowsButton, exportButton);
     tools.append(toolsLeft, toolsRight);
     card.querySelector(".dgd-flagship-footer").after(snapshotOutput);
     listen(cleanups, search, "input", function () { state.query = search.value; state.page = 0; capture(filteredRows().length + " matching records"); });
@@ -2723,6 +2749,7 @@
       rows: rows,
       filterRows: filterRows,
       sortRows: sortRows,
+      pinRowsFirst: pinRowsFirst,
       csvValue: csvValue,
       applyRowTransaction: applyRowTransaction,
       createGridHistory: createGridHistory,
