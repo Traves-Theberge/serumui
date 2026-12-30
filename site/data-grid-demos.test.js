@@ -307,3 +307,56 @@ test("exposes controlled state actions in async toolbar and full example", () =>
   assert.match(source, /Full grid state snapshot saved/);
   assert.match(source, /Full example grid state snapshot/);
 });
+
+test("quick filter requires every token and ignores case", () => {
+  const matches = demos.behavior.quickFilterRows(demos.behavior.rows, "READY FIELD");
+  const numeric = demos.behavior.quickFilterRows(demos.behavior.rows, "24 STUDIO");
+  assert.deepEqual(Array.from(matches, (row) => row.id), ["r1"]);
+  assert.deepEqual(Array.from(numeric, (row) => row.id), ["r3"]);
+});
+
+test("selects operator-specific input arity by type", () => {
+  const behavior = demos.behavior;
+  assert.equal(behavior.filterInputKind("number", "between"), "range");
+  assert.equal(behavior.filterInputKind("date", "after"), "date");
+  assert.equal(behavior.filterInputKind("set", "equals"), "select");
+  assert.equal(behavior.filterInputKind("boolean", "is-true"), "none");
+  assert.equal(behavior.filterInputKind("text", "contains"), "text");
+  assert.ok(behavior.filterOperators("number").some((entry) => entry[0] === "not-between"));
+  assert.ok(behavior.filterOperators("boolean").some((entry) => entry[0] === "is-false"));
+});
+
+test("normalizes a two-condition pending filter model", () => {
+  const draft = demos.behavior.normalizeFilterDraft({
+    logic: "invalid",
+    conditions: [
+      { column: "count", operator: "between", value: 1, value2: 9 },
+      { column: "status", operator: "equals", value: "Ready" },
+      { column: "name", operator: "contains", value: "extra" }
+    ]
+  });
+  assert.equal(draft.logic, "and");
+  assert.equal(draft.conditions.length, 2);
+  assert.equal(draft.conditions[0].value2, 9);
+  assert.deepEqual(Array.from(draft.conditions, (item) => item.column), ["count", "status"]);
+});
+
+test("renders parity controls with distinct filter and menu semantics", () => {
+  assert.match(source, /Typed compound filters/);
+  assert.match(source, /Filter draft reset to applied state/);
+  assert.match(source, /Filter draft cleared; Apply commits the clear/);
+  assert.match(source, /Filter changes cancelled/);
+  assert.match(source, /Floating .* filter applied/);
+  assert.match(source, /Choose columns…/);
+  assert.match(source, /Pin →/);
+  assert.match(source, /Column chooser reset to defaults/);
+  assert.match(source, /Cut row/);
+  assert.match(source, /Copy row/);
+  assert.match(source, /Paste row/);
+  assert.match(source, /Export row → CSV/);
+  assert.match(source, /Shift\+F10/);
+  assert.match(source, /event\.key === "Tab"/);
+  assert.match(source, /Filters panel/);
+  assert.match(source, /Columns panel/);
+  assert.match(source, /Data panel/);
+});

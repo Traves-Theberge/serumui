@@ -38,14 +38,23 @@ pub enum DataGridSelection {
 pub enum DataGridFilterOp {
     Contains
     Equals
+    NotEquals
     StartsWith
     EndsWith
     GreaterThan
+    GreaterThanOrEqual
     LessThan
+    LessThanOrEqual
     Before
     After
+    InRange
+    NotInRange
     IsTrue
     IsFalse
+    IsEmpty
+    NotEmpty
+    InSet
+    NotInSet
 }
 
 @derive(Copy, Eq)
@@ -54,10 +63,21 @@ pub enum DataGridFilterJoin {
     Any
 }
 
+@derive(Copy, Eq)
+pub enum DataGridFilterKind {
+    Text
+    Number
+    Date
+    Set
+    Boolean
+}
+
 pub struct DataGridFilterSpec {
     pub column: u64
     pub op: DataGridFilterOp = .Contains
     pub text: str = ""
+    pub text_to: str = ""
+    pub values: Vec<str> = []
 }
 
 @derive(Copy, Eq)
@@ -75,6 +95,13 @@ pub enum DataGridRenderer {
     Badge
     Progress
     Check
+}
+
+@derive(Copy, Eq)
+pub enum DataGridPanel {
+    None
+    Columns
+    Filters
 }
 
 @derive(Copy, Eq)
@@ -127,6 +154,7 @@ pub enum DataGridMenuItem {
     Export
     AutoSize
     HideColumn
+    ChooseColumns
 }
 
 pub struct DataGridColumn {
@@ -136,6 +164,7 @@ pub struct DataGridColumn {
     pub min_width: f32 = 72.0
     pub sortable: bool = true
     pub filterable: bool = true
+    pub filter_kind: DataGridFilterKind = .Text
     pub editable: bool = false
     pub resizable: bool = true
     pub movable: bool = true
@@ -172,6 +201,7 @@ pub struct DataGridState {
     pub row_order: Vec<str> = []
     pub pinned_rows: Vec<str> = []
     pub filter_join: DataGridFilterJoin = .All
+    pub panel: DataGridPanel = .None
     pub focus_row: str = ""
     pub focus_column: u64 = 0u64
     pub edit_row: str = ""
@@ -200,6 +230,9 @@ pub enum DataGridAction {
     Filter { column: u64, text: str }
     SetFilter { column: u64, op: DataGridFilterOp, text: str }
     AddFilter { column: u64, op: DataGridFilterOp, text: str }
+    SetRangeFilter { column: u64, op: DataGridFilterOp, from: str, to: str }
+    SetFilterValues { column: u64, values: Vec<str>, include: bool }
+    ClearColumnFilter { column: u64 }
     RemoveFilter { at: u64 }
     SetFilterJoin { join: DataGridFilterJoin }
     ClearFilters
@@ -225,7 +258,10 @@ pub enum DataGridAction {
     MoveRow { row_id: str, before_row_id: str }
     Pin { column: u64, pin: DataGridPin }
     ToggleColumn { column: u64 }
+    ShowAllColumns
     PinRow { row_id: str, pinned: bool }
+    OpenPanel { panel: DataGridPanel }
+    ClosePanel
     OpenMenu { row_id: str, column: u64 }
     OpenColumnMenu { column: u64 }
     OpenToolbarMenu
@@ -532,20 +568,39 @@ priv fn grid_row_matches(row: DataGridRow, columns: [DataGridColumn], state: Dat
         if spec.column >= columns.len() { continue }
         let filter = spec.text
         let is_boolean = spec.op is .IsTrue || spec.op is .IsFalse
-        if filter.is_empty() && !is_boolean { continue }
+        let is_empty = spec.op is .IsEmpty || spec.op is .NotEmpty
+        let is_set = spec.op is .InSet || spec.op is .NotInSet
+        let is_range = spec.op is .InRange || spec.op is .NotInRange
+        if filter.is_empty() && !is_boolean && !is_empty
+            && (!is_set || spec.values.len() == 0u64)
+            && (!is_range || spec.text_to.is_empty())
+        {
+            continue
+        }
         active = true
         let value = grid_value_at(row, spec.column).text()
         let matches = match spec.op {
             .Contains => value.contains(filter)
             .Equals => value == filter
+            .NotEquals => value != filter
             .StartsWith => value.starts_with(filter)
             .EndsWith => value.ends_with(filter)
             .GreaterThan => grid_numeric_compare(value, filter) is .Greater
+            .GreaterThanOrEqual => !(grid_numeric_compare(value, filter) is .Less)
             .LessThan => grid_numeric_compare(value, filter) is .Less
+            .LessThanOrEqual => !(grid_numeric_compare(value, filter) is .Greater)
             .Before => value.cmp(filter) is .Less
             .After => value.cmp(filter) is .Greater
+            .InRange => !(grid_filter_compare(value, filter) is .Less)
+                && !(grid_filter_compare(value, spec.text_to) is .Greater)
+            .NotInRange => grid_filter_compare(value, filter) is .Less
+                || grid_filter_compare(value, spec.text_to) is .Greater
             .IsTrue => value == "true"
             .IsFalse => value == "false"
+            .IsEmpty => value.is_empty()
+            .NotEmpty => !value.is_empty()
+            .InSet => contains_string(spec.values, value)
+            .NotInSet => !contains_string(spec.values, value)
         }
         if matches { any_match = true }
         else if state.filter_join is .All { return false }
@@ -558,6 +613,14 @@ priv fn grid_numeric_compare(left: str, right: str) -> Ordering {
         std.num.parse_f64(left)?.cmp(std.num.parse_f64(right)?)
     } catch {
         std.Malformed { .. } => .Equal
+    }
+}
+
+priv fn grid_filter_compare(left: str, right: str) -> Ordering {
+    try {
+        std.num.parse_f64(left)?.cmp(std.num.parse_f64(right)?)
+    } catch {
+        std.Malformed { .. } => left.cmp(right)
     }
 }
 
@@ -849,6 +912,8 @@ pub fn data_grid_apply(
                     if spec.column == column {
                         spec.op = .Contains
                         spec.text = text.clone()
+                        spec.text_to = ""
+                        spec.values.clear()
                         break
                     }
                 }
@@ -863,6 +928,8 @@ pub fn data_grid_apply(
                     if spec.column == column {
                         spec.op = op
                         spec.text = text.clone()
+                        spec.text_to = ""
+                        spec.values.clear()
                         break
                     }
                 }
@@ -878,6 +945,53 @@ pub fn data_grid_apply(
                 next.scroll_y = 0.0
             }
         }
+        .SetRangeFilter { column, op, from, to } => {
+            if column < columns.len() {
+                for spec in mut next.filter_specs {
+                    if spec.column == column {
+                        spec.op = op
+                        spec.text = from.clone()
+                        spec.text_to = to.clone()
+                        spec.values.clear()
+                        break
+                    }
+                }
+                next.filters[column] = from.clone()
+                next.page = 0u64
+                next.scroll_y = 0.0
+            }
+        }
+        .SetFilterValues { column, values, include } => {
+            if column < columns.len() {
+                for spec in mut next.filter_specs {
+                    if spec.column == column {
+                        spec.op = if include { .InSet } else { .NotInSet }
+                        spec.text = ""
+                        spec.text_to = ""
+                        spec.values = values.clone()
+                        break
+                    }
+                }
+                next.filters[column] = if values.len() > 0u64 { values[0u64].clone() } else { "" }
+                next.page = 0u64
+                next.scroll_y = 0.0
+            }
+        }
+        .ClearColumnFilter { column } => {
+            if column < columns.len() {
+                next.filters[column] = ""
+                for spec in mut next.filter_specs {
+                    if spec.column == column {
+                        spec.op = .Contains
+                        spec.text = ""
+                        spec.text_to = ""
+                        spec.values.clear()
+                    }
+                }
+                next.page = 0u64
+                next.scroll_y = 0.0
+            }
+        }
         .RemoveFilter { at } => {
             if at < next.filter_specs.len() {
                 let spec = next.filter_specs[at].clone()
@@ -886,13 +1000,21 @@ pub fn data_grid_apply(
                 } else {
                     next.filter_specs[at].op = .Contains
                     next.filter_specs[at].text = ""
+                    next.filter_specs[at].text_to = ""
+                    next.filter_specs[at].values.clear()
                 }
                 let remaining = false
                 for candidate in next.filter_specs {
                     if candidate.column == spec.column
                         && (!candidate.text.is_empty()
                             || candidate.op is .IsTrue
-                            || candidate.op is .IsFalse)
+                            || candidate.op is .IsFalse
+                            || candidate.op is .IsEmpty
+                            || candidate.op is .NotEmpty
+                            || ((!candidate.text_to.is_empty())
+                                && (candidate.op is .InRange || candidate.op is .NotInRange))
+                            || (candidate.values.len() > 0u64
+                                && (candidate.op is .InSet || candidate.op is .NotInSet)))
                     {
                         remaining = true
                     }
@@ -916,6 +1038,8 @@ pub fn data_grid_apply(
             for spec in mut next.filter_specs {
                 spec.op = .Contains
                 spec.text = ""
+                spec.text_to = ""
+                spec.values.clear()
             }
             next.page = 0u64
             next.scroll_y = 0.0
@@ -1164,6 +1288,12 @@ pub fn data_grid_apply(
                 }
             }
         }
+        .ShowAllColumns => {
+            for column in 0..next.hidden.len() { next.hidden[column] = false }
+            if next.focus_column >= columns.len() && columns.len() > 0u64 {
+                next.focus_column = columns.len() - 1u64
+            }
+        }
         .PinRow { row_id, pinned } => {
             if pinned && !contains_string(next.pinned_rows, row_id) {
                 next.pinned_rows.push(row_id.clone())
@@ -1171,6 +1301,13 @@ pub fn data_grid_apply(
                 remove_string(mut next.pinned_rows, row_id)
             }
         }
+        .OpenPanel { panel } => {
+            next.panel = panel
+            next.menu_open = false
+            next.column_menu = false
+            next.toolbar_menu = false
+        }
+        .ClosePanel => next.panel = .None
         .OpenMenu { row_id, column } => {
             next.menu_row = row_id.clone()
             next.menu_column = column
@@ -1248,6 +1385,14 @@ pub fn data_grid_apply(
                 }
                 .HideColumn => {
                     return data_grid_apply(next.clone(), .ToggleColumn { column }, rows, columns)
+                }
+                .ChooseColumns => {
+                    return data_grid_apply(
+                        next.clone(),
+                        .OpenPanel { panel: .Columns },
+                        rows,
+                        columns,
+                    )
                 }
             }
         }

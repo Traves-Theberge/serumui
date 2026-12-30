@@ -31,6 +31,14 @@
       if (!Number.isFinite(actualDate) || !Number.isFinite(expectedDate)) return false;
       return condition.operator === "before" ? actualDate < expectedDate : actualDate > expectedDate;
     }
+    if (condition.operator === "between" || condition.operator === "not-between") {
+      var actualRange = Number(value);
+      var low = Number(expected);
+      var high = Number(condition.value2);
+      if (!Number.isFinite(actualRange) || !Number.isFinite(low) || !Number.isFinite(high)) return false;
+      var inside = actualRange >= low && actualRange <= high;
+      return condition.operator === "between" ? inside : !inside;
+    }
     var actual = String(value).toLowerCase();
     var wanted = String(expected).toLowerCase();
     if (condition.operator === "equals") return actual === wanted;
@@ -38,6 +46,47 @@
     if (condition.operator === "starts") return actual.indexOf(wanted) === 0;
     if (condition.operator === "ends") return actual.slice(-wanted.length) === wanted;
     return actual.indexOf(wanted) >= 0;
+  }
+
+  function filterInputKind(type, operator) {
+    if (operator === "is-empty" || operator === "is-true" || operator === "is-false") return "none";
+    if (operator === "between" || operator === "not-between") return "range";
+    if (type === "set") return "select";
+    if (type === "boolean") return "select";
+    if (type === "date") return "date";
+    if (type === "number") return "number";
+    return "text";
+  }
+
+  function filterOperators(type) {
+    if (type === "number") return [["equals", "Equals"], ["not-equals", "Not equals"], ["gt", "Greater than"], ["gte", "At least"], ["lt", "Less than"], ["lte", "At most"], ["between", "Between"], ["not-between", "Not between"], ["is-empty", "Is empty"]];
+    if (type === "date") return [["equals", "Equals"], ["before", "Before"], ["after", "After"], ["is-empty", "Is empty"]];
+    if (type === "boolean") return [["is-true", "Is true"], ["is-false", "Is false"], ["is-empty", "Is empty"]];
+    if (type === "set") return [["equals", "Is"], ["not-equals", "Is not"], ["contains", "Contains value"], ["is-empty", "Is empty"]];
+    return [["contains", "Contains"], ["not-equals", "Does not equal"], ["equals", "Equals"], ["starts", "Starts with"], ["ends", "Ends with"], ["is-empty", "Is empty"]];
+  }
+
+  function quickFilterRows(data, query) {
+    var tokens = String(query || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return data.slice();
+    return data.filter(function (row) {
+      var haystack = Object.keys(row).map(function (key) { return String(row[key]); }).join(" ").toLowerCase();
+      return tokens.every(function (token) { return haystack.indexOf(token) >= 0; });
+    });
+  }
+
+  function normalizeFilterDraft(draft) {
+    return {
+      logic: draft.logic === "or" ? "or" : "and",
+      conditions: (draft.conditions || []).slice(0, 2).map(function (condition) {
+        return {
+          column: condition.column,
+          operator: condition.operator,
+          value: condition.value == null ? "" : condition.value,
+          value2: condition.value2 == null ? "" : condition.value2
+        };
+      })
+    };
   }
 
   function filterRows(data, conditions, logic) {
@@ -839,6 +888,117 @@
     close = openPopover(anchor, content, cleanups, { className: "dgd-filter-layer" });
   }
 
+  function openTypedFilterPopover(anchor, applied, onApply, cleanups, say) {
+    var definitions = [
+      ["name", "Name", "text", []],
+      ["status", "Status", "set", ["Ready", "Review", "Blocked"]],
+      ["count", "Count", "number", []],
+      ["active", "Active", "boolean", []],
+      ["updated", "Updated", "date", []]
+    ];
+    var draft = normalizeFilterDraft(applied);
+    var content = node("div", "dgd-filter-popover");
+    var logic = selectField("Combine", [["and", "AND"], ["or", "OR"]], draft.logic);
+    var list = node("div", "dgd-filter-conditions");
+    function draw() {
+      list.replaceChildren();
+      draft.conditions.forEach(function (condition, index) {
+        var definition = definitions.find(function (item) { return item[0] === condition.column; }) || definitions[0];
+        var line = node("fieldset", "dgd-filter-condition");
+        line.appendChild(node("legend", "", "Condition " + (index + 1)));
+        var column = selectField("Column", definitions.map(function (item) { return [item[0], item[1]]; }), condition.column);
+        var operator = selectField("Operator", filterOperators(definition[2]), condition.operator);
+        var inputs = node("div", "dgd-filter-inputs");
+        var kind = filterInputKind(definition[2], condition.operator);
+        if (kind === "none") inputs.appendChild(node("span", "dgd-hint", "No value required"));
+        else if (kind === "select") {
+          var select = node("select", "dgd-select");
+          var choices = definition[2] === "boolean" ? ["true", "false"] : definition[3];
+          choices.forEach(function (choice) {
+            var option = node("option", "", String(choice));
+            option.value = String(choice);
+            option.selected = String(condition.value) === String(choice);
+            select.appendChild(option);
+          });
+          inputs.appendChild(select);
+          listen(cleanups, select, "change", function () { condition.value = select.value; });
+        } else {
+          var value = node("input", "dgd-input");
+          value.type = kind === "range" ? "number" : kind;
+          value.value = condition.value;
+          value.setAttribute("aria-label", "Value for condition " + (index + 1));
+          inputs.appendChild(value);
+          listen(cleanups, value, "input", function () { condition.value = value.value; });
+          if (kind === "range") {
+            var upper = node("input", "dgd-input");
+            upper.type = "number";
+            upper.value = condition.value2 || "";
+            upper.setAttribute("aria-label", "Upper value for condition " + (index + 1));
+            inputs.appendChild(upper);
+            listen(cleanups, upper, "input", function () { condition.value2 = upper.value; });
+          }
+        }
+        listen(cleanups, column.control, "change", function () {
+          condition.column = column.control.value;
+          var nextDefinition = definitions.find(function (item) { return item[0] === condition.column; });
+          condition.operator = filterOperators(nextDefinition[2])[0][0];
+          condition.value = "";
+          condition.value2 = "";
+          draw();
+        });
+        listen(cleanups, operator.control, "change", function () {
+          condition.operator = operator.control.value;
+          condition.value = condition.value || "";
+          condition.value2 = condition.value2 || "";
+          draw();
+        });
+        line.append(column.wrap, operator.wrap, inputs);
+        list.appendChild(line);
+      });
+    }
+    draw();
+    var add = button("Add condition", "", function () {
+      if (draft.conditions.length < 2) {
+        draft.conditions.push({ column: "count", operator: "gt", value: "0", value2: "" });
+        draw();
+      }
+      add.disabled = draft.conditions.length >= 2;
+    });
+    add.disabled = draft.conditions.length >= 2;
+    var reset = button("Reset", "", function () {
+      draft = normalizeFilterDraft(applied);
+      logic.control.value = draft.logic;
+      draw();
+      add.disabled = draft.conditions.length >= 2;
+      say("Filter draft reset to applied state.");
+    });
+    var clear = button("Clear", "", function () {
+      draft = { logic: "and", conditions: [] };
+      logic.control.value = "and";
+      draw();
+      add.disabled = false;
+      say("Filter draft cleared; Apply commits the clear.");
+    });
+    var cancel = button("Cancel", "", function () { close(true); say("Filter changes cancelled."); });
+    var apply = button("Apply", "is-primary");
+    var actions = node("div", "dgd-popover-actions");
+    actions.append(reset, clear, cancel, apply, add);
+    content.append(node("div", "dgd-popover-title", "Typed compound filters"), logic.wrap, list, actions);
+    var close;
+    apply.addEventListener("click", function () {
+      draft.logic = logic.control.value;
+      onApply(normalizeFilterDraft(draft));
+      close(true);
+    });
+    listen(activeCleanups || [], content, "keydown", function (event) {
+      if (event.key === "Enter" && event.target.tagName !== "BUTTON") {
+        event.preventDefault();
+        apply.click();
+      }
+    });
+    close = openPopover(anchor, content, cleanups, { className: "dgd-filter-layer dgd-wide-layer" });
+  }
+
   function renderBasic(stage, data) {
     stage.replaceChildren(table(["Name", "Status", "Count"], data.map(function (row) {
       return [row.name, row.status, row.count];
@@ -911,65 +1071,56 @@
 
   function bindFilters(card, stage, say, cleanups) {
     var result = node("div");
-    var conditions = [{ column: "status", operator: "equals", value: "Ready" }];
-    var logic = "and";
+    var applied = { logic: "and", conditions: [{ column: "status", operator: "equals", value: "Ready", value2: "" }] };
     var summary = node("span", "dgd-count");
+    var quick = field("Quick filter", "");
+    quick.input.placeholder = "All tokens · case-insensitive";
     var render = function () {
-      var visible = filterRows(rows, conditions, logic);
-      var trigger = iconButton("filter", "Filter Status", conditions.length ? "is-active" : "");
+      var visible = quickFilterRows(filterRows(rows, applied.conditions, applied.logic), quick.input.value);
+      var trigger = iconButton("filter", "Filter columns", applied.conditions.length ? "is-active" : "");
       trigger.setAttribute("aria-haspopup", "dialog");
-      setFilterTriggerState(trigger, conditions.length > 0, "Status");
+      setFilterTriggerState(trigger, applied.conditions.length > 0, "columns");
       listen(cleanups, trigger, "click", function () {
-        var content = node("div", "dgd-filter-popover");
-        var compound = selectField("Combine", [["and", "AND"], ["or", "OR"]], logic);
-        var column = selectField("Column", [["status", "Status"], ["count", "Count"], ["active", "Active"], ["updated", "Updated"]], "status");
-        var operator = selectField("Operator", [
-          ["contains", "Contains"], ["equals", "Equals"], ["not-equals", "Not equals"],
-          ["starts", "Starts with"], ["ends", "Ends with"], ["gt", "Greater than"],
-          ["lt", "Less than"], ["before", "Before"], ["after", "After"],
-          ["is-true", "Is true"], ["is-false", "Is false"], ["is-empty", "Is empty"]
-        ], "contains");
-        var value = field("Value", "");
-        value.input.placeholder = "Ready, 12, or 2026-12-20";
-        var add = button("Replace with condition", "is-primary");
-        var clear = button("Clear all");
-        var actions = node("div", "dgd-popover-actions");
-        actions.append(clear, add);
-        content.append(node("div", "dgd-popover-title", "Compound filters"), compound.wrap, column.wrap, operator.wrap, value.wrap, actions);
-        var close;
-        clear.addEventListener("click", function () {
-          conditions = [];
-          logic = compound.control.value;
-          close(true);
+        openTypedFilterPopover(trigger, applied, function (next) {
+          applied = next;
           render();
-          say("All filters cleared.");
-        });
-        add.addEventListener("click", function () {
-          var secondary = conditions.length ? { column: column.control.value, operator: operator.control.value, value: value.input.value } : null;
-          if (secondary) conditions = conditions.concat(secondary);
-          else conditions = [{ column: column.control.value, operator: operator.control.value, value: value.input.value }];
-          logic = compound.control.value;
-          close(true);
-          render();
-          say(conditions.length + " conditions joined with " + logic.toUpperCase() + "; " + filterRows(rows, conditions, logic).length + " rows.");
-        });
-        close = openPopover(trigger, content, cleanups, { className: "dgd-filter-layer" });
+          say(applied.conditions.length + " typed conditions applied with " + applied.logic.toUpperCase() + ".");
+        }, cleanups, say);
       });
-      result.replaceChildren(table(["Name", headerLabel("Status", trigger), "Count", "Active", "Updated"], visible.map(function (row) {
+      var floating = node("div", "dgd-floating-filters");
+      ["name", "status", "count", "active", "updated"].forEach(function (column) {
+        var current = applied.conditions.find(function (condition) { return condition.column === column; });
+        var input = node("input", "dgd-input");
+        input.value = current ? current.value : "";
+        input.placeholder = column;
+        input.setAttribute("aria-label", "Floating " + column + " filter; Enter to apply");
+        listen(cleanups, input, "keydown", function (event) {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          applied.conditions = applied.conditions.filter(function (condition) { return condition.column !== column; });
+          if (input.value) applied.conditions.push({ column: column, operator: "contains", value: input.value, value2: "" });
+          applied.conditions = applied.conditions.slice(0, 2);
+          render();
+          say("Floating " + column + " filter applied.");
+        });
+        floating.appendChild(input);
+      });
+      result.replaceChildren(floating, table(["Name", headerLabel("Status", trigger), "Count", "Active", "Updated"], visible.map(function (row) {
         return [row.name, row.status, row.count, row.active ? "Yes" : "No", row.updated];
       })));
-      summary.textContent = conditions.length
-        ? conditions.map(function (item) { return item.column + " " + item.operator + " " + item.value; }).join(" " + logic.toUpperCase() + " ")
+      summary.textContent = applied.conditions.length
+        ? applied.conditions.map(function (item) { return item.column + " " + item.operator + " " + item.value; }).join(" " + applied.logic.toUpperCase() + " ")
         : "No active filters";
       say(summary.textContent + "; " + visible.length + " rows.");
     };
     controls(stage, [summary, button("Reset demo", "", function () {
-      conditions = [{ column: "status", operator: "equals", value: "Ready" }];
-      logic = "and";
+      applied = { logic: "and", conditions: [{ column: "status", operator: "equals", value: "Ready", value2: "" }] };
+      quick.input.value = "";
       render();
       say("Compound filter reset.");
-    })]);
+    }), quick.wrap]);
     stage.appendChild(result);
+    listen(cleanups, quick.input, "input", render);
     render();
   }
 
@@ -1116,7 +1267,18 @@
       return function (anchor) {
         var content = node("div", "dgd-cell-editor");
         var editor = field(label, String(record[key]));
-        if (options.type) editor.input.type = options.type;
+        if (options.choices) {
+          var select = node("select", "dgd-select");
+          select.setAttribute("aria-label", label);
+          options.choices.forEach(function (choice) {
+            var option = node("option", "", choice);
+            option.value = choice;
+            option.selected = String(record[key]) === choice;
+            select.appendChild(option);
+          });
+          editor.wrap.replaceChild(select, editor.input);
+          editor.input = select;
+        } else if (options.type) editor.input.type = options.type;
         if (options.min !== undefined) editor.input.min = String(options.min);
         var error = node("span", "dgd-error");
         var cancel = button("Cancel", "", function () { close(true); say("Edit cancelled."); });
@@ -1143,6 +1305,16 @@
         save.addEventListener("click", commit);
         editor.input.addEventListener("keydown", function (event) {
           if (event.key === "Enter") commit();
+          if (event.key === "Tab") {
+            event.preventDefault();
+            commit();
+            window.requestAnimationFrame(function () {
+              var all = Array.prototype.slice.call(result.querySelectorAll("[data-dgd-editor]"));
+              var current = all.indexOf(anchor);
+              var next = all[(current + (event.shiftKey ? -1 : 1) + all.length) % all.length];
+              if (next) next.click();
+            });
+          }
           if (event.key === "Escape") { event.stopPropagation(); close(true); }
         });
         close = openPopover(anchor, content, cleanups, { className: "dgd-editor-layer" });
@@ -1152,7 +1324,7 @@
       ["name", "Name", { parse: function (value) { return value.trim() || null; }, message: "Name cannot be empty." }],
       ["count", "Whole number", { type: "number", min: 0, parse: function (value) { return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : null; }, message: "Enter a whole non-negative integer." }],
       ["score", "Decimal", { type: "number", min: 0, parse: function (value) { return value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null; }, message: "Enter a non-negative number." }],
-      ["active", "Boolean", { parse: function (value) { var text = value.toLowerCase(); return text === "true" || text === "false" ? text === "true" : null; }, message: "Enter true or false." }],
+      ["active", "Boolean", { choices: ["true", "false"], parse: function (value) { var text = value.toLowerCase(); return text === "true" || text === "false" ? text === "true" : null; }, message: "Choose true or false." }],
       ["updated", "Date", { type: "date", parse: function (value) { return /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) ? value : null; }, message: "Enter a valid ISO date." }]
     ];
     function render() {
@@ -1539,7 +1711,7 @@
           tr.tabIndex = 0;
           registerEvent(tr, "contextmenu", function (event) {
             event.preventDefault();
-            menuAt(tr, ["Select", "Deselect", "Edit", "Duplicate status", "Pin left", "Clear pin"], function (item) {
+            menuAt(tr, ["Select", "Deselect", "Edit", "Cut row", "Copy row", "Paste row", "Export row → CSV", "Pin left", "Clear pin"], function (item) {
               if (item === "Select" || item === "Deselect") {
                 selected = item === "Select" ? values[0] : "";
                 render();
@@ -1549,8 +1721,25 @@
               } else if (item === "Clear pin") {
                 pinned = false;
                 render();
-              } else if (item === "Duplicate status") {
-                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(values[1]);
+              } else if (item === "Copy row" || item === "Cut row" || item === "Export row → CSV") {
+                var csv = values.map(csvValue).join(",");
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                  navigator.clipboard.writeText(csv).then(function () { say((item.indexOf("CSV") >= 0 ? "CSV export" : item) + " copied for " + values[0] + "."); });
+                } else say("Clipboard export unavailable in this browser context.");
+                if (item === "Cut row") {
+                  localRows = localRows.filter(function (candidate) { return candidate.name !== values[0]; });
+                  render();
+                }
+              } else if (item === "Paste row") {
+                if (navigator.clipboard && navigator.clipboard.readText) {
+                  navigator.clipboard.readText().then(function (text) {
+                    var parts = text.split(",");
+                    var next = Object.assign({}, localRows[0], { id: "paste-" + Date.now(), name: parts[0] || "Pasted row", status: parts[1] || "Ready" });
+                    localRows.push(next);
+                    render();
+                    say("Pasted clipboard row " + next.name + ".");
+                  }, function () { say("Clipboard read permission was not granted."); });
+                } else say("Clipboard paste is unavailable in this browser context.");
               } else if (item === "Edit") {
                 var content = node("div", "dgd-cell-editor");
                 var editor = field("Name", values[0]);
@@ -1604,15 +1793,75 @@
       { key: "status", label: "Status", width: 0, pin: "" },
       { key: "count", label: "Count", width: 0, pin: "" }
     ];
+    var defaults = columns.map(function (column) { return column.key; });
+    function chooser(anchor) {
+      var content = node("div", "dgd-column-chooser");
+      content.appendChild(node("div", "dgd-popover-title", "Choose columns"));
+      var search = field("Search", "");
+      var list = node("div", "dgd-column-list");
+      function draw() {
+        list.replaceChildren();
+        var visibleColumns = columns.filter(function (column) { return column.label.toLowerCase().indexOf(search.input.value.toLowerCase()) >= 0; });
+        visibleColumns.forEach(function (column) {
+          var label = node("label", "dgd-column-choice");
+          var check = node("input", "dgd-check");
+          check.type = "checkbox";
+          check.checked = !column.hidden;
+          check.setAttribute("aria-label", "Show " + column.label);
+          listen(cleanups, check, "change", function () { column.hidden = !check.checked; render(); });
+          var up = button("↑", "", function () {
+            var index = columns.indexOf(column);
+            columns.splice(index, 1);
+            columns.splice(Math.max(0, index - 1), 0, column);
+            draw(); render();
+          });
+          var down = button("↓", "", function () {
+            var index = columns.indexOf(column);
+            columns.splice(index, 1);
+            columns.splice(Math.min(columns.length - 1, index + 1), 0, column);
+            draw(); render();
+          });
+          up.setAttribute("aria-label", "Move " + column.label + " left");
+          down.setAttribute("aria-label", "Move " + column.label + " right");
+          label.append(check, node("span", "", column.label), up, down);
+          list.appendChild(label);
+        });
+      }
+      search.input.addEventListener("input", draw);
+      var all = button("Select all", "", function () { columns.forEach(function (column) { column.hidden = false; }); draw(); render(); });
+      var reset = button("Reset", "", function () {
+        columns.sort(function (left, right) { return defaults.indexOf(left.key) - defaults.indexOf(right.key); });
+        columns.forEach(function (column) { column.hidden = false; column.pin = ""; column.width = 0; });
+        draw(); render(); say("Column chooser reset to defaults.");
+      });
+      var done = button("Done", "is-primary", function () { close(true); say("Column visibility and order saved."); });
+      var close;
+      content.append(search.wrap, list, node("div", "dgd-popover-actions", ""));
+      content.lastChild.append(all, reset, done);
+      draw();
+      close = openPopover(anchor, content, cleanups, { className: "dgd-chooser-layer" });
+    }
     var render = function () {
       var headers = columns.filter(function (column) { return !column.hidden; }).map(function (column) {
         var open = iconButton("more", "Open " + column.label + " column menu");
         open.setAttribute("aria-haspopup", "menu");
         listen(cleanups, open, "click", function () {
-        menuAt(open, ["Pin left", "Pin right", "Unpin", "Move left", "Move right", "Auto-size", "Hide", "Reset column"], function (item) {
-          if (item === "Pin left") column.pin = "is-pin-left";
-          if (item === "Pin right") column.pin = "is-pin-right";
-          if (item === "Unpin") column.pin = "";
+        menuAt(open, ["Sort ascending", "Sort descending", "Clear sort", "Pin →", "Move left", "Move right", "Auto-size", "Choose columns…", "Hide", "Reset column"], function (item) {
+          if (item.indexOf("Sort") === 0 || item === "Clear sort") {
+            action.textContent = item + ": " + column.label;
+            render();
+            say(item + " emitted for " + column.label + ".");
+            return;
+          }
+          if (item === "Pin →") {
+            menuAt(open, ["Pin left", "Pin right", "Unpin"], function (pin) {
+              column.pin = pin === "Pin left" ? "is-pin-left" : pin === "Pin right" ? "is-pin-right" : "";
+              action.textContent = pin + ": " + column.label;
+              render();
+              say(action.textContent + ".");
+            }, cleanups);
+            return;
+          }
           if (item === "Move left" || item === "Move right") {
             var index = columns.indexOf(column);
             var next = Math.max(0, Math.min(columns.length - 1, index + (item === "Move left" ? -1 : 1)));
@@ -1620,6 +1869,7 @@
             columns.splice(next, 0, column);
           }
           if (item === "Auto-size") column.width = Math.max(120, column.label.length * 12);
+          if (item === "Choose columns…") { chooser(open); return; }
           if (item === "Hide") column.hidden = true;
           if (item === "Reset column") { column.width = 0; column.pin = ""; column.hidden = false; }
           action.textContent = item + ": " + column.label;
@@ -1648,7 +1898,7 @@
       });
       result.replaceChildren(grid);
     };
-    controls(stage, [action, button("Show all columns", "", function () {
+    controls(stage, [action, button("Choose columns", "", function (event) { chooser(event.currentTarget); }), button("Show all columns", "", function () {
       columns.forEach(function (column) { column.hidden = false; });
       render(); say("All columns restored.");
     })]);
@@ -1659,6 +1909,7 @@
   function bindToolbar(card, stage, say, cleanups) {
     var localRows = rows.map(function (row) { return Object.assign({}, row); });
     var state = { selected: new Set(), filter: "All", sort: "none", order: ["Name", "Status", "Count"] };
+    var panel = "filters";
     var saved = "";
     var status = node("span", "dgd-count", "No rows selected");
     var output = node("textarea", "dgd-output");
@@ -1725,9 +1976,35 @@
         output.value = values.map(function (row) { return row.name + "," + row.status + "," + row.count; }).join("\n");
         say("Exported " + values.length + " " + (state.selected.size ? "selected" : "visible") + " rows.");
       }),
+      button("Filters panel", "", function () { panel = panel === "filters" ? "" : "filters"; renderPanels(); }),
+      button("Columns panel", "", function () { panel = panel === "columns" ? "" : "columns"; renderPanels(); }),
+      button("Data panel", "", function () { panel = panel === "data" ? "" : "data"; renderPanels(); }),
       status
     ]);
     var result = node("div");
+    var panelRoot = node("aside", "dgd-side-panel");
+    function renderPanels() {
+      panelRoot.replaceChildren();
+      panelRoot.hidden = !panel;
+      if (!panel) return;
+      panelRoot.appendChild(node("strong", "dgd-side-title", panel === "filters" ? "Filter panel" : panel === "columns" ? "Column panel" : "Data tools"));
+      if (panel === "filters") {
+        panelRoot.append(node("span", "dgd-hint", "Filter: " + state.filter + " · Sort: " + state.sort),
+          button("Clear filter", "", function () { state.filter = "All"; capture(); renderPanels(); }));
+      } else if (panel === "columns") {
+        state.order.forEach(function (column) {
+          var choice = node("label", "dgd-column-choice");
+          var check = node("input", "dgd-check");
+          check.type = "checkbox";
+          check.checked = true;
+          choice.append(check, node("span", "", column));
+          panelRoot.appendChild(choice);
+        });
+      } else {
+        panelRoot.append(node("span", "dgd-count", localRows.length + " rows · " + state.selected.size + " selected"),
+          button("Refresh data", "", function () { refresh.click(); }));
+      }
+    }
     function render() {
       var visible = localRows.filter(function (row) { return state.filter === "All" || row.status === state.filter; });
       if (state.sort.indexOf("count") === 0) visible = sortRows(visible, [{ column: "count", direction: state.sort === "count-asc" ? "asc" : "desc" }]);
@@ -1744,8 +2021,9 @@
         return [check].concat(state.order.map(function (column) { return values[column]; }));
       })));
     }
-    stage.append(result, output);
+    stage.append(panelRoot, result, output);
     render();
+    renderPanels();
   }
 
   function bindAsync(card, stage, say, cleanups) {
@@ -2447,7 +2725,11 @@
       applyRowTransaction: applyRowTransaction,
       createGridHistory: createGridHistory,
       gridSnapshot: gridSnapshot,
-      restoreGridSnapshot: restoreGridSnapshot
+      restoreGridSnapshot: restoreGridSnapshot,
+      quickFilterRows: quickFilterRows,
+      filterOperators: filterOperators,
+      filterInputKind: filterInputKind,
+      normalizeFilterDraft: normalizeFilterDraft
     }
   };
 }());
