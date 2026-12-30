@@ -10,5 +10,5 @@
     "motion"
   ],
   "bloodFit": "D",
-  "description": "Controlled typed grid with stable multi-sort, filter models, pagination, resize/reorder, range selection, validated editing, formatters, renderers, pins, row virtualization, tree aggregates, lifecycle states, CSV export, keyboard navigation and menus."
+  "description": "Controlled typed grid with search, per-column filters, stable sorting, pagination, selection, basic editing, resize/reorder/visibility, CSV export, and responsive scrolling."
 }

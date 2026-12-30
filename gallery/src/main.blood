@@ -11,9 +11,7 @@ struct State {
     ruler_ticks: u64 = 24
     clicks: u64 = 0
     sheet_open: bool = false
-    grid: serumui.components.DataGridState = serumui.components.DataGridState {
-        expanded: ["platform"]
-    }
+    grid: serumui.components.DataGridState = serumui.components.DataGridState {}
     grid_rows: Vec<serumui.components.DataGridRow> = gallery_grid_rows()
 }
 
@@ -25,7 +23,7 @@ struct State {
 
 fn gallery_grid_columns() -> Vec<serumui.components.DataGridColumn> {
     [
-        serumui.components.DataGridColumn { id: "name", label: "Component", width: 170.0, editable: true, pin: .Left }
+        serumui.components.DataGridColumn { id: "name", label: "Component", width: 170.0, editable: true }
         serumui.components.DataGridColumn { id: "origin", label: "Origin", width: 150.0, editable: true }
         serumui.components.DataGridColumn { id: "fit", label: "Fit", width: 84.0 }
         serumui.components.DataGridColumn { id: "status", label: "Status", width: 108.0 }
@@ -40,12 +38,10 @@ fn gallery_grid_rows() -> Vec<serumui.components.DataGridRow> {
         }
         serumui.components.DataGridRow {
             id: "button"
-            parent_id: "platform"
             cells: [.Text { value: "Button" }, .Text { value: "Native kit" }, .Text { value: "D" }, .Text { value: "Ready" }]
         }
         serumui.components.DataGridRow {
             id: "plain-grid"
-            parent_id: "platform"
             cells: [.Text { value: "PlainGrid" }, .Text { value: "SerumUI" }, .Text { value: "D" }, .Text { value: "Ready" }]
         }
         serumui.components.DataGridRow {
@@ -239,7 +235,7 @@ fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
         .OpenSheet => s.sheet_open = true
         .Reset => s = State {}
         .Grid(action) => {
-            if action is .CommitEdit || action is .CommitEditNext || action is .CommitEditPrevious {
+            if action is .CommitEdit {
                 commit_gallery_grid_edit(mut s.grid_rows, s.grid)
             }
             s.grid = serumui.components.data_grid_apply(

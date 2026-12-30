@@ -1291,13 +1291,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       h += `<div class="nav-group"><div class="nav-title">${cat.label} <span>${items.length}</span></div>`;
       items.forEach((slug) => {
         const c = S.components[slug];
-        if (slug === "data_grid" && window.DATA_GRID_DEMOS) {
-          const links = window.DATA_GRID_DEMOS.navigationSections;
-          h += `<div class="nav-component-row"><button class="nav-item" data-h="#/components/${slug}">${c.title}<span class="tag">${c.fit}</span></button><button type="button" class="nav-disclosure" data-dgd-nav-toggle aria-expanded="false" aria-controls="dgd-nav-sections" aria-label="Expand DataGrid sections"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4 3 3 3-3"/></svg></button></div>`;
-          h += `<div class="nav-subitems" id="dgd-nav-sections" hidden>${links.map((link) => `<button type="button" class="nav-subitem" data-h="#/components/data_grid?section=${link.id}">${esc(link.title)}</button>`).join("")}</div>`;
-        } else {
-          h += `<button class="nav-item" data-h="#/components/${slug}">${c.title}<span class="tag">${c.fit}</span></button>`;
-        }
+        h += `<button class="nav-item" data-h="#/components/${slug}">${c.title}<span class="tag">${c.fit}</span></button>`;
       });
       h += `</div>`;
     });
@@ -1790,69 +1784,54 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
           ["editable", "bool", "false"],
           ["resizable", "bool", "true"],
           ["movable", "bool", "true"],
-          ["pin", "DataGridPin", ".None; use .Left or .Right."],
           ["format", "DataGridFormat", ".Auto; .Plain, .Currency, .Percent, .Boolean."],
-          ["renderer", "DataGridRenderer", ".Text; .Badge, .Progress, .Check."],
-          ["aggregate", "DataGridAggregation", ".None; .Count, .Sum, .Average, .Minimum, .Maximum."],
           ["editor", "DataGridEditor", ".Auto; .Text, .Number, .Boolean, .Date, .Select."],
           ["options", "Vec<str>", "[]; allowed values when editor is .Select."]
         ];
         const rowFields = [
           ["id", "str", "Required stable row identity; IDs must be unique."],
-          ["parent_id", "str", "\"\"; matching parent ID enables tree rendering."],
-          ["selectable", "bool", "true; disabled rows are skipped by SelectPage and range selection."],
+          ["selectable", "bool", "true; disabled rows are skipped by selection actions."],
           ["cells", "Vec<DataGridValue>", "[]; index aligns with the column definition index."]
         ];
         const state = [
-          ["sort_column / sort", "u64 / DataGridSort", "0 / .None; primary sort compatibility state."],
-          ["sorts", "Vec<DataGridSortSpec>", "[]; ordered primary/secondary sort chain."],
+          ["sort_column / sort", "u64 / DataGridSort", "0 / .None; stable single-column sort."],
           ["query", "str", "\"\"; global text query."],
-          ["filters / filter_specs", "Vec<str> / Vec<DataGridFilterSpec>", "Per-column text plus operator model."],
+          ["filters", "Vec<str>", "One contains filter per source column."],
           ["page / page_size", "u64 / u64", "0 / 25; zero size normalizes to 25."],
           ["selected", "Vec<str>", "[]; stable selected row IDs."],
-          ["expanded", "Vec<str>", "[]; stable expanded group IDs."],
-          ["order / widths / pins", "Vec<u64> / Vec<f32> / Vec<DataGridPin>", "Caller-owned layout vectors initialized by data_grid_state."],
+          ["order / widths / hidden", "Vec<u64> / Vec<f32> / Vec<bool>", "Caller-owned source order, width, and visibility."],
           ["focus_row / focus_column", "str / u64", "\"\" / 0; roving grid focus."],
           ["edit_row / edit_column / edit_text / edit_error", "str / u64 / str / str", "Caller-observed edit lifecycle."],
-          ["menu_row / menu_column / menu_open / menu_highlight", "str / u64 / bool / u64", "\"\" / 0 / false / 0; row menu target and highlighted item."],
-          ["column_menu / toolbar_menu", "bool / bool", "false / false."],
-          ["selection / selection_anchor", "DataGridSelection / str", ".Multiple / \"\"; supports .None and .Single."],
-          ["status", "DataGridStatus", ".Ready; .Loading, .Error { message }, .Empty { message }."],
-          ["scroll_y / viewport_height / row_height", "f32 / f32 / f32", "0 / 320 / 36; row virtualization inputs."]
+          ["selection", "DataGridSelection", ".Multiple; also supports .None and .Single."],
+          ["row_height", "f32", "36.0; host-controlled compact density."]
         ];
         const values = [
           ["DataGridValue", "Text / Integer / Number / Boolean / Date / Empty", "Typed stored values; Date accepts YYYY-MM-DD input."],
-          ["DataGridSortSpec", "{ column: u64, direction: DataGridSort }", "direction defaults to .Asc."],
-          ["DataGridFilterSpec", "{ column: u64, op: DataGridFilterOp, text: str }", "op defaults to .Contains."],
-          ["DataGridFilterOp", "Contains / Equals / StartsWith / EndsWith / GreaterThan / LessThan / Before / After / IsTrue / IsFalse", "Numeric and ISO-date comparison operators are typed by value text."],
-          ["DataGridStatus", "Ready / Loading / Error { message } / Empty { message }", "Rendered natively; Retry emits the loading state."],
-          ["DataGridMenuItem", "Edit / Select / PinLeft / PinRight / Unpin / MoveLeft / MoveRight / Export", "Menu reducer payload for row/column actions."]
+          ["DataGridSort", "None / Asc / Desc", "Cycles per source column."],
+          ["DataGridEditor", "Auto / Text / Number / Boolean / Date / Select", "Basic validated editor choice."],
+          ["DataGridFormat", "Auto / Plain / Currency / Percent / Boolean", "Presentation formatting for typed cells."]
         ];
         const actions = [
-          ["Sort / SortMulti", "Cycle the primary sort or add a stable secondary sort."],
-          ["Query", "Replace global search; reset page and scroll."],
-          ["Filter / SetFilter / ClearFilters", "Set compatibility text filters or a typed operator model."],
-          ["Page / PageSize / Scroll", "Update pagination and virtual viewport state."],
-          ["Select / SelectRange / SelectPage", "Mutate single, multiple and range selection by stable row ID."],
+          ["Sort", "Cycle a stable single-column sort."],
+          ["Query / Filter / ClearFilters", "Update global search and per-column contains filters."],
+          ["Page / PageSize", "Update pagination; the reducer clamps the page."],
+          ["Select / SelectPage / ClearSelection", "Mutate stable-ID selection."],
           ["Focus", "Move the roving row/column focus target."],
-          ["Expand", "Toggle a stable parent ID for tree rows."],
           ["Edit / EditText / EditError", "Enter, update and validate the caller-owned edit."],
-          ["CommitEdit / CommitEditNext / CommitEditPrevious / CancelEdit", "Commit or cancel; next/previous also advances focus."],
-          ["Resize / Move / Pin", "Mutate column width, source order and pin side."],
-          ["OpenMenu / OpenColumnMenu / OpenToolbarMenu / CloseMenu / Menu", "Open and dispatch row, column and grid-level menu behavior."],
-          ["Export / SetStatus / Retry", "Signal host export, replace lifecycle status, or enter Loading for retry."]
+          ["CommitEdit / CancelEdit", "Commit or cancel the current draft."],
+          ["Resize / Move", "Mutate column width or source order."],
+          ["ToggleColumn / ShowAllColumns", "Hide one column or restore visibility."],
+          ["Export", "Signal the host to deliver generated CSV."]
         ];
         const helpers = [
           ["DataGridValue.text(cell)", "Return the stable unformatted text representation of one typed value."],
-          ["data_grid_state(columns)", "Initializes order, width, pin, filter and filter-spec vectors."],
-          ["data_grid_apply(state, action, rows, columns)", "Pure reducer for all state actions; clamps pages and normalizes malformed vectors."],
-          ["data_grid_visible_rows / data_grid_page_rows", "Resolve tree/filter/sort state and the current page."],
+          ["data_grid_state(columns)", "Initialize order, width, filter, and visibility vectors."],
+          ["data_grid_apply(state, action, rows, columns)", "Pure reducer for all state actions; initializes missing vectors and clamps pages."],
+          ["data_grid_visible_rows / data_grid_page_rows", "Resolve search, filters, stable sort, and the current page."],
           ["data_grid_formatted_value(cell, format)", "Apply Plain, Currency, Percent or Boolean presentation formatting."],
           ["data_grid_value_from_text(previous, text)", "Parse typed edit input; invalid integer, number, boolean and date values return .None."],
           ["data_grid_edit_value(column, previous, text)", "Applies typed parsing plus editor-specific Select option validation."],
-          ["data_grid_display_value(rows, row, columns, column)", "Resolve a typed cell or tree aggregate display value."],
-          ["data_grid_filtered_display_value(rows, row, columns, state, column)", "Resolve display text using the current filtered row set."],
-          ["data_grid_csv(rows, columns, state)", "Quote visible values, use display text, and neutralize spreadsheet formula prefixes."]
+          ["data_grid_csv(rows, columns, state)", "Quote visible page values and neutralize spreadsheet formula prefixes."]
         ];
         return `
           <section id="dgd-global-reference">${componentReferenceHTML(component, { ids: true })}</section>
@@ -1867,9 +1846,9 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
             ${dataGridTypeTable("Public helpers", helpers)}
           </section>
           <h2 id="data-grid-behavior">Interaction and platform behavior</h2>
-          <p>Arrow keys move row and column focus; Home/End move to row boundaries; Page Up/Page Down move pages; Space selects, Shift+Space or Shift+Arrow extends a range; Enter or F2 begins editing; Enter commits, Escape cancels, and Tab/Shift+Tab commit and advance.</p>
-          <p>Headers expose sortable and filter controls, Shift+Enter adds a sort level, Alt+Down or Shift+F10 opens a column menu, and Escape closes menus. Focus rings, selected-row descriptions, disabled controls and lifecycle status text remain available to the native accessibility layer. Row virtualization renders only the current <span class="mono">VList</span> window; the host must preserve a meaningful viewport and row height.</p>
-          <p>Custom locale formatting, file downloads, clipboard writes, pointer capture, viewport detection and asynchronous request cancellation are host responsibilities. The native API supplies typed values and display text; hosts may use the <span class="mono">.Text</span> variant for presentation-only formatting while retaining a separate domain sort key when locale rules matter.</p>`;
+          <p>Arrow keys move row and column focus, Space toggles selection, Enter begins editing, Enter commits, and Escape cancels. Headers expose sort and filter controls; drag controls adjust width and source order.</p>
+          <p>The table body scrolls horizontally at narrow widths so hidden-overflow containers never make retained columns unreachable. The host may choose a compact <span class="mono">row_height</span> for responsive density.</p>
+          <p>Custom locale formatting, file downloads, clipboard writes, and pointer capture remain host responsibilities. The native API supplies typed values and stable state while the host applies validated edits to source records.</p>`;
       }
 
   function componentHTML(slug) {
@@ -2101,8 +2080,8 @@ ${flatNames().join(" · ")}</pre></div>
     const h = location.hash || "#/";
     if (h === "#/templates" || h === "#/templates/" || h === "#/templates/particle-hero") return { type: "templates" };
     if (h === "#/components" || h === "#/components/" || h === "#/components/featured") return { type: "featured" };
-    let m = h.match(/^#\/components\/([a-z_]+)(?:\?section=([a-z0-9-]+))?$/);
-    if (m && S.components[m[1]]) return { type: "component", slug: m[1], section: m[2] || null };
+    let m = h.match(/^#\/components\/([a-z_]+)$/);
+    if (m && S.components[m[1]]) return { type: "component", slug: m[1] };
     m = h.match(/^#\/docs\/([a-z_]+)$/);
     if (m && S.docs[m[1]]) return { type: "docs", id: m[1] };
     return { type: "home" };
@@ -2146,12 +2125,6 @@ ${flatNames().join(" · ")}</pre></div>
       a.classList.toggle("on", on);
     });
     $("#side").classList.remove("open");
-    $$("#side [data-dgd-nav-toggle]").forEach((button) => {
-      button.setAttribute("aria-expanded", "false");
-      button.setAttribute("aria-label", "Expand DataGrid sections");
-      const sections = document.getElementById(button.getAttribute("aria-controls"));
-      if (sections) sections.hidden = true;
-    });
     bindCopies(view);
 
     if (isHome) {
@@ -2182,9 +2155,6 @@ ${flatNames().join(" · ")}</pre></div>
         $("#copySource").addEventListener("click", (e) => fetch("../" + c.file).then((r) => r.text()).then((t) => toastCopy(e.currentTarget, t)));
       } else {
         bindDemo(route.slug);
-        if (route.section && route.section.startsWith("dgd-")) {
-          setTimeout(() => document.getElementById(route.section)?.scrollIntoView({ behavior: "instant", block: "start" }), 0);
-        }
         const frame = $("#pvFrame");
         const shell = $("#pvShell");
         const stage = $("#pvStage");
@@ -2332,14 +2302,6 @@ ${flatNames().join(" · ")}</pre></div>
     $("#side").innerHTML = navHTML();
     $("#sideFilter").addEventListener("input", (e) => { filter = e.target.value; renderNavOnly(); });
     $("#side").addEventListener("click", (e) => {
-      const disclosure = e.target.closest("[data-dgd-nav-toggle]");
-      if (disclosure) {
-        const expanded = disclosure.getAttribute("aria-expanded") === "true";
-        disclosure.setAttribute("aria-expanded", expanded ? "false" : "true");
-        disclosure.setAttribute("aria-label", expanded ? "Expand DataGrid sections" : "Collapse DataGrid sections");
-        document.getElementById(disclosure.getAttribute("aria-controls")).hidden = expanded;
-        return;
-      }
       const b = e.target.closest("[data-h]");
       if (b) location.hash = b.dataset.h;
     });

@@ -1,0 +1,14 @@
+{
+  "name": "data_table",
+  "namespace": "serumui.components",
+  "category": "data",
+  "files": [
+    "src/components/plain_grid.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "bloodFit": "D",
+  "description": "Compatibility alias for the plain grid with headers, rows and a selection callback over stable keys."
+}

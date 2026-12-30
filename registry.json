@@ -189,6 +189,20 @@
       "description": "Keyboard-first command launcher with query, selectable item list, pick closure and close message."
     },
     {
+      "name": "data_table",
+      "namespace": "serumui.components",
+      "category": "data",
+      "files": [
+        "src/components/plain_grid.blood"
+      ],
+      "requires": [
+        "ui",
+        "motion"
+      ],
+      "bloodFit": "D",
+      "description": "Compatibility alias for the plain grid with headers, rows and a selection callback over stable keys."
+    },
+    {
       "name": "plain_grid",
       "namespace": "serumui.components",
       "category": "data",
@@ -214,7 +228,7 @@
         "motion"
       ],
       "bloodFit": "D",
-      "description": "Controlled typed grid with stable multi-sort, filter models, pagination, resize/reorder, range selection, validated editing, formatters, renderers, pins, row virtualization, tree aggregates, lifecycle states, CSV export, keyboard navigation and menus."
+      "description": "Controlled typed grid with search, per-column filters, stable sorting, pagination, selection, basic editing, resize/reorder/visibility, CSV export, and responsive scrolling."
     },
     {
       "name": "stat_card",

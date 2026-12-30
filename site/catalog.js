@@ -212,18 +212,18 @@ window.SERUM = {
     },
     data_grid: {
       title: "DataGrid", file: "src/components/data_grid.blood", category: "Data", fit: "D",
-      description: "Controlled, typed, virtualized grid with stable multi-sort, filter models, pagination, range selection, validated editing, resize/reorder, pins, tree aggregates, lifecycle states, renderers, CSV export, and accessible menus.",
+      description: "Controlled typed data grid with search, per-column filters, stable sorting, pagination, selection, basic editing, resize/reorder/visibility, CSV export, and responsive scrolling.",
       signature: "pub fn data_grid<Msg>(mut v: ui.View<Msg>, key: str, columns: [DataGridColumn], rows: Vec<DataGridRow>, state: DataGridState, p: serumui.Palette, on_action: |DataGridAction| -> Msg)",
       props: [
         ["v", "ui.View<Msg>", "Mutable borrowed view from the caller"],
         ["key", "str", "Stable component scope key"],
         ["columns", "[DataGridColumn]", "Stable IDs, labels, width and interaction capabilities"],
-        ["rows", "Vec<DataGridRow>", "Typed cells with stable row IDs and optional parent IDs"],
+        ["rows", "Vec<DataGridRow>", "Typed cells with stable row IDs"],
         ["state", "DataGridState", "Caller-owned sort, filter, page, layout, selection and edit state"],
         ["p", "serumui.Palette", "Active SerumUI palette"],
         ["on_action", "|DataGridAction| -> Msg", "Maps each emitted action into the host message type"]
       ],
-      usage: "@derive(Eq) enum Msg { Grid(DataGridAction) }\n\nstruct State {\n    rows: Vec<DataGridRow> = []\n    grid: DataGridState = DataGridState {}\n}\n\nfn grid_columns() -> [DataGridColumn] { [\n    DataGridColumn { id: \"name\", label: \"Record\", editable: true, pin: .Left }\n    DataGridColumn { id: \"score\", label: \"Score\", renderer: .Progress }\n] }\n\nfn draw_grid(state: State, mut v: ui.View<Msg>, p: serumui.Palette) {\n    serumui.components.data_grid(\n        mut v, \"records\", grid_columns(), state.rows, state.grid, p,\n        |action| .Grid(action.clone())\n    )\n}\n\nfn update_grid(mut state: State, move action: DataGridAction) {\n    if action is .CommitEdit || action is .CommitEditNext || action is .CommitEditPrevious {\n        for row in mut state.rows {\n            if row.id == state.grid.edit_row {\n                let column = grid_columns()[state.grid.edit_column]\n                if data_grid_edit_value(column, row.cells[state.grid.edit_column], state.grid.edit_text) is .Some(value) {\n                    row.cells[state.grid.edit_column] = value\n                }\n                break\n            }\n        }\n    }\n    state.grid = data_grid_apply(\n        state.grid, action, state.rows, grid_columns()\n    )\n}"
+      usage: "@derive(Eq) enum Msg { Grid(DataGridAction) }\n\nstruct State {\n    rows: Vec<DataGridRow> = []\n    grid: DataGridState = DataGridState {}\n}\n\nfn grid_columns() -> [DataGridColumn] { [\n    DataGridColumn { id: \"name\", label: \"Record\", editable: true }\n    DataGridColumn { id: \"score\", label: \"Score\", format: .Plain }\n] }\n\nfn draw_grid(state: State, mut v: ui.View<Msg>, p: serumui.Palette) {\n    serumui.components.data_grid(\n        mut v, \"records\", grid_columns(), state.rows, state.grid, p,\n        |action| .Grid(action.clone())\n    )\n}\n\nfn update_grid(mut state: State, move action: DataGridAction) {\n    if action is .CommitEdit {\n        for row in mut state.rows {\n            if row.id == state.grid.edit_row {\n                let column = grid_columns()[state.grid.edit_column]\n                if data_grid_edit_value(column, row.cells[state.grid.edit_column], state.grid.edit_text) is .Some(value) {\n                    row.cells[state.grid.edit_column] = value\n                }\n                break\n            }\n        }\n    }\n    state.grid = data_grid_apply(\n        state.grid, action, state.rows, grid_columns()\n    )\n}"
     },
     stat_card: {
       title: "Stat card", file: "src/components/statcard.blood", category: "Data", fit: "D",
