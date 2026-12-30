@@ -944,6 +944,15 @@ body.is-component .dgd-example-frame .preview-stage {
   }
 }
 
+@container dgd-preview (min-width: 481px) and (max-width: 680px) {
+  .dgd-table {
+    min-width: 100% !important;
+  }
+  .dgd-table th[data-dgd-column] {
+    min-width: 0 !important;
+  }
+}
+
 @container dgd-preview (min-width: 561px) and (max-width: 680px) {
   .dgd-flagship-tools {
     align-items: stretch;
