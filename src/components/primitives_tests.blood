@@ -72,6 +72,8 @@ test "confirm button arms then confirms" {
     let id = ui.key("del")
     w.input_with(mut s, .Activate { id: id }, confirm_draw, confirm_on)
     assert s.stage == 1
+    w.invalidate()
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, confirm_draw)
     w.input_with(mut s, .Activate { id: id }, confirm_draw, confirm_on)
     assert s.stage == 2
 }
