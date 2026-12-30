@@ -1032,13 +1032,6 @@ body.is-component .dgd-example-frame .preview-stage {
 }
 
 @container dgd-preview (max-width: 560px) {
-  .dgd-flagship-grid .dgd-select-col,
-  .dgd-flagship-grid .dgd-row-number,
-  .dgd-flagship-grid .is-pin-left,
-  .dgd-flagship-grid .is-pin-right {
-    position: static !important;
-    box-shadow: none !important;
-  }
   .dgd-flagship-tools-left,
   .dgd-flagship-tools-right {
     width: 100%;

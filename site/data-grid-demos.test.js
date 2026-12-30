@@ -189,6 +189,23 @@ test("validates basic typed edits", () => {
   assert.equal(demos.behavior.parseEdit(true, "yes"), null);
 });
 
+test("renders pinned columns at their physical edges without changing source order", () => {
+  const state = {
+    order: ["name", "status", "count", "score", "team"],
+    hidden: new Set(["score"]),
+    pins: { team: "left", count: "right" }
+  };
+
+  assert.deepEqual([...demos.behavior.visibleColumnIds(state)], [
+    "team", "name", "status", "count"
+  ]);
+  assert.deepEqual([...state.order], ["name", "status", "count", "score", "team"]);
+  assert.doesNotMatch(
+    styles.slice(styles.indexOf("@container dgd-preview (max-width: 560px)")),
+    /\.is-pin-(?:left|right)\s*\{[\s\S]*position: static !important/
+  );
+});
+
 test("keeps responsive and reduced-motion showcase behavior", () => {
   assert.match(styles, /container-name: dgd-preview/);
   assert.match(styles, /@container dgd-preview \(max-width: 560px\)/);

@@ -745,7 +745,15 @@
   }
 
   function visibleColumnIds(state) {
-    return state.order.filter(function (id) { return !state.hidden.has(id); });
+    var visible = state.order.filter(function (id) { return !state.hidden.has(id); });
+    var pins = ["left", "", "right"];
+    var byPin = [];
+    pins.forEach(function (pin) {
+      visible.forEach(function (id) {
+        if ((state.pins[id] || "") === pin) byPin.push(id);
+      });
+    });
+    return byPin;
   }
 
   function applyColumnWidths(table, state) {
@@ -788,7 +796,7 @@
 
   function applyPinnedOffsets(table, state) {
     var left = 36;
-    state.order.filter(function (id) { return !state.hidden.has(id); }).forEach(function (id) {
+    visibleColumnIds(state).forEach(function (id) {
       if (state.pins[id] !== "left") return;
       var head = table.querySelector('th[data-dgd-column="' + id + '"]');
       if (!head) return;
@@ -798,7 +806,7 @@
       left += head.getBoundingClientRect().width;
     });
     var right = 0;
-    state.order.filter(function (id) { return !state.hidden.has(id); }).slice().reverse().forEach(function (id) {
+    visibleColumnIds(state).slice().reverse().forEach(function (id) {
       if (state.pins[id] !== "right") return;
       var head = table.querySelector('th[data-dgd-column="' + id + '"]');
       if (!head) return;
@@ -1115,7 +1123,7 @@
       }));
     }
     toolbarRight.appendChild(button("Export CSV", "dgd-button", function () {
-      var names = state.order.filter(function (id) { return !state.hidden.has(id); });
+      var names = visibleColumnIds(state);
       var lines = [names.map(function (id) {
         return csvValue(columns.filter(function (column) { return column.id === id; })[0].label);
       }).join(",")];
@@ -1145,7 +1153,7 @@
     var selectCol = document.createElement("col");
     selectCol.style.width = "36px";
     colgroup.appendChild(selectCol);
-    state.order.forEach(function (id) {
+    visibleColumnIds(state).forEach(function (id) {
       if (state.hidden.has(id)) return;
       var definition = columns.filter(function (column) { return column.id === id; })[0];
       var width = state.widths[id] || definition.width;
@@ -1172,7 +1180,7 @@
     selectHead.appendChild(selectPage);
     header.appendChild(selectHead);
 
-    state.order.forEach(function (id, orderIndex) {
+    visibleColumnIds(state).forEach(function (id) {
       if (state.hidden.has(id)) return;
       var column = columns.filter(function (item) { return item.id === id; })[0];
       var th = node("th");
@@ -1196,7 +1204,7 @@
       });
       head.appendChild(sortButton);
       var menuButton = button("···", "dgd-icon-button", function () {
-        openColumnMenu(menuButton, state, id, orderIndex, full, function () {
+        openColumnMenu(menuButton, state, id, state.order.indexOf(id), full, function () {
           renderGrid(stage, state, mode, say);
         }, say);
       });
@@ -1366,7 +1374,7 @@
       checkCell.appendChild(rowResize);
       tr.setAttribute("data-dgd-row", row.id);
       tr.appendChild(checkCell);
-      state.order.forEach(function (id) {
+      visibleColumnIds(state).forEach(function (id) {
         if (state.hidden.has(id)) return;
         var column = columns.filter(function (item) { return item.id === id; })[0];
         var td = node("td");
@@ -1585,7 +1593,8 @@
       normalizeFilterDraft: normalizeFilterDraft,
       filterAppliedMessage: filterAppliedMessage,
       sortRows: sortRows,
-      parseEdit: parseEdit
+      parseEdit: parseEdit,
+      visibleColumnIds: visibleColumnIds
     }
   };
 }());
