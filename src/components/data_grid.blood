@@ -542,6 +542,19 @@ pub fn data_grid_edit_value(
     data_grid_value_from_text(previous, text)
 }
 
+priv fn grid_effective_editor(
+    column: DataGridColumn,
+    value: DataGridValue,
+) -> DataGridEditor {
+    if !(column.editor is .Auto) { return column.editor }
+    match value {
+        .Integer { .. } | .Number { .. } => .Number
+        .Boolean { .. } => .Boolean
+        .Date { .. } => .Date
+        .Text { .. } | .Empty => .Text
+    }
+}
+
 priv fn grid_iso_date_is_valid(text: str) -> bool {
     if text.len() != 10u64 || text.byte(4u64) != 45u8 || text.byte(7u64) != 45u8 {
         return false
@@ -1836,13 +1849,64 @@ priv fn grid_draw_row<Msg>(
                     }
                 }
                 if state.edit_row == row.id && state.edit_column == column {
-                    v.field(
-                        "editor",
-                        "Edit ${def.label}",
-                        state.edit_text,
-                        ui.FieldSpec { w: .Fill, h: .Fixed { pt: 28.0 }, style: edit_sid },
-                        |move text| on_action(.EditText { text }),
-                    )
+                    let editor = grid_effective_editor(def, grid_value_at(row, column))
+                    if editor is .Select {
+                        v.row("editor-options", ui.Box {
+                            w: .Fill
+                            h: .Fixed { pt: 28.0 }
+                            gap: 2.0
+                        }) { mut v =>
+                            for option in def.options {
+                                v.button_box(
+                                    "option-${option}",
+                                    option,
+                                    .Fill,
+                                    .Fill,
+                                    if state.edit_text == option {
+                                        check_sid
+                                    } else {
+                                        edit_sid
+                                    },
+                                    on_action(.EditText { text: option.clone() }),
+                                )
+                            }
+                        }
+                    } else if editor is .Boolean {
+                        v.row("editor-options", ui.Box {
+                            w: .Fill
+                            h: .Fixed { pt: 28.0 }
+                            gap: 4.0
+                        }) { mut v =>
+                            v.button_box(
+                                "true",
+                                "True",
+                                .Fill,
+                                .Fill,
+                                if state.edit_text == "true" { check_sid } else { edit_sid },
+                                on_action(.EditText { text: "true" }),
+                            )
+                            v.button_box(
+                                "false",
+                                "False",
+                                .Fill,
+                                .Fill,
+                                if state.edit_text == "false" { check_sid } else { edit_sid },
+                                on_action(.EditText { text: "false" }),
+                            )
+                        }
+                    } else {
+                        v.field(
+                            "editor",
+                            match editor {
+                                .Number => "Edit numeric ${def.label}"
+                                .Date => "Edit ISO date ${def.label}"
+                                _ => "Edit ${def.label}"
+                            },
+                            state.edit_text,
+                            ui.FieldSpec { w: .Fill, h: .Fixed { pt: 28.0 }, style: edit_sid },
+                            |move text| on_action(.EditText { text }),
+                        )
+                    }
                     let commit = data_grid_edit_value(
                         def,
                         grid_value_at(row, column),

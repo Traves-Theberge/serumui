@@ -8,6 +8,9 @@ priv fn grid_test_columns() -> Vec<DataGridColumn> {
             label: "Status"
             width: 120.0
             filter_kind: .Set
+            editable: true
+            editor: .Select
+            options: ["Open", "Ready", "Blocked"]
         }
         DataGridColumn {
             id: "score"
@@ -500,4 +503,35 @@ test "data grid renders typed filter and column chooser panels" {
     assert !state.grid.hidden[1u64]
     scene.input_with(mut state, .Activate { id: close }, grid_test_draw, grid_test_on)
     assert state.grid.panel is .None
+}
+
+test "data grid renders select values as native editor choices" {
+    let rows = grid_test_rows()
+    let columns = grid_test_columns()
+    let state = GridTestState { grid: data_grid_state(columns) }
+    state.grid.expanded.push("group")
+    state.grid = data_grid_apply(
+        state.grid,
+        .Edit { row_id: "beta", column: 1u64 },
+        rows,
+        columns,
+    )
+    let scene = ui.Scene.open<GridTestMsg>(130, 900.0, 520.0)
+    scene.prefer(.Instant)
+    let shell = ui.FakeShell {}
+    let _ = scene.step_with(state, mut shell, ui.OutlineText {}, grid_test_draw)
+
+    let ready = ui.key("grid")
+        .child("content")
+        .child("body")
+        .child("rows")
+        .index(1u64)
+        .child("row-group")
+        .index(1u64)
+        .child("editor-options")
+        .child("option-Ready")
+    scene.input_with(mut state, .Activate { id: ready }, grid_test_draw, grid_test_on)
+    assert state.grid.edit_text == "Ready"
+    assert data_grid_edit_value(columns[1u64], rows[1u64].cells[1u64], state.grid.edit_text)
+        is .Some(.Text { value: "Ready" })
 }
