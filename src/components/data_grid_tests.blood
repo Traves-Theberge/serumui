@@ -3,8 +3,18 @@ namespace serumui.components
 priv fn grid_test_columns() -> Vec<DataGridColumn> {
     [
         DataGridColumn { id: "name", label: "Name", width: 160.0, editable: true, pin: .Left }
-        DataGridColumn { id: "status", label: "Status", width: 120.0 }
-        DataGridColumn { id: "score", label: "Score", width: 100.0 }
+        DataGridColumn {
+            id: "status"
+            label: "Status"
+            width: 120.0
+            filter_kind: .Set
+        }
+        DataGridColumn {
+            id: "score"
+            label: "Score"
+            width: 100.0
+            filter_kind: .Number
+        }
     ]
 }
 
@@ -432,4 +442,62 @@ test "data grid applies range and set filters and controls panels and columns" {
     assert state.panel is .Columns
     state = data_grid_apply(state, .ClosePanel, rows, columns)
     assert state.panel is .None
+}
+
+test "data grid renders typed filter and column chooser panels" {
+    let state = GridTestState { grid: data_grid_state(grid_test_columns()) }
+    let scene = ui.Scene.open<GridTestMsg>(129, 900.0, 520.0)
+    scene.prefer(.Instant)
+    let shell = ui.FakeShell {}
+    let _ = scene.step_with(state, mut shell, ui.OutlineText {}, grid_test_draw)
+
+    let open_filters = ui.key("grid")
+        .child("content")
+        .child("toolbar")
+        .child("filters-panel")
+    scene.input_with(mut state, .Activate { id: open_filters }, grid_test_draw, grid_test_on)
+    assert state.grid.panel is .Filters
+    let _ = scene.step_with(state, mut shell, ui.OutlineText {}, grid_test_draw)
+
+    let range = ui.key("grid")
+        .child("panel-position")
+        .child("controls-panel")
+        .child("filter-sections")
+        .index(2u64)
+        .child("range")
+    scene.input_with(mut state, .Activate { id: range }, grid_test_draw, grid_test_on)
+    assert state.grid.filter_specs[2u64].op is .InRange
+
+    let close = ui.key("grid")
+        .child("panel-position")
+        .child("controls-panel")
+        .child("panel-title")
+        .child("panel-close")
+    scene.input_with(mut state, .Activate { id: close }, grid_test_draw, grid_test_on)
+    assert state.grid.panel is .None
+    let _ = scene.step_with(state, mut shell, ui.OutlineText {}, grid_test_draw)
+
+    let open_columns = ui.key("grid")
+        .child("content")
+        .child("toolbar")
+        .child("columns-panel")
+    scene.input_with(mut state, .Activate { id: open_columns }, grid_test_draw, grid_test_on)
+    assert state.grid.panel is .Columns
+    let _ = scene.step_with(state, mut shell, ui.OutlineText {}, grid_test_draw)
+    let hide_status = ui.key("grid")
+        .child("panel-position")
+        .child("controls-panel")
+        .index(1u64)
+        .child("visibility")
+    scene.input_with(mut state, .Activate { id: hide_status }, grid_test_draw, grid_test_on)
+    assert state.grid.hidden[1u64]
+    let show_all = ui.key("grid")
+        .child("panel-position")
+        .child("controls-panel")
+        .child("chooser-actions")
+        .child("show-all")
+    scene.input_with(mut state, .Activate { id: show_all }, grid_test_draw, grid_test_on)
+    assert !state.grid.hidden[1u64]
+    scene.input_with(mut state, .Activate { id: close }, grid_test_draw, grid_test_on)
+    assert state.grid.panel is .None
 }

@@ -295,6 +295,13 @@ priv fn grid_column_filter(state: DataGridState, at: u64) -> str {
     if at < state.filters.len() { state.filters[at].clone() } else { "" }
 }
 
+priv fn grid_column_filter_spec(state: DataGridState, column: u64) -> DataGridFilterSpec {
+    for spec in state.filter_specs {
+        if spec.column == column { return spec.clone() }
+    }
+    DataGridFilterSpec { column }
+}
+
 priv fn contains_string(items: Vec<str>, wanted: str) -> bool {
     for item in items {
         if item == wanted { return true }
@@ -910,10 +917,19 @@ pub fn data_grid_apply(
                 next.filters[column] = text.clone()
                 for spec in mut next.filter_specs {
                     if spec.column == column {
-                        spec.op = .Contains
                         spec.text = text.clone()
                         spec.text_to = ""
                         spec.values.clear()
+                        spec.op = match columns[column].filter_kind {
+                            .Text => .Contains
+                            .Number => .Equals
+                            .Date => .Equals
+                            .Set => .InSet
+                            .Boolean => if text == "true" { .IsTrue } else { .Equals }
+                        }
+                        if columns[column].filter_kind is .Set && !text.is_empty() {
+                            spec.values.push(text.clone())
+                        }
                         break
                     }
                 }
@@ -1964,6 +1980,325 @@ priv fn grid_button<Msg>(
     if !enabled { v.describe(ui.DISABLED, "") }
 }
 
+priv fn grid_primary_filter_op(
+    kind: DataGridFilterKind,
+    op: DataGridFilterOp,
+) -> DataGridFilterOp {
+    match kind {
+        .Text => if op is .Contains || op is .Equals || op is .NotEquals
+            || op is .StartsWith || op is .EndsWith
+        { op } else { .Contains }
+        .Number => if op is .Equals || op is .NotEquals
+            || op is .GreaterThan || op is .GreaterThanOrEqual
+            || op is .LessThan || op is .LessThanOrEqual
+        { op } else { .Equals }
+        .Date => if op is .Equals || op is .NotEquals || op is .Before || op is .After
+        { op } else { .Equals }
+        .Set => if op is .InSet || op is .NotInSet { op } else { .InSet }
+        .Boolean => if op is .IsTrue || op is .IsFalse { op } else { .IsTrue }
+    }
+}
+
+priv fn grid_filter_values(
+    rows: Vec<DataGridRow>,
+    column: u64,
+) -> Vec<str> {
+    let values: Vec<str> = []
+    for row in rows {
+        if column >= row.cells.len() { continue }
+        let value = grid_value_at(row, column).text()
+        if !value.is_empty() && !contains_string(values, value) { values.push(value) }
+    }
+    values
+}
+
+priv fn grid_draw_filter_panel<Msg>(
+    mut v: ui.View<Msg>,
+    rows: Vec<DataGridRow>,
+    columns: [DataGridColumn],
+    state: DataGridState,
+    p: serumui.Palette,
+    on_action: |DataGridAction| -> Msg,
+) {
+    let field_sid = v.style(ui.Style {
+        bg: .Some(p.sunken)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 6.0
+        color: .Some(p.text)
+        font: ui.Font.sized(11.0, ui.FACE_REGULAR)
+        pad: ui.Insets.xy(8.0, 5.0)
+    })
+    let section_sid = v.style(ui.Style {
+        bg: .Some(p.surface)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 7.0
+        pad: ui.Insets.all(8.0)
+    })
+    let label_sid = v.style(ui.Style {
+        color: .Some(p.text)
+        font: ui.Font.sized(11.0, ui.FACE_SEMIBOLD)
+    })
+    v.text("filter-panel-copy", "Type-aware filters update the controlled model immediately.", label_sid)
+    v.col("filter-sections", ui.Box { w: .Fill, h: .Hug, gap: 8.0 }) { mut v =>
+        for column in state.order {
+            if column >= columns.len() || !columns[column].filterable { continue }
+            let def = columns[column]
+            let spec = grid_column_filter_spec(state, column)
+            v.col_ix(column, ui.Box {
+                w: .Fill
+                h: .Hug
+                gap: 6.0
+                align: .Start
+                style: section_sid
+            }) { mut v =>
+                v.text("label", def.label, label_sid)
+                match def.filter_kind {
+                    .Text => {
+                        let op = grid_primary_filter_op(.Text, spec.op)
+                        v.field(
+                            "value",
+                            "Filter ${def.label}",
+                            spec.text.clone(),
+                            ui.FieldSpec { w: .Fill, h: .Fixed { pt: 28.0 }, style: field_sid },
+                            |move text| on_action(.SetFilter { column, op, text }),
+                        )
+                        v.row("operators", ui.Box { w: .Fill, h: .Hug, gap: 4.0 }) { mut v =>
+                            grid_button(mut v, "contains", "Contains", true, p,
+                                on_action(.SetFilter { column, op: .Contains, text: spec.text.clone() }))
+                            grid_button(mut v, "equals", "Equals", true, p,
+                                on_action(.SetFilter { column, op: .Equals, text: spec.text.clone() }))
+                            grid_button(mut v, "not-equals", "Not", true, p,
+                                on_action(.SetFilter { column, op: .NotEquals, text: spec.text.clone() }))
+                            grid_button(mut v, "starts", "Starts", true, p,
+                                on_action(.SetFilter { column, op: .StartsWith, text: spec.text.clone() }))
+                        }
+                    }
+                    .Number => {
+                        let op = grid_primary_filter_op(.Number, spec.op)
+                        v.row("range-fields", ui.Box { w: .Fill, h: .Hug, gap: 6.0 }) { mut v =>
+                            v.field(
+                                "from",
+                                "Minimum ${def.label}",
+                                spec.text.clone(),
+                                ui.FieldSpec { w: .Fill, h: .Fixed { pt: 28.0 }, style: field_sid },
+                                |move text| on_action(.SetFilter { column, op, text }),
+                            )
+                            v.field(
+                                "to",
+                                "Maximum ${def.label}",
+                                spec.text_to.clone(),
+                                ui.FieldSpec { w: .Fill, h: .Fixed { pt: 28.0 }, style: field_sid },
+                                |move text| on_action(.SetRangeFilter {
+                                    column
+                                    op: .InRange
+                                    from: spec.text.clone()
+                                    to: text
+                                }),
+                            )
+                        }
+                        v.row("operators", ui.Box { w: .Fill, h: .Hug, gap: 4.0 }) { mut v =>
+                            grid_button(mut v, "gt", ">", true, p,
+                                on_action(.SetFilter { column, op: .GreaterThan, text: spec.text.clone() }))
+                            grid_button(mut v, "gte", ">=", true, p,
+                                on_action(.SetFilter { column, op: .GreaterThanOrEqual, text: spec.text.clone() }))
+                            grid_button(mut v, "lt", "<", true, p,
+                                on_action(.SetFilter { column, op: .LessThan, text: spec.text.clone() }))
+                            grid_button(mut v, "lte", "<=", true, p,
+                                on_action(.SetFilter { column, op: .LessThanOrEqual, text: spec.text.clone() }))
+                        }
+                        grid_button(mut v, "range", "Between", true, p,
+                            on_action(.SetRangeFilter {
+                                column
+                                op: .InRange
+                                from: spec.text.clone()
+                                to: spec.text_to.clone()
+                            }))
+                    }
+                    .Date => {
+                        let op = grid_primary_filter_op(.Date, spec.op)
+                        v.row("range-fields", ui.Box { w: .Fill, h: .Hug, gap: 6.0 }) { mut v =>
+                            v.field(
+                                "from",
+                                "Start ${def.label}",
+                                spec.text.clone(),
+                                ui.FieldSpec { w: .Fill, h: .Fixed { pt: 28.0 }, style: field_sid },
+                                |move text| on_action(.SetFilter { column, op, text }),
+                            )
+                            v.field(
+                                "to",
+                                "End ${def.label}",
+                                spec.text_to.clone(),
+                                ui.FieldSpec { w: .Fill, h: .Fixed { pt: 28.0 }, style: field_sid },
+                                |move text| on_action(.SetRangeFilter {
+                                    column
+                                    op: .InRange
+                                    from: spec.text.clone()
+                                    to: text
+                                }),
+                            )
+                        }
+                        v.row("operators", ui.Box { w: .Fill, h: .Hug, gap: 4.0 }) { mut v =>
+                            grid_button(mut v, "before", "Before", true, p,
+                                on_action(.SetFilter { column, op: .Before, text: spec.text.clone() }))
+                            grid_button(mut v, "after", "After", true, p,
+                                on_action(.SetFilter { column, op: .After, text: spec.text.clone() }))
+                        }
+                        grid_button(mut v, "range", "Between", true, p,
+                            on_action(.SetRangeFilter {
+                                column
+                                op: .InRange
+                                from: spec.text.clone()
+                                to: spec.text_to.clone()
+                            }))
+                    }
+                    .Boolean => {
+                        v.row("operators", ui.Box { w: .Fill, h: .Hug, gap: 4.0 }) { mut v =>
+                            grid_button(mut v, "true", "True", true, p,
+                                on_action(.SetFilter { column, op: .IsTrue, text: "true" }))
+                            grid_button(mut v, "false", "False", true, p,
+                                on_action(.SetFilter { column, op: .IsFalse, text: "false" }))
+                        }
+                    }
+                    .Set => {
+                        v.row("values", ui.Box { w: .Fill, h: .Hug, gap: 4.0 }) { mut v =>
+                            for value in grid_filter_values(rows, column) {
+                                let selected = contains_string(spec.values, value)
+                                let next_values = spec.values.clone()
+                                if selected { remove_string(mut next_values, value) }
+                                else { next_values.push(value.clone()) }
+                                grid_button(mut v, "value-${value}",
+                                    if selected { "✓ ${value}" } else { value },
+                                    true, p,
+                                    on_action(.SetFilterValues {
+                                        column
+                                        values: next_values
+                                        include: !(spec.op is .NotInSet)
+                                    }))
+                            }
+                        }
+                        grid_button(mut v, "exclude", "Exclude selected", spec.values.len() > 0u64, p,
+                            on_action(.SetFilterValues {
+                                column
+                                values: spec.values.clone()
+                                include: false
+                            }))
+                    }
+                }
+                grid_button(mut v, "clear", "Clear ${def.label}", true, p,
+                    on_action(.ClearColumnFilter { column }))
+            }
+        }
+    }
+}
+
+priv fn grid_draw_panel<Msg>(
+    mut v: ui.View<Msg>,
+    rows: Vec<DataGridRow>,
+    columns: [DataGridColumn],
+    state: DataGridState,
+    p: serumui.Palette,
+    on_action: |DataGridAction| -> Msg,
+) {
+    let panel_sid = v.style(ui.Style {
+        bg: .Some(p.raised)
+        border: .Some(p.border)
+        border_w: p.border_w
+        radius: 10.0
+        shadow_blur: 18.0
+        shadow_dy: 8.0
+        shadow_alpha: 0.42
+        pad: ui.Insets.all(12.0)
+        clip_children: true
+        overlay: true
+        blocks_input: true
+    })
+    let title_sid = v.style(ui.Style {
+        color: .Some(p.text)
+        font: ui.Font.sized(13.0, ui.FACE_SEMIBOLD)
+    })
+    let label_sid = v.style(ui.Style {
+        color: .Some(p.text)
+        font: ui.Font.sized(11.0, ui.FACE_REGULAR)
+    })
+    v.row("panel-position", ui.Box.fill()) { mut v =>
+        v.spacer("panel-left", .Fill, .Fill)
+        v.col("controls-panel", ui.Box {
+            w: .Fixed { pt: 340.0 }
+            h: .Fill
+            gap: 10.0
+            style: panel_sid
+        }) { mut v =>
+            v.row("panel-title", ui.Box { w: .Fill, h: .Fixed { pt: 28.0 }, align: .Center }) { mut v =>
+                v.text(
+                    "title",
+                    if state.panel is .Filters { "Filter columns" } else { "Choose columns" },
+                    title_sid,
+                )
+                v.spacer("title-grow", .Fill, .Fill)
+                grid_button(mut v, "panel-close", "Close", true, p, on_action(.ClosePanel))
+            }
+            if state.panel is .Filters {
+                grid_draw_filter_panel(mut v, rows, columns, state, p, on_action)
+            } else if state.panel is .Columns {
+                for i in 0..state.order.len() {
+                    let column = state.order[i]
+                    if column >= columns.len() { continue }
+                    let hidden = grid_column_hidden(state, column)
+                    v.row_ix(column, ui.Box {
+                        w: .Fill
+                        h: .Fixed { pt: 32.0 }
+                        align: .Center
+                        gap: 6.0
+                    }) { mut v =>
+                        v.text("column-label", columns[column].label, label_sid)
+                        v.spacer("column-grow", .Fill, .Fill)
+                        grid_button(
+                            mut v,
+                            "move-left",
+                            "←",
+                            i > 0u64,
+                            p,
+                            on_action(.Move {
+                                column
+                                before: if i == 0u64 { column } else { state.order[i - 1u64] }
+                            }),
+                        )
+                        grid_button(
+                            mut v,
+                            "move-right",
+                            "→",
+                            i + 1u64 < state.order.len(),
+                            p,
+                            on_action(.Move {
+                                column
+                                before: if i + 2u64 < state.order.len() {
+                                    state.order[i + 2u64]
+                                } else {
+                                    state.order.len()
+                                }
+                            }),
+                        )
+                        grid_button(
+                            mut v,
+                            "visibility",
+                            if hidden { "Show" } else { "Hide" },
+                            true,
+                            p,
+                            on_action(.ToggleColumn { column }),
+                        )
+                    }
+                }
+                v.row("chooser-actions", ui.Box { w: .Fill, h: .Fixed { pt: 30.0 }, gap: 6.0 }) { mut v =>
+                    grid_button(mut v, "show-all", "Show all columns", true, p, on_action(.ShowAllColumns))
+                }
+            }
+        }
+    }
+    v.key(ui.KeyIn.Escape, ui.Mods {}, on_action(.ClosePanel))
+}
+
 /// Renders a controlled data grid. The host owns rows and `DataGridState`, maps emitted
 /// actions into its message type, and applies edits to its domain data on `.CommitEdit`.
 pub fn data_grid<Msg>(
@@ -2044,6 +2379,10 @@ pub fn data_grid<Msg>(
                 )
                 v.spacer("toolbar-grow", .Fill, .Fill)
                 v.text("visible", "${visible_count} rows  ·  ${normalized.selected.len()} selected", muted_sid)
+                grid_button(mut v, "filters-panel", "Filters", true, p,
+                    on_action(.OpenPanel { panel: .Filters }))
+                grid_button(mut v, "columns-panel", "Columns", true, p,
+                    on_action(.OpenPanel { panel: .Columns }))
                 grid_button(mut v, "grid-menu", "Grid actions", true, p,
                     on_action(.OpenToolbarMenu))
                 grid_button(mut v, "export", "Export CSV", true, p, on_action(.Export))
@@ -2250,6 +2589,12 @@ pub fn data_grid<Msg>(
                                 on_action(.AutoSize { column: normalized.menu_column }))
                             grid_button(mut v, "menu-hide", "Hide column", columns.len() > 1u64, p,
                                 on_action(.ToggleColumn { column: normalized.menu_column }))
+                            grid_button(mut v, "menu-choose-columns", "Choose columns", true, p,
+                                on_action(.Menu {
+                                    item: .ChooseColumns
+                                    row_id: ""
+                                    column: normalized.menu_column
+                                }))
                             grid_button(mut v, "menu-move-left", "Move column left",
                                 normalized.menu_column > 0u64, p,
                                 on_action(.Menu {
@@ -2333,6 +2678,9 @@ pub fn data_grid<Msg>(
                 }
             }
             v.key(ui.KeyIn.Escape, ui.Mods {}, on_action(.CloseMenu))
+        }
+        if !(normalized.panel is .None) {
+            grid_draw_panel(mut v, rows, columns, normalized, p, on_action)
         }
     }
 }
