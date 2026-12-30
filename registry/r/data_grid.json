@@ -1,0 +1,14 @@
+{
+  "name": "data_grid",
+  "namespace": "serumui.components",
+  "category": "data",
+  "files": [
+    "src/components/data_grid.blood"
+  ],
+  "requires": [
+    "ui",
+    "motion"
+  ],
+  "bloodFit": "D",
+  "description": "Controlled typed grid with stable multi-sort, filter models, pagination, resize/reorder, range selection, validated editing, formatters, renderers, pins, row virtualization, tree aggregates, lifecycle states, CSV export, keyboard navigation and menus."
+}
