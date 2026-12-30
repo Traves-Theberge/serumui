@@ -1,11 +1,13 @@
 /* Zoom for fullscreen component previews: on-screen buttons, two-finger pinch, keyboard.
-   PreviewZoom.bind(frame) works on any .pv-frame containing a .preview-stage. */
+   PreviewZoom.bind(frame) works on any .pv-frame containing a .preview-stage.
+   PreviewZoom.scale(el) is the zoom applied to el, so demos can turn pointer pixels into their own CSS pixels. */
 (function () {
   "use strict";
   const MIN = 0.5, MAX = 4, STEP = 0.25;
 
   function bind(frame) {
-    const stage = frame.querySelector(".preview-stage");
+    const stage = frame?.querySelector(".preview-stage");
+    if (!stage) return { reset() {}, destroy() {} };
     let zoom = 1, pinch = null;
 
     const tools = document.createElement("div");
@@ -34,6 +36,7 @@
       const dx = shift(zoom, content.offsetWidth), dy = shift(zoom, content.offsetHeight);
       content.style.transformOrigin = zoom === 1 ? "" : "0 0";
       content.style.transform = zoom === 1 ? "" : `translate(${dx}px, ${dy}px) scale(${zoom})`;
+      content.dataset.pvZoom = zoom;
       frame.classList.toggle("is-zoomed", zoom > 1);
       stage.scrollLeft = x * zoom + content.offsetLeft + dx - toX;
       stage.scrollTop = y * zoom + content.offsetTop + dy - toY;
@@ -103,5 +106,7 @@
     };
   }
 
-  window.PreviewZoom = { bind };
+  const scale = (el) => Number(el.closest("[data-pv-zoom]")?.dataset.pvZoom) || 1;
+
+  window.PreviewZoom = { bind, scale };
 })();
