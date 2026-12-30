@@ -44,6 +44,10 @@ test("preserves the standard SerumUI preview chrome", () => {
   assert.match(source, /colgroup/);
   assert.match(styles, /dgd-flagship > \.dgd-stage/);
   assert.match(styles, /\.dgd-table \{[\s\S]*table-layout: fixed/);
+  assert.match(source, /name: 130, status: 126, count: 96, score: 88, team: 244/);
+  assert.match(source, /column\.label \+ \([\s\S]*: " ↕"/);
+  assert.match(styles, /\.dgd-column-head \{[\s\S]*flex-wrap: nowrap/);
+  assert.match(styles, /\.dgd-column-head \.dgd-icon-button svg \{[\s\S]*width: 14px/);
 });
 
 test("builds complete prompts for every basic example", () => {
@@ -143,7 +147,7 @@ test("validates basic typed edits", () => {
 
 test("keeps responsive and reduced-motion showcase behavior", () => {
   assert.match(styles, /container-name: dgd-preview/);
-  assert.match(styles, /@container dgd-preview \(max-width: 600px\)/);
+  assert.match(styles, /@container dgd-preview \(max-width: 560px\)/);
   assert.match(styles, /prefers-reduced-motion/);
   assert.match(styles, /text-align: left/);
 });

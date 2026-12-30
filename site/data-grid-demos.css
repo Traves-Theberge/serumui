@@ -232,6 +232,23 @@
   gap: 8px;
 }
 
+.dgd-column-head {
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+.dgd-column-head .dgd-th-button {
+  min-width: 0;
+}
+.dgd-column-head .dgd-icon-button {
+  width: 22px;
+  height: 22px;
+}
+.dgd-column-head .dgd-icon-button svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
 .dgd-field,
 .dgd-count,
 .dgd-hint {

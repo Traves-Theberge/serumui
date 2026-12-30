@@ -543,7 +543,7 @@
       if (state.hidden.has(id)) return;
       var definition = columns.filter(function (column) { return column.id === id; })[0];
       var width = full
-        ? { name: 130, status: 88, count: 80, score: 88, team: 298 }[id] || state.widths[id]
+        ? { name: 130, status: 126, count: 96, score: 88, team: 244 }[id] || state.widths[id]
         : state.widths[id] || definition.width;
       var col = document.createElement("col");
       col.style.width = width + "px";
@@ -573,13 +573,16 @@
       var column = columns.filter(function (item) { return item.id === id; })[0];
       var th = node("th");
       var displayWidth = full
-        ? { name: 130, status: 88, count: 80, score: 88, team: 298 }[id] || state.widths[id]
+        ? { name: 130, status: 126, count: 96, score: 88, team: 244 }[id] || state.widths[id]
         : state.widths[id];
       th.style.width = displayWidth + "px";
       th.style.minWidth = displayWidth + "px";
       var head = node("div", "dgd-column-head");
-      var sortLabel = column.label;
-      if (state.sort && state.sort.column === id) sortLabel += state.sort.direction === "asc" ? " ↑" : " ↓";
+      var sortLabel = column.label + (
+        state.sort && state.sort.column === id
+          ? state.sort.direction === "asc" ? " ↑" : " ↓"
+          : " ↕"
+      );
       var sortButton = button(sortLabel, "dgd-th-button", function () {
         state.sort = !state.sort || state.sort.column !== id
           ? { column: id, direction: "asc" }
@@ -608,7 +611,7 @@
           renderGrid(stage, state, mode, say);
           say(state.filters.status ? state.filters.status + " status filter applied" : "All statuses shown");
         });
-        filterButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16l-6.5 7v5l-3 2v-7Z"/></svg>';
+        filterButton.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16l-6.5 7v5l-3 2v-7Z"/></svg>';
         filterButton.setAttribute("aria-label", "Filter Status");
         filterButton.classList.toggle("is-active", Boolean(state.filters.status));
         head.appendChild(filterButton);
