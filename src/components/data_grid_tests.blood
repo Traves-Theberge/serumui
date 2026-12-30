@@ -109,9 +109,9 @@ test "data grid searches, filters, sorts stably, and paginates" {
     state = data_grid_apply(state, .Filter { column: 0u64, text: "a" }, rows, columns)
     assert data_grid_visible_rows(rows, columns, state).len() == 3u64
 
-    state.page_size = 2u64
-    state.page = 1u64
     state = data_grid_apply(state, .ClearFilters, rows, columns)
+    state = data_grid_apply(state, .PageSize { size: 2u64 }, rows, columns)
+    state = data_grid_apply(state, .Page { page: 1u64 }, rows, columns)
     let page = data_grid_page_rows(rows, columns, state)
     assert page.len() == 1u64
     assert page[0u64].id == "gamma"

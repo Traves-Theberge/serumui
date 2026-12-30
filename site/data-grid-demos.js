@@ -204,31 +204,40 @@
 
   function copyAiButton(id, title) {
     return '<button type="button" class="pv-ai-btn dgd-ai-copy" data-dgd-ai="' + escapeHtml(id) +
-      '" aria-label="Copy ' + escapeHtml(title) + ' example for AI"><span>Copy for AI</span></button>' +
+      '" aria-label="Copy ' + escapeHtml(title) + ' example for AI">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+      '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+      '<span data-dgd-ai-label>Copy for AI</span></button>' +
       '<span class="sr-only" data-dgd-ai-status role="status" aria-live="polite"></span>';
   }
 
   function toolbarHtml(id, title) {
     return '<div class="pv-toolbar dgd-example-toolbar" data-dgd-toolbar="' + escapeHtml(id) + '">' +
       '<div class="pv-seg" role="group" aria-label="' + escapeHtml(title) + ' view">' +
-      '<button type="button" class="on" data-dgd-mode="preview">Preview</button>' +
-      '<button type="button" data-dgd-mode="code">Code</button></div>' +
-      '<div class="pv-tools-right"><div class="pv-icon-group" role="group" aria-label="Preview width">' +
-      '<button type="button" class="pv-icon-btn on" data-dgd-vp="desktop" aria-label="Desktop width">D</button>' +
-      '<button type="button" class="pv-icon-btn" data-dgd-vp="tablet" aria-label="Tablet width">T</button>' +
-      '<button type="button" class="pv-icon-btn" data-dgd-vp="mobile" aria-label="Mobile width">M</button>' +
-      "</div></div>" + copyAiButton(id, title) + "</div>";
+      '<button type="button" class="on" data-dgd-mode="preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button>' +
+      '<button type="button" data-dgd-mode="code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Code</button></div>' +
+      '<div class="pv-tools-right"><div class="pv-icon-group" data-dgd-preview-controls role="group" aria-label="' + escapeHtml(title) + ' viewport size">' +
+      '<button type="button" class="pv-icon-btn on" data-dgd-vp="desktop" title="Desktop (full width)" aria-label="Desktop width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>' +
+      '<button type="button" class="pv-icon-btn" data-dgd-vp="tablet" title="Tablet (768px)" aria-label="Tablet width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="18" r=".8" fill="currentColor"/></svg></button>' +
+      '<button type="button" class="pv-icon-btn" data-dgd-vp="mobile" title="Mobile (390px)" aria-label="Mobile width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="7" y="2.5" width="10" height="19" rx="2"/><circle cx="12" cy="18.2" r=".8" fill="currentColor"/></svg></button>' +
+      '</div><div class="pv-icon-group" data-dgd-preview-controls>' +
+      '<button type="button" class="pv-icon-btn" data-dgd-fullscreen title="Fullscreen preview (Esc to exit)" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>' +
+      "</div>" + copyAiButton(id, title) + "</div></div>";
   }
 
-  function exampleShellHtml(id, title, source) {
+  function exampleShellHtml(id, title, source, number) {
     return '<section class="dgd-section" id="dgd-' + escapeHtml(id) + '">' +
-      '<div class="dgd-flagship-head"><div><h2>' + escapeHtml(title) + "</h2><p>" +
+      '<div class="dgd-flagship-head"><div><h2><span class="dgd-heading-number">' +
+      escapeHtml(number || "02") + "</span> " + escapeHtml(title) + "</h2><p>" +
       escapeHtml(exampleSpec(id).summary) + '</p></div></div>' +
       toolbarHtml(id, title) +
-      '<div class="dgd-example-frame" data-dgd-frame="' + escapeHtml(id) + '" data-vp="desktop">' +
+      '<div class="dgd-example-view"><div class="dgd-example-frame" data-dgd-frame="' +
+      escapeHtml(id) + '" data-vp="desktop">' +
+      '<button type="button" class="pv-fs-close" data-dgd-fullscreen-close aria-label="Exit fullscreen">Esc · Exit</button>' +
+      '<div class="preview-box"><div class="preview-stage flat">' +
       '<div class="dgd-stage" data-dgd-stage="' + escapeHtml(id) + '"></div>' +
-      '<div class="dgd-example-code" data-dgd-code hidden>' +
-      '<div class="code-wrap"><pre><code>' + escapeHtml(source) + "</code></pre></div></div></div>" +
+      '</div></div><div class="dgd-example-code" data-dgd-code hidden>' +
+      '<div class="code-wrap"><pre><code>' + escapeHtml(source) + "</code></pre></div></div></div></div>" +
       '<p class="dgd-live" role="status" aria-live="polite"></p></section>';
   }
 
@@ -238,19 +247,28 @@
 
   function flagshipHtml() {
     return '<section class="dgd-section dgd-final" id="dgd-full-example">' +
-      '<div class="dgd-flagship-head"><div><h2>Full example</h2>' +
+      '<div class="dgd-flagship-head"><div><h2><span class="dgd-heading-number">01</span> Full example</h2>' +
       '<p>A left-aligned, responsive workspace showing the complete basic grid slice.</p></div></div>' +
       toolbarHtml("full-example", "Full example") +
-      '<div class="dgd-example-frame" data-dgd-frame="full-example" data-vp="desktop">' +
-      '<div class="dgd-stage" data-dgd-stage="full-example"></div>' +
+      '<div class="dgd-example-view"><div class="dgd-example-frame" data-dgd-frame="full-example" data-vp="desktop">' +
+      '<button type="button" class="pv-fs-close" data-dgd-fullscreen-close aria-label="Exit fullscreen">Esc · Exit</button>' +
+      '<div class="preview-box"><div class="preview-stage flat"><article class="dgd-flagship stage-inner">' +
+      '<header class="dgd-flagship-head"><div><span class="dgd-kicker">Workspace records</span>' +
+      '<h3>Component health</h3><p>Typed records and controlled analysis in one compact surface.</p></div></header>' +
+      '<div class="dgd-stage" data-dgd-stage="full-example"></div></article></div></div>' +
       '<div class="dgd-example-code" data-dgd-code hidden><div class="code-wrap"><pre><code>' +
-      escapeHtml(fullCompositionCode()) + "</code></pre></div></div></div>" +
+      escapeHtml(fullCompositionCode()) + "</code></pre></div></div></div></div>" +
       '<p class="dgd-live" role="status" aria-live="polite"></p></section>';
   }
 
-  function capabilityHtml(example) {
+  function capabilityHtml(example, index) {
     var itemDocs = docs[example.id] || [];
-    return exampleShellHtml(example.id, example.title, example.source) +
+    return exampleShellHtml(
+      example.id,
+      example.title,
+      example.source,
+      String(index + 2).padStart(2, "0")
+    ) +
       '<section class="dgd-reference"><h3>How it works</h3><p>' + escapeHtml(itemDocs[0] || "") +
       "</p><p>" + escapeHtml(itemDocs[1] || "") + "</p>" +
       '<h3>Related config, state, actions &amp; helpers</h3>' +
@@ -258,8 +276,7 @@
   }
 
   function html() {
-    return '<div class="dgd-showcase"><header class="dgd-page-head"><h1>DataGrid</h1>' +
-      '<p class="lead">A focused controlled grid for search, filtering, sorting, selection, pagination, editing, column layout, CSV, and responsive tables.</p></header>' +
+    return '<div class="dgd-showcase">' +
       flagshipHtml() + examples.map(capabilityHtml).join("") +
       '<section class="dgd-section" id="dgd-global-reference"><h2>Global reference</h2>' +
       '<div class="code-wrap"><pre><code>' + escapeHtml(fullSignature) + "</code></pre></div>" +
@@ -290,9 +307,9 @@
     var example = exampleSpec(id);
     if (!example) return "";
     if (id === "full-example") return flagshipHtml();
-    return exampleShellHtml(id, example.title, example.source) + capabilityHtml(example).slice(
-      exampleShellHtml(example.id, example.title, example.source).length
-    );
+    var index = examples.indexOf(example);
+    var shell = exampleShellHtml(id, example.title, example.source, String(index + 2).padStart(2, "0"));
+    return shell + capabilityHtml(example, index).slice(shell.length);
   }
 
   function aiPrompt(id) {
@@ -348,10 +365,94 @@
   }
 
   function button(text, className, onClick) {
-    var element = node("button", className || "dgd-button", text);
+    var visual = className && className.indexOf("is-primary") >= 0 ? "primary" : "secondary";
+    var base = className && className.indexOf("dgd-icon-button") >= 0
+      ? ""
+      : "btn " + visual + " sm ";
+    var element = node("button", base + (className || "dgd-button"), text);
     element.type = "button";
     element.addEventListener("click", onClick);
     return element;
+  }
+
+  function openColumnMenu(anchor, state, id, orderIndex, rerender, say) {
+    document.querySelectorAll("[data-dgd-column-menu]").forEach(function (open) { open.remove(); });
+    var menu = node("div", "dgd-popover dgd-menu");
+    menu.setAttribute("data-dgd-column-menu", "");
+    menu.setAttribute("role", "menu");
+
+    function close() {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", keydown);
+      menu.remove();
+    }
+    function outside(event) {
+      if (event.target !== anchor && !menu.contains(event.target)) close();
+    }
+    function keydown(event) {
+      if (event.key === "Escape") {
+        close();
+        anchor.focus();
+      }
+    }
+    function item(label, action, disabled) {
+      var control = button(label, "dgd-button", function () {
+        close();
+        action();
+      });
+      control.setAttribute("role", "menuitem");
+      control.disabled = Boolean(disabled);
+      menu.appendChild(control);
+    }
+
+    item("Sort ascending", function () {
+      state.sort = { column: id, direction: "asc" };
+      rerender();
+      say("Sorted ascending");
+    });
+    item("Sort descending", function () {
+      state.sort = { column: id, direction: "desc" };
+      rerender();
+      say("Sorted descending");
+    });
+    item("Clear sort", function () {
+      state.sort = null;
+      rerender();
+      say("Sort cleared");
+    }, !state.sort || state.sort.column !== id);
+    item("Move left", function () {
+      state.order.splice(orderIndex, 1);
+      state.order.splice(orderIndex - 1, 0, id);
+      rerender();
+    }, orderIndex === 0);
+    item("Move right", function () {
+      state.order.splice(orderIndex, 1);
+      state.order.splice(orderIndex + 1, 0, id);
+      rerender();
+    }, orderIndex + 1 >= state.order.length);
+    item("Increase width", function () {
+      state.widths[id] = Math.min(240, state.widths[id] + 20);
+      rerender();
+    });
+    item("Decrease width", function () {
+      state.widths[id] = Math.max(72, state.widths[id] - 20);
+      rerender();
+    });
+    item("Hide column", function () {
+      state.hidden.add(id);
+      rerender();
+      say(id + " column hidden");
+    });
+
+    document.body.appendChild(menu);
+    var anchorRect = anchor.getBoundingClientRect();
+    var menuRect = menu.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(anchorRect.right - menuRect.width, window.innerWidth - menuRect.width - 8)) + "px";
+    menu.style.top = Math.min(anchorRect.bottom + 4, window.innerHeight - menuRect.height - 8) + "px";
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", keydown);
+    var first = menu.querySelector("button:not(:disabled)");
+    if (first) first.focus();
   }
 
   function renderGrid(stage, state, mode, say) {
@@ -360,8 +461,11 @@
     var current = pageRows(state);
     var pages = Math.max(1, Math.ceil(visible.length / state.pageSize));
 
-    var toolbar = node("div", "dgd-controls");
-    var search = node("input", "dgd-input");
+    var full = mode === "full-example";
+    var toolbar = node("div", "dgd-controls" + (full ? " dgd-flagship-tools" : ""));
+    var toolbarLeft = full ? node("div", "dgd-flagship-tools-left") : toolbar;
+    var toolbarRight = full ? node("div", "dgd-flagship-tools-right") : toolbar;
+    var search = node("input", "dgd-input" + (full ? " dgd-flagship-search" : ""));
     search.placeholder = "Search all columns";
     search.value = state.query;
     search.setAttribute("aria-label", "Search all columns");
@@ -370,10 +474,27 @@
       state.page = 0;
       renderGrid(stage, state, mode, say);
     });
-    toolbar.appendChild(search);
+    toolbarLeft.appendChild(search);
+    if (full) {
+      var statusFilter = node("select", "dgd-select");
+      statusFilter.setAttribute("aria-label", "Filter by status");
+      ["All", "Ready", "Review", "Blocked"].forEach(function (status) {
+        var option = node("option", "", status);
+        option.value = status === "All" ? "" : status;
+        option.selected = (state.filters.status || "") === option.value;
+        statusFilter.appendChild(option);
+      });
+      statusFilter.addEventListener("change", function () {
+        state.filters.status = statusFilter.value;
+        state.page = 0;
+        renderGrid(stage, state, mode, say);
+        say(statusFilter.value ? statusFilter.value + " status filter applied" : "All statuses shown");
+      });
+      toolbarLeft.appendChild(statusFilter);
+    }
     var count = node("span", "dgd-count", visible.length + " rows · " + state.selected.size + " selected");
-    toolbar.appendChild(count);
-    toolbar.appendChild(button("Clear filters", "dgd-button", function () {
+    if (!full) toolbar.appendChild(count);
+    toolbarRight.appendChild(button("Clear filters", "dgd-button", function () {
       state.query = "";
       state.filters = {};
       state.page = 0;
@@ -381,13 +502,13 @@
       say("Filters cleared");
     }));
     if (state.hidden.size) {
-      toolbar.appendChild(button("Show all columns", "dgd-button", function () {
+      toolbarRight.appendChild(button("Show all columns", "dgd-button", function () {
         state.hidden.clear();
         renderGrid(stage, state, mode, say);
         say("All columns restored");
       }));
     }
-    toolbar.appendChild(button("Export CSV", "dgd-button", function () {
+    toolbarRight.appendChild(button("Export CSV", "dgd-button", function () {
       var names = state.order.filter(function (id) { return !state.hidden.has(id); });
       var lines = [names.map(function (id) {
         return csvValue(columns.filter(function (column) { return column.id === id; })[0].label);
@@ -406,10 +527,14 @@
       output.hidden = false;
       say("CSV generated for " + current.length + " visible rows");
     }));
+    if (full) {
+      toolbar.appendChild(toolbarLeft);
+      toolbar.appendChild(toolbarRight);
+    }
     stage.appendChild(toolbar);
 
     var wrap = node("div", "dgd-table-wrap");
-    var table = node("table", "dgd-table");
+    var table = node("table", "dgd-table" + (mode === "full-example" ? " dgd-flagship-grid" : ""));
     var thead = node("thead");
     var header = node("tr");
     var selectHead = node("th");
@@ -448,44 +573,27 @@
         say(column.label + " sort updated");
       });
       head.appendChild(sortButton);
-      head.appendChild(button("←", "dgd-icon-button", function () {
-        if (orderIndex > 0) {
-          state.order.splice(orderIndex, 1);
-          state.order.splice(orderIndex - 1, 0, id);
+      var menuButton = button("⋮", "dgd-icon-button", function () {
+        openColumnMenu(menuButton, state, id, orderIndex, function () {
           renderGrid(stage, state, mode, say);
-        }
-      }));
-      head.appendChild(button("→", "dgd-icon-button", function () {
-        if (orderIndex + 1 < state.order.length) {
-          state.order.splice(orderIndex, 1);
-          state.order.splice(orderIndex + 1, 0, id);
-          renderGrid(stage, state, mode, say);
-        }
-      }));
-      head.appendChild(button("+", "dgd-icon-button", function () {
-        state.widths[id] = Math.min(220, state.widths[id] + 12);
-        renderGrid(stage, state, mode, say);
-      }));
-      head.appendChild(button("−", "dgd-icon-button", function () {
-        state.widths[id] = Math.max(72, state.widths[id] - 12);
-        renderGrid(stage, state, mode, say);
-      }));
-      head.appendChild(button("×", "dgd-icon-button", function () {
-        state.hidden.add(id);
-        renderGrid(stage, state, mode, say);
-        say(column.label + " column hidden");
-      }));
-      th.appendChild(head);
-      var filter = node("input", "dgd-input dgd-column-filter");
-      filter.placeholder = "Filter " + column.label;
-      filter.value = state.filters[id] || "";
-      filter.setAttribute("aria-label", "Filter " + column.label);
-      filter.addEventListener("input", function () {
-        state.filters[id] = filter.value;
-        state.page = 0;
-        renderGrid(stage, state, mode, say);
+        }, say);
       });
-      th.appendChild(filter);
+      menuButton.setAttribute("aria-label", column.label + " column menu");
+      menuButton.setAttribute("aria-haspopup", "menu");
+      head.appendChild(menuButton);
+      th.appendChild(head);
+      if (mode !== "full-example") {
+        var filter = node("input", "dgd-input dgd-column-filter");
+        filter.placeholder = "Filter " + column.label;
+        filter.value = state.filters[id] || "";
+        filter.setAttribute("aria-label", "Filter " + column.label);
+        filter.addEventListener("input", function () {
+          state.filters[id] = filter.value;
+          state.page = 0;
+          renderGrid(stage, state, mode, say);
+        });
+        th.appendChild(filter);
+      }
       header.appendChild(th);
     });
     thead.appendChild(header);
@@ -536,7 +644,11 @@
           });
           td.appendChild(input);
         } else {
-          td.textContent = String(row[id]);
+          if (id === "status") {
+            td.appendChild(node("span", "dgd-badge is-" + String(row[id]).toLowerCase(), String(row[id])));
+          } else {
+            td.textContent = String(row[id]);
+          }
           if (column.editable) {
             td.tabIndex = 0;
             td.className = "dgd-editable";
@@ -563,8 +675,17 @@
     wrap.appendChild(table);
     stage.appendChild(wrap);
 
-    var footer = node("div", "dgd-pager");
-    footer.appendChild(node("span", "dgd-count", "Page " + (state.page + 1) + " / " + pages));
+    var footer = node("div", "dgd-pager" + (full ? " dgd-flagship-footer" : ""));
+    footer.appendChild(node(
+      "span",
+      "dgd-count",
+      full
+        ? visible.length + " records · " + state.selected.size + " selected"
+        : "Page " + (state.page + 1) + " / " + pages
+    ));
+    if (full) {
+      footer.appendChild(node("span", "dgd-count", "Page " + (state.page + 1) + " / " + pages));
+    }
     var size = node("select", "dgd-select");
     [2, 3, 5].forEach(function (value) {
       var option = node("option", "", value + " / page");
@@ -617,6 +738,10 @@
           var codePanel = frame.querySelector("[data-dgd-code]");
           stage.hidden = code;
           codePanel.hidden = !code;
+          toolbar.querySelectorAll("[data-dgd-preview-controls]").forEach(function (group) {
+            group.hidden = code;
+          });
+          frame.classList.remove("is-fullscreen");
         };
         control.addEventListener("click", handler);
         cleanups.push(function () { control.removeEventListener("click", handler); });
@@ -631,6 +756,27 @@
         control.addEventListener("click", handler);
         cleanups.push(function () { control.removeEventListener("click", handler); });
       });
+      var fullscreen = toolbar.querySelector("[data-dgd-fullscreen]");
+      var fullscreenClose = frame.querySelector("[data-dgd-fullscreen-close]");
+      function setFullscreen(on) {
+        frame.classList.toggle("is-fullscreen", on);
+        if (fullscreen) fullscreen.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      if (fullscreen) {
+        var fullscreenHandler = function () { setFullscreen(!frame.classList.contains("is-fullscreen")); };
+        fullscreen.addEventListener("click", fullscreenHandler);
+        cleanups.push(function () { fullscreen.removeEventListener("click", fullscreenHandler); });
+      }
+      if (fullscreenClose) {
+        var closeHandler = function () { setFullscreen(false); };
+        fullscreenClose.addEventListener("click", closeHandler);
+        cleanups.push(function () { fullscreenClose.removeEventListener("click", closeHandler); });
+      }
+      var escapeHandler = function (event) {
+        if (event.key === "Escape" && frame.classList.contains("is-fullscreen")) setFullscreen(false);
+      };
+      document.addEventListener("keydown", escapeHandler);
+      cleanups.push(function () { document.removeEventListener("keydown", escapeHandler); });
       var copy = toolbar.querySelector("[data-dgd-ai]");
       if (copy) {
         var copyHandler = function () {

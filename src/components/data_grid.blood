@@ -426,8 +426,9 @@ pub fn data_grid_apply(
             if next.selection is .None || !grid_row_selectable(rows, row_id) { return move next }
             let selected = contains_string(next.selected, row_id)
             if next.selection is .Single {
+                let keep_selected = selected && next.selected.len() > 1u64
                 next.selected.clear()
-                if !selected { next.selected.push(row_id.clone()) }
+                if !selected || keep_selected { next.selected.push(row_id.clone()) }
             } else if selected {
                 remove_string(mut next.selected, row_id)
             } else if additive {

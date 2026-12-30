@@ -25,6 +25,22 @@ test("renders the full example and a focused basic demo set", () => {
   assert.doesNotMatch(html, />undefined</);
 });
 
+test("preserves the standard SerumUI preview chrome", () => {
+  const html = demos.html();
+
+  assert.doesNotMatch(html, /<h1/);
+  assert.equal((html.match(/dgd-heading-number/g) || []).length, 10);
+  assert.equal((html.match(/data-dgd-fullscreen(?:\s|>)/g) || []).length, 10);
+  assert.equal((html.match(/data-dgd-vp="desktop"/g) || []).length, 10);
+  assert.equal((html.match(/data-dgd-vp="tablet"/g) || []).length, 10);
+  assert.equal((html.match(/data-dgd-vp="mobile"/g) || []).length, 10);
+  assert.match(html, /aria-label="Desktop width"><svg/);
+  assert.match(html, /data-dgd-mode="preview"><svg/);
+  assert.match(source, /openColumnMenu/);
+  assert.match(source, /dgd-badge is-/);
+  assert.match(styles, /dgd-flagship > \.dgd-stage/);
+});
+
 test("builds complete prompts for every basic example", () => {
   const ids = ["full-example", ...demos.examples.map((example) => example.id)];
   const prompts = ids.map((id) => demos.aiPrompt(id));
