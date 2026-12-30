@@ -2184,17 +2184,23 @@
       pinnedName: true,
       pinnedRows: new Set()
     };
+    var panel = "";
     var localRows = rows.map(function (row) { return Object.assign({}, row); });
     var savedSnapshot = "";
-    var history = createGridHistory({ rows: localRows, state: state });
+    var history = createGridHistory({ rows: localRows });
     var changedCells = new Set();
     var changeTimer = null;
     var snapshotOutput = node("textarea", "dgd-output dgd-state-output");
+    var panelRoot = node("aside", "dgd-side-panel dgd-flagship-side-panel");
+    panelRoot.hidden = true;
+    var workspace = node("div", "dgd-flagship-workspace");
+    tableRoot.replaceWith(workspace);
+    workspace.append(tableRoot, panelRoot);
     snapshotOutput.hidden = true;
     snapshotOutput.readOnly = true;
     snapshotOutput.setAttribute("aria-label", "Full example grid state snapshot");
-    function capture(message) {
-      history.commit({ rows: localRows, state: state });
+    function capture(message, dataChange) {
+      if (dataChange) history.commit({ rows: localRows });
       render();
       if (changedCells.size) {
         if (changeTimer !== null) window.clearTimeout(changeTimer);
@@ -2206,7 +2212,10 @@
           changeTimer = null;
         }, 1100);
       }
-      if (message) say(message + "; history " + history.size().undo + " undo / " + history.size().redo + " redo.");
+      if (message) {
+        var summary = message.replace(/[.\s]+$/, "");
+        say(summary + "; history " + history.size().undo + " undo / " + history.size().redo + " redo.");
+      }
     }
     function restoreSnapshot(snapshot, message) {
       if (!snapshot) return;
@@ -2215,6 +2224,15 @@
       if (!state.pinnedRows) state.pinnedRows = new Set();
       search.value = state.query;
       statusSelect.value = state.status;
+      render();
+      say(message + ".");
+    }
+    function restoreDataSnapshot(snapshot, message) {
+      if (!snapshot) return;
+      localRows = snapshot.rows;
+      var rowIds = new Set(localRows.map(function (row) { return row.id; }));
+      state.selected = new Set(Array.from(state.selected).filter(function (id) { return rowIds.has(id); }));
+      state.pinnedRows = new Set(Array.from(state.pinnedRows).filter(function (id) { return rowIds.has(id); }));
       render();
       say(message + ".");
     }
@@ -2259,8 +2277,8 @@
       window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
       say("Exported " + visible.length + " visible rows as CSV.");
     });
-    var undoButton = button("Undo", "", function () { restoreSnapshot(history.undo(), "Undid grid change"); });
-    var redoButton = button("Redo", "", function () { restoreSnapshot(history.redo(), "Redid grid change"); });
+    var undoButton = button("Undo", "", function () { restoreDataSnapshot(history.undo(), "Undid data change"); });
+    var redoButton = button("Redo", "", function () { restoreDataSnapshot(history.redo(), "Redid data change"); });
     var saveButton = button("Save state", "", function () {
       savedSnapshot = gridSnapshot({ rows: localRows, state: state });
       snapshotOutput.value = savedSnapshot;
@@ -2270,7 +2288,7 @@
     var restoreButton = button("Restore state", "", function () {
       if (!savedSnapshot) { say("Save a full state snapshot first."); return; }
       restoreSnapshot(restoreGridSnapshot(savedSnapshot), "Restored full grid state snapshot");
-      capture();
+      capture("", true);
     });
     var addButton = button("Add row", "is-primary", function () {
       var number = localRows.length + 1;
@@ -2279,7 +2297,7 @@
       ["name", "status", "count", "score", "team"].forEach(function (column) {
         changedCells.add(id + ":" + column);
       });
-      capture("Added " + id + " controlled transaction");
+      capture("Added " + id + " controlled transaction", true);
     });
     var updateButton = button("Update selection", "", function () {
       var ids = Array.from(state.selected);
@@ -2292,7 +2310,7 @@
         changedCells.add(id + ":status");
         changedCells.add(id + ":count");
       });
-      capture("Updated " + ids.length + " selected rows");
+      capture("Updated " + ids.length + " selected rows", true);
     });
     var removeButton = button("Remove selection", "", function () {
       var ids = Array.from(state.selected);
@@ -2300,7 +2318,7 @@
       localRows = ids.reduce(function (data, id) { return applyRowTransaction(data, { type: "remove", id: id }); }, localRows);
       ids.forEach(function (id) { state.pinnedRows.delete(id); });
       state.selected.clear();
-      capture("Removed " + ids.length + " selected rows");
+      capture("Removed " + ids.length + " selected rows", true);
     });
     var pinButton = button("Toggle identity pin", "", function () {
       state.pinnedName = !state.pinnedName;
@@ -2361,7 +2379,7 @@
         row.count = Number(text);
         changedCells.add(row.id + ":count");
         close(false);
-        capture(row.name + " count updated from " + before + " to " + row.count);
+        capture(row.name + " count updated from " + before + " to " + row.count, true);
         var next = tableRoot.querySelector('[data-dgd-edit-row="' + row.id + '"]');
         if (next) next.focus();
         say(row.name + " count saved as " + row.count + ".");
@@ -2383,7 +2401,7 @@
           localRows = applyRowTransaction(localRows, { type: "remove", id: row.id });
           state.selected.delete(row.id);
           state.pinnedRows.delete(row.id);
-          capture("Removed " + row.name);
+          capture("Removed " + row.name, true);
         } else if (item === "Pin row") {
           state.pinnedRows.add(row.id);
           capture("Pinned " + row.name + " at the top");
@@ -2395,6 +2413,79 @@
           capture("Identity pin " + (state.pinnedName ? "enabled" : "disabled"));
         } else capture(item + " on " + row.name);
       }, cleanups);
+    }
+
+    function openColumnMenu(column, label, anchor) {
+      var items = ["Sort ascending", "Sort descending", "Clear sort", "Open Columns panel", "Open Filters panel"];
+      if (column === "name") items.splice(3, 0, state.pinnedName ? "Unpin identity" : "Pin identity");
+      menuAt(anchor, items, function (item) {
+        if (item === "Sort ascending") state.sort = column + "-asc";
+        else if (item === "Sort descending") state.sort = column + "-desc";
+        else if (item === "Clear sort") state.sort = "none";
+        else if (item === "Pin identity" || item === "Unpin identity") state.pinnedName = !state.pinnedName;
+        else if (item === "Open Columns panel") {
+          panel = "columns";
+          renderPanels();
+          return;
+        } else if (item === "Open Filters panel") {
+          panel = "filters";
+          renderPanels();
+          return;
+        }
+        state.page = 0;
+        capture(item + " for " + label);
+      }, cleanups);
+    }
+
+    function renderPanels() {
+      workspace.classList.toggle("is-panel-open", Boolean(panel));
+      panelRoot.replaceChildren();
+      panelRoot.hidden = !panel;
+      if (!panel) return;
+      panelRoot.append(node("div", "dgd-side-title", panel === "filters" ? "Filter tools"
+        : panel === "columns" ? "Column and row layout" : "State and data"));
+      var close = button("Close panel", "", function () { panel = ""; renderPanels(); });
+      panelRoot.appendChild(close);
+      if (panel === "filters") {
+        panelRoot.appendChild(node("p", "dgd-hint", "Active status: " + state.status));
+        ["All", "Ready", "Review", "Blocked"].forEach(function (status) {
+          panelRoot.appendChild(button(status, state.status === status ? "is-primary" : "", function () {
+            state.status = status;
+            state.statusOp = "equals";
+            statusSelect.value = status;
+            state.page = 0;
+            capture(status === "All" ? "Status filter cleared" : status + " status");
+            renderPanels();
+          }));
+        });
+      } else if (panel === "columns") {
+        panelRoot.append(
+          node("span", "dgd-count", state.pinnedName ? "Identity column is pinned left" : "Identity column is not pinned"),
+          button(state.pinnedName ? "Unpin identity" : "Pin identity", "", function () {
+            state.pinnedName = !state.pinnedName;
+            capture(state.pinnedName ? "Identity column pinned left" : "Identity column unpinned");
+            renderPanels();
+          }),
+          node("span", "dgd-count", state.pinnedRows.size + " pinned rows"),
+          button("Pin selected rows", "", function () {
+            pinRowsButton.click();
+            renderPanels();
+          }),
+          button("Unpin all rows", "", function () {
+            state.pinnedRows.clear();
+            capture("All pinned rows cleared");
+            renderPanels();
+          })
+        );
+      } else {
+        panelRoot.append(
+          node("span", "dgd-count", localRows.length + " rows · v" + state.revision),
+          node("span", "dgd-count", state.selected.size + " selected · " + history.size().undo + " data undo"),
+          button("Save state", "", function () { saveButton.click(); }),
+          button("Restore state", "", function () { restoreButton.click(); }),
+          button("Export visible CSV", "", function () { exportButton.click(); })
+        );
+      }
     }
 
     function renderTable() {
@@ -2436,7 +2527,11 @@
             state.page = 0;
             capture(state.sort === "none" ? "Original order restored." : "Sorted by " + label + (state.sort.indexOf("desc") >= 0 ? ", descending." : ", ascending."));
           });
-          th.appendChild(sortButton);
+          var columnMenu = iconButton("more", "Open " + label + " column menu");
+          listen(cleanups, columnMenu, "click", function () { openColumnMenu(column[0], label, columnMenu); });
+          var head = headerLabel("");
+          head.replaceChildren(sortButton, columnMenu);
+          th.appendChild(head);
         } else if (column[0] === "status") {
           var filterButton = iconButton("filter", "Filter Status", state.status === "All" ? "" : "is-active");
           filterButton.setAttribute("aria-haspopup", "dialog");
@@ -2571,6 +2666,7 @@
     function render() {
       renderTable();
       renderFooter();
+      renderPanels();
       refresh.disabled = state.refreshing;
       refresh.textContent = state.refreshing ? "Refreshing…" : "↻ Refresh";
       undoButton.disabled = !history.canUndo();
@@ -2580,7 +2676,33 @@
     var toolsLeft = node("div", "dgd-flagship-tools-left");
     toolsLeft.append(search, statusLabel);
     var toolsRight = node("div", "dgd-flagship-tools-right");
-    toolsRight.append(refresh, undoButton, redoButton, saveButton, restoreButton, addButton, updateButton, removeButton, pinButton, pinRowsButton, exportButton);
+    var more = button("More actions", "", function () {
+      menuAt(more, [
+        "Update selection",
+        "Remove selection",
+        "Pin selected rows",
+        "Toggle identity pin",
+        "Open Filters panel",
+        "Open Columns panel",
+        "Open State panel",
+        "Save state",
+        "Restore state",
+        "Export CSV"
+      ], function (item) {
+        if (item === "Update selection") updateButton.click();
+        else if (item === "Remove selection") removeButton.click();
+        else if (item === "Pin selected rows") pinRowsButton.click();
+        else if (item === "Toggle identity pin") pinButton.click();
+        else if (item === "Open Filters panel") { panel = "filters"; renderPanels(); }
+        else if (item === "Open Columns panel") { panel = "columns"; renderPanels(); }
+        else if (item === "Open State panel") { panel = "state"; renderPanels(); }
+        else if (item === "Save state") saveButton.click();
+        else if (item === "Restore state") restoreButton.click();
+        else if (item === "Export CSV") exportButton.click();
+      }, cleanups);
+    });
+    more.setAttribute("aria-haspopup", "menu");
+    toolsRight.append(refresh, addButton, undoButton, redoButton, more);
     tools.append(toolsLeft, toolsRight);
     card.querySelector(".dgd-flagship-footer").after(snapshotOutput);
     cleanups.push(function () { if (changeTimer !== null) window.clearTimeout(changeTimer); });

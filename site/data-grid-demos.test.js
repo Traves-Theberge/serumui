@@ -310,6 +310,17 @@ test("exposes controlled state actions in async toolbar and full example", () =>
   assert.match(source, /changedCells\.add/);
   assert.match(source, /is-cell-changed/);
   assert.match(styles, /prefers-reduced-motion/);
+  assert.match(styles, /container-name: dgd-preview/);
+  assert.match(styles, /dgd-state-output\[hidden\]/);
+  assert.match(source, /createGridHistory\(\{ rows: localRows \}\)/);
+  assert.match(source, /function capture\(message, dataChange\)/);
+  assert.match(source, /if \(dataChange\) history\.commit\(\{ rows: localRows \}\)/);
+  assert.match(source, /message\.replace\(\/\[\.\\s\]\+\$\/, ""\)/);
+  assert.match(source, /"More actions"/);
+  assert.match(source, /"Open Filters panel"/);
+  assert.match(source, /"Open Columns panel"/);
+  assert.match(source, /"Open State panel"/);
+  assert.match(source, /"Open " \+ label/);
   assert.match(source, /Full grid state snapshot saved/);
   assert.match(source, /Full example grid state snapshot/);
   assert.match(source, /snapshotOutput\.hidden = true/);
