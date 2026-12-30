@@ -154,16 +154,21 @@ test("composes typed filter operators, ranges, and joins", () => {
   const between = behavior.filterRows(behavior.rows, [
     { column: "count", operator: "between", value: "10", value2: "20" }
   ], "and");
+  const inSet = behavior.filterRows(behavior.rows, [
+    { column: "status", operator: "in-set", value: "", value2: "", values: ["Review", "Blocked"] }
+  ], "and");
 
   assert.deepEqual(Array.from(readyAndHigh, (row) => row.id), ["r1", "r6"]);
   assert.deepEqual(Array.from(readyOrLow, (row) => row.id), ["r1", "r2", "r3", "r4", "r6"]);
   assert.deepEqual(Array.from(between, (row) => row.id), ["r1", "r5"]);
+  assert.deepEqual(Array.from(inSet, (row) => row.id), ["r2", "r4", "r5"]);
   assert.equal(behavior.filterInputKind("number", "between"), "range");
+  assert.equal(behavior.filterInputKind("set", "in-set"), "checklist");
   assert.deepEqual(behavior.normalizeFilterDraft({ logic: "or", conditions: [
     { column: "count", operator: "gt", value: 12 },
     { column: "score", operator: "lt", value: 90 },
     { column: "name", operator: "equals", value: "ignored" }
-  ] }).conditions.length, 2);
+  ] }).conditions.length, 3);
   assert.match(demos.exampleHtml("filters"), /Typed compound filters|data-dgd-stage="filters"/);
 });
 

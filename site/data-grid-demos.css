@@ -605,6 +605,23 @@ body.is-component .dgd-example-frame .preview-stage {
 }
 .dgd-filter-condition legend { padding: 0 4px; color: var(--faint); font: 9px var(--mono); }
 .dgd-filter-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dgd-filter-checklist,
+.dgd-filter-values { display: grid; gap: 6px; min-width: 0; }
+.dgd-filter-checklist-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.dgd-filter-values {
+  max-height: 160px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+}
+.dgd-filter-value {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+  font: 11px var(--mono);
+}
 .dgd-column-choice {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;

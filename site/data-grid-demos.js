@@ -28,7 +28,7 @@
     {
       id: "filters",
       title: "Column filters",
-      summary: "Combine up to two typed conditions with text, range, date, boolean, and set operators.",
+      summary: "Compose removable typed conditions with text, range, date, boolean, and multi-value set operators.",
       source: 'state.grid = data_grid_apply(state.grid,\n    .SetRangeFilter { column: 2u64, op: .InRange, from: "10", to: "25" }, rows, columns)'
     },
     {
@@ -82,7 +82,7 @@
     ],
     filters: [
       "SetFilter, SetRangeFilter, SetFilterValues, and ClearColumnFilter update typed caller-owned conditions.",
-      "AddFilter composes up to two conditions; SetFilterJoin selects AND or OR, while ClearFilters also clears search."
+      "AddFilter and RemoveFilter compose any number of conditions; SetFilterJoin selects AND or OR, while ClearFilters also clears search."
     ],
     sort: [
       "DataGridAction.Sort cycles a single source column through None, Asc and Desc.",
@@ -156,6 +156,11 @@
     var value = row[condition.column];
     var expected = condition.value;
     if (condition.operator === "is-empty") return value === null || value === undefined || String(value) === "";
+    if (condition.operator === "in-set" || condition.operator === "not-in-set") {
+      var selected = condition.values || [];
+      var included = selected.map(String).indexOf(String(value)) >= 0;
+      return condition.operator === "in-set" ? included : !included;
+    }
     if (condition.operator === "is-true" || condition.operator === "is-false") {
       return Boolean(value) === (condition.operator === "is-true");
     }
@@ -194,7 +199,8 @@
   function filterInputKind(type, operator) {
     if (operator === "is-empty" || operator === "is-true" || operator === "is-false") return "none";
     if (operator === "between" || operator === "not-between") return "range";
-    if (type === "set" || type === "boolean") return "select";
+    if (type === "set") return "checklist";
+    if (type === "boolean") return "select";
     if (type === "date") return "date";
     if (type === "number") return "number";
     return "text";
@@ -204,19 +210,20 @@
     if (type === "number") return [["equals", "Equals"], ["not-equals", "Not equals"], ["gt", "Greater than"], ["gte", "At least"], ["lt", "Less than"], ["lte", "At most"], ["between", "Between"], ["not-between", "Not between"], ["is-empty", "Is empty"]];
     if (type === "date") return [["equals", "Equals"], ["before", "Before"], ["after", "After"], ["is-empty", "Is empty"]];
     if (type === "boolean") return [["is-true", "Is true"], ["is-false", "Is false"], ["is-empty", "Is empty"]];
-    if (type === "set") return [["equals", "Is"], ["not-equals", "Is not"], ["contains", "Contains value"], ["is-empty", "Is empty"]];
+    if (type === "set") return [["in-set", "Is any of"], ["not-in-set", "Is none of"], ["contains", "Contains value"], ["is-empty", "Is empty"]];
     return [["contains", "Contains"], ["not-equals", "Does not equal"], ["equals", "Equals"], ["starts", "Starts with"], ["ends", "Ends with"], ["is-empty", "Is empty"]];
   }
 
   function normalizeFilterDraft(draft) {
     return {
       logic: draft && draft.logic === "or" ? "or" : "and",
-      conditions: ((draft && draft.conditions) || []).slice(0, 2).map(function (condition) {
+      conditions: ((draft && draft.conditions) || []).map(function (condition) {
         return {
           column: condition.column,
           operator: condition.operator,
           value: condition.value == null ? "" : condition.value,
-          value2: condition.value2 == null ? "" : condition.value2
+          value2: condition.value2 == null ? "" : condition.value2,
+          values: (condition.values || []).slice()
         };
       })
     };
@@ -590,6 +597,54 @@
         var kind = filterInputKind(definition[2], condition.operator);
         if (kind === "none") {
           inputs.appendChild(node("span", "dgd-hint", "No value required"));
+        } else if (kind === "checklist") {
+          var checklist = node("div", "dgd-filter-checklist");
+          var checklistSearch = node("input", "dgd-input");
+          checklistSearch.type = "search";
+          checklistSearch.placeholder = "Search values";
+          checklistSearch.setAttribute("aria-label", "Search filter values for condition " + (index + 1));
+          var choices = node("div", "dgd-filter-values");
+          var selectedValues = condition.values && condition.values.length
+            ? condition.values.slice()
+            : [];
+          function drawValues() {
+            var term = checklistSearch.value.toLowerCase();
+            choices.replaceChildren();
+            definition[3].filter(function (choice) {
+              return String(choice).toLowerCase().indexOf(term) >= 0;
+            }).forEach(function (choice) {
+              var label = node("label", "dgd-filter-value");
+              var checkbox = node("input", "dgd-check");
+              checkbox.type = "checkbox";
+              checkbox.value = choice;
+              checkbox.checked = selectedValues.indexOf(choice) >= 0;
+              checkbox.addEventListener("change", function () {
+                if (checkbox.checked && selectedValues.indexOf(choice) < 0) selectedValues.push(choice);
+                if (!checkbox.checked) selectedValues = selectedValues.filter(function (item) { return item !== choice; });
+                condition.values = selectedValues.slice();
+              });
+              label.append(checkbox, node("span", "", choice));
+              choices.appendChild(label);
+            });
+          }
+          var checklistActions = node("div", "dgd-filter-checklist-actions");
+          checklistActions.append(
+            button("Select all", "", function () {
+              selectedValues = definition[3].slice();
+              condition.values = selectedValues.slice();
+              drawValues();
+            }),
+            button("None", "", function () {
+              selectedValues = [];
+              condition.values = [];
+              drawValues();
+            })
+          );
+          checklistSearch.addEventListener("input", drawValues);
+          condition.values = selectedValues.slice();
+          drawValues();
+          checklist.append(checklistSearch, checklistActions, choices);
+          inputs.appendChild(checklist);
         } else if (kind === "select") {
           var select = node("select", "dgd-select");
           var choices = definition[2] === "boolean" ? ["true", "false"] : definition[3];
@@ -622,37 +677,37 @@
           condition.column = column.control.value;
           var next = definitions.filter(function (item) { return item[0] === condition.column; })[0];
           condition.operator = filterOperators(next[2])[0][0];
-          condition.value = next[2] === "set" ? next[3][0] : "";
+          condition.value = "";
           condition.value2 = "";
+          condition.values = [];
           draw();
         });
         operator.control.addEventListener("change", function () {
           condition.operator = operator.control.value;
           draw();
         });
-        line.append(column.wrap, operator.wrap, inputs);
+        var remove = button("Remove condition", "", function () {
+          draft.conditions.splice(index, 1);
+          draw();
+        });
+        line.append(column.wrap, operator.wrap, inputs, remove);
         list.appendChild(line);
       });
     }
     draw();
     var add = button("Add condition", "", function () {
-      if (draft.conditions.length >= 2) return;
-      draft.conditions.push({ column: "count", operator: "gt", value: "0", value2: "" });
-      add.disabled = draft.conditions.length >= 2;
+      draft.conditions.push({ column: "count", operator: "gt", value: "0", value2: "", values: [] });
       draw();
     });
-    add.disabled = draft.conditions.length >= 2;
     var reset = button("Reset", "", function () {
       draft = normalizeFilterDraft(applied);
       logic.control.value = draft.logic;
-      add.disabled = draft.conditions.length >= 2;
       draw();
       say("Filter draft reset to applied state.");
     });
     var clear = button("Clear", "", function () {
       draft = { logic: "and", conditions: [] };
       logic.control.value = "and";
-      add.disabled = false;
       draw();
       say("Filter draft cleared; Apply commits the clear.");
     });
@@ -887,7 +942,7 @@
     }
     var count = node("span", "dgd-count", visible.length + " rows · " + state.selected.size + " selected");
     if (!full) toolbar.appendChild(count);
-    if (mode === "filters") {
+    if (full || mode === "filters") {
       var compoundFilter = button(
         state.filterConditions.length ? "Filters (" + state.filterConditions.length + ")" : "Filters",
         "dgd-button",
@@ -1032,7 +1087,7 @@
       th.appendChild(head);
       if (mode !== "full-example") {
         var filter = node("input", "dgd-input dgd-column-filter");
-        filter.placeholder = "Filter " + column.label;
+        filter.placeholder = column.label;
         filter.value = state.filters[id] || "";
         filter.setAttribute("aria-label", "Filter " + column.label);
         filter.addEventListener("input", function () {
@@ -1278,7 +1333,9 @@
     if (!stage) return function () {};
     var state = makeState(id === "full-example");
     if (id === "filters") {
-      state.filterConditions = [{ column: "status", operator: "equals", value: "Ready", value2: "" }];
+      state.filterConditions = [{
+        column: "status", operator: "in-set", value: "", value2: "", values: ["Ready"]
+      }];
     }
     var section = stage.closest(".dgd-section") || root;
     var live = section.querySelector(".dgd-live");
