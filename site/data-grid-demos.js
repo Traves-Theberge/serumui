@@ -227,9 +227,9 @@
 
   function exampleShellHtml(id, title, source, number) {
     return '<section class="dgd-section" id="dgd-' + escapeHtml(id) + '">' +
-      '<div class="dgd-flagship-head"><div><h2><span class="dgd-heading-number">' +
-      escapeHtml(number || "02") + "</span> " + escapeHtml(title) + "</h2><p>" +
-      escapeHtml(exampleSpec(id).summary) + '</p></div></div>' +
+      '<h2><span class="dgd-heading-number">' +
+      escapeHtml(number || "02") + "</span> " + escapeHtml(title) + "</h2><p class=\"lead\">" +
+      escapeHtml(exampleSpec(id).summary) + "</p>" +
       toolbarHtml(id, title) +
       '<div class="dgd-example-view"><div class="dgd-example-frame" data-dgd-frame="' +
       escapeHtml(id) + '" data-vp="desktop">' +
@@ -247,8 +247,8 @@
 
   function flagshipHtml() {
     return '<section class="dgd-section dgd-final" id="dgd-full-example">' +
-      '<div class="dgd-flagship-head"><div><h2><span class="dgd-heading-number">01</span> Full example</h2>' +
-      '<p>A left-aligned, responsive workspace showing the complete basic grid slice.</p></div></div>' +
+      '<h2><span class="dgd-heading-number">01</span> Full example</h2>' +
+      '<p class="lead">A left-aligned, responsive workspace showing the complete basic grid slice.</p>' +
       toolbarHtml("full-example", "Full example") +
       '<div class="dgd-example-view"><div class="dgd-example-frame" data-dgd-frame="full-example" data-vp="desktop">' +
       '<button type="button" class="pv-fs-close" data-dgd-fullscreen-close aria-label="Exit fullscreen">Esc · Exit</button>' +
@@ -368,7 +368,7 @@
     var visual = className && className.indexOf("is-primary") >= 0 ? "primary" : "secondary";
     var base = className && className.indexOf("dgd-icon-button") >= 0
       ? ""
-      : "btn " + visual + " sm ";
+      : "btn " + visual + " sm dgd-button ";
     var element = node("button", base + (className || "dgd-button"), text);
     element.type = "button";
     element.addEventListener("click", onClick);
@@ -535,9 +535,24 @@
 
     var wrap = node("div", "dgd-table-wrap");
     var table = node("table", "dgd-table" + (mode === "full-example" ? " dgd-flagship-grid" : ""));
+    var colgroup = node("colgroup");
+    var selectCol = document.createElement("col");
+    selectCol.style.width = "36px";
+    colgroup.appendChild(selectCol);
+    state.order.forEach(function (id) {
+      if (state.hidden.has(id)) return;
+      var definition = columns.filter(function (column) { return column.id === id; })[0];
+      var width = full
+        ? { name: 130, status: 88, count: 80, score: 88, team: 298 }[id] || state.widths[id]
+        : state.widths[id] || definition.width;
+      var col = document.createElement("col");
+      col.style.width = width + "px";
+      colgroup.appendChild(col);
+    });
+    table.appendChild(colgroup);
     var thead = node("thead");
     var header = node("tr");
-    var selectHead = node("th");
+    var selectHead = node("th", "dgd-select-col");
     var selectPage = node("input", "dgd-check");
     selectPage.type = "checkbox";
     var selectable = current.filter(function (row) { return row.id !== "r4"; });
@@ -557,8 +572,11 @@
       if (state.hidden.has(id)) return;
       var column = columns.filter(function (item) { return item.id === id; })[0];
       var th = node("th");
-      th.style.width = state.widths[id] + "px";
-      th.style.minWidth = state.widths[id] + "px";
+      var displayWidth = full
+        ? { name: 130, status: 88, count: 80, score: 88, team: 298 }[id] || state.widths[id]
+        : state.widths[id];
+      th.style.width = displayWidth + "px";
+      th.style.minWidth = displayWidth + "px";
       var head = node("div", "dgd-column-head");
       var sortLabel = column.label;
       if (state.sort && state.sort.column === id) sortLabel += state.sort.direction === "asc" ? " ↑" : " ↓";
@@ -573,7 +591,7 @@
         say(column.label + " sort updated");
       });
       head.appendChild(sortButton);
-      var menuButton = button("⋮", "dgd-icon-button", function () {
+      var menuButton = button("···", "dgd-icon-button", function () {
         openColumnMenu(menuButton, state, id, orderIndex, function () {
           renderGrid(stage, state, mode, say);
         }, say);
@@ -581,6 +599,20 @@
       menuButton.setAttribute("aria-label", column.label + " column menu");
       menuButton.setAttribute("aria-haspopup", "menu");
       head.appendChild(menuButton);
+      if (full && id === "status") {
+        var filterButton = button("", "dgd-icon-button", function () {
+          var statuses = ["", "Ready", "Review", "Blocked"];
+          var current = statuses.indexOf(state.filters.status || "");
+          state.filters.status = statuses[(current + 1) % statuses.length];
+          state.page = 0;
+          renderGrid(stage, state, mode, say);
+          say(state.filters.status ? state.filters.status + " status filter applied" : "All statuses shown");
+        });
+        filterButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16l-6.5 7v5l-3 2v-7Z"/></svg>';
+        filterButton.setAttribute("aria-label", "Filter Status");
+        filterButton.classList.toggle("is-active", Boolean(state.filters.status));
+        head.appendChild(filterButton);
+      }
       th.appendChild(head);
       if (mode !== "full-example") {
         var filter = node("input", "dgd-input dgd-column-filter");
@@ -602,7 +634,7 @@
     var tbody = node("tbody");
     current.forEach(function (row) {
       var tr = node("tr", state.selected.has(row.id) ? "is-selected" : "");
-      var checkCell = node("td");
+      var checkCell = node("td", "dgd-select-col");
       var check = node("input", "dgd-check");
       check.type = "checkbox";
       check.checked = state.selected.has(row.id);

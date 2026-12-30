@@ -667,7 +667,17 @@
 .dgd-flagship-side-panel[hidden] { display: none !important; }
 .dgd-flagship-side-panel .dgd-side-title { font: 600 12px var(--sans); }
 .dgd-flagship-side-panel .dgd-button { width: 100%; min-width: 0; justify-content: flex-start; }
-.dgd-flagship-grid { min-width: 720px; }
+.dgd-flagship-grid { width: 720px; min-width: 720px; }
+.dgd-table {
+  table-layout: fixed;
+}
+.dgd-table .dgd-select-col {
+  width: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  padding-left: 7px;
+  padding-right: 7px;
+}
 .dgd-flagship-grid th { height: 34px; }
 .dgd-flagship-grid td { height: 38px; }
 .dgd-flagship-grid tr { outline: 0; }

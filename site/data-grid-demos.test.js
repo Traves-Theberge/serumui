@@ -29,6 +29,8 @@ test("preserves the standard SerumUI preview chrome", () => {
   const html = demos.html();
 
   assert.doesNotMatch(html, /<h1/);
+  assert.doesNotMatch(html, /dgd-flagship-head"><div><h2/);
+  assert.match(html, /<h2><span class="dgd-heading-number">01<\/span> Full example/);
   assert.equal((html.match(/dgd-heading-number/g) || []).length, 10);
   assert.equal((html.match(/data-dgd-fullscreen(?:\s|>)/g) || []).length, 10);
   assert.equal((html.match(/data-dgd-vp="desktop"/g) || []).length, 10);
@@ -38,7 +40,10 @@ test("preserves the standard SerumUI preview chrome", () => {
   assert.match(html, /data-dgd-mode="preview"><svg/);
   assert.match(source, /openColumnMenu/);
   assert.match(source, /dgd-badge is-/);
+  assert.match(source, /selectCol\.style\.width = "36px"/);
+  assert.match(source, /colgroup/);
   assert.match(styles, /dgd-flagship > \.dgd-stage/);
+  assert.match(styles, /\.dgd-table \{[\s\S]*table-layout: fixed/);
 });
 
 test("builds complete prompts for every basic example", () => {
