@@ -306,6 +306,8 @@ test("exposes controlled state actions in async toolbar and full example", () =>
   assert.match(source, /"Remove selection"/);
   assert.match(source, /Full grid state snapshot saved/);
   assert.match(source, /Full example grid state snapshot/);
+  assert.match(source, /snapshotOutput\.hidden = true/);
+  assert.match(source, /snapshotOutput\.hidden = false/);
 });
 
 test("quick filter requires every token and ignores case", () => {

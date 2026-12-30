@@ -2180,6 +2180,7 @@
     var savedSnapshot = "";
     var history = createGridHistory({ rows: localRows, state: state });
     var snapshotOutput = node("textarea", "dgd-output dgd-state-output");
+    snapshotOutput.hidden = true;
     snapshotOutput.readOnly = true;
     snapshotOutput.setAttribute("aria-label", "Full example grid state snapshot");
     function capture(message) {
@@ -2242,6 +2243,7 @@
     var saveButton = button("Save state", "", function () {
       savedSnapshot = gridSnapshot({ rows: localRows, state: state });
       snapshotOutput.value = savedSnapshot;
+      snapshotOutput.hidden = false;
       say("Saved full grid state snapshot with " + localRows.length + " rows.");
     });
     var restoreButton = button("Restore state", "", function () {
