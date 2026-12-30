@@ -1971,6 +1971,15 @@ ${flatNames().join(" · ")}</pre></div>
     return { type: "home" };
   }
 
+  // Sidebar position and filter survive reloads (per tab) and anything that resets the scroller.
+  const NAV_KEY = "serumui.nav";
+  let navTop = 0;
+  const saveNav = () => sessionStorage.setItem(NAV_KEY, JSON.stringify({ top: navTop, filter }));
+
+  function markActiveNav(route) {
+    $$(".nav-item").forEach((b) => b.classList.toggle("on", b.dataset.h === location.hash || (route.type === "featured" && b.dataset.h === "#/components/featured")));
+  }
+
   function render() {
     const route = parseRoute();
     const isHome = route.type === "home";
@@ -1996,7 +2005,8 @@ ${flatNames().join(" · ")}</pre></div>
       e.preventDefault();
       document.getElementById(a.dataset.to)?.scrollIntoView({ behavior: "smooth" });
     }));
-    $$(".nav-item").forEach((b) => b.classList.toggle("on", b.dataset.h === location.hash || (route.type === "featured" && b.dataset.h === "#/components/featured")));
+    markActiveNav(route);
+    if (!$("#side").scrollTop) $("#side").scrollTop = navTop;
     $$(".topnav a").forEach((a) => {
       const k = a.dataset.k;
       const on = (route.type === "home" && k === "home")
@@ -2169,9 +2179,12 @@ ${flatNames().join(" · ")}</pre></div>
     const side = $("#side");
     const pos = $("#sideFilter") ? $("#sideFilter").selectionStart : 0;
     side.innerHTML = navHTML();
+    markActiveNav(parseRoute());
     const inp = $("#sideFilter");
     inp.focus(); inp.setSelectionRange(pos, pos);
     inp.addEventListener("input", (e) => { filter = e.target.value; renderNavOnly(); });
+    navTop = side.scrollTop;
+    saveNav();
   }
 
   function init() {
@@ -2182,7 +2195,10 @@ ${flatNames().join(" · ")}</pre></div>
     $("#packMenu").innerHTML = Object.entries(S.packs).map(([k, p]) =>
       `<button data-pack="${k}" class="${k === pack ? "on" : ""}"><i class="swatch-dot" style="background:${p.colors.accent}"></i><span>${p.label}</span><span class="meta">${p.dark ? "dark" : "light"}</span></button>`
     ).join("");
+    ({ top: navTop = 0, filter = "" } = JSON.parse(sessionStorage.getItem(NAV_KEY) || "{}"));
     $("#side").innerHTML = navHTML();
+    // A hidden sidebar (home page) reports 0, which must not overwrite the saved position.
+    $("#side").addEventListener("scroll", (e) => { if (e.target.clientHeight) { navTop = e.target.scrollTop; saveNav(); } }, { passive: true });
     $("#sideFilter").addEventListener("input", (e) => { filter = e.target.value; renderNavOnly(); });
     $("#side").addEventListener("click", (e) => { const b = e.target.closest("[data-h]"); if (b) location.hash = b.dataset.h; });
     $("#packBtn").addEventListener("click", (e) => { e.stopPropagation(); $("#packMenu").classList.toggle("hidden"); });
