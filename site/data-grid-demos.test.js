@@ -5,6 +5,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "data-grid-demos.js"), "utf8");
+const styles = fs.readFileSync(path.join(__dirname, "data-grid-demos.css"), "utf8");
 const context = vm.createContext({ window: {} });
 vm.runInContext(source, context, { filename: "data-grid-demos.js" });
 const demos = context.window.DATA_GRID_DEMOS;
@@ -308,7 +309,7 @@ test("exposes controlled state actions in async toolbar and full example", () =>
   assert.match(source, /dgd-row-number/);
   assert.match(source, /changedCells\.add/);
   assert.match(source, /is-cell-changed/);
-  assert.match(source, /prefers-reduced-motion/);
+  assert.match(styles, /prefers-reduced-motion/);
   assert.match(source, /Full grid state snapshot saved/);
   assert.match(source, /Full example grid state snapshot/);
   assert.match(source, /snapshotOutput\.hidden = true/);
