@@ -1976,7 +1976,7 @@ ${flatNames().join(" · ")}</pre></div>
     const isHome = route.type === "home";
     document.body.classList.toggle("is-home", isHome);
     document.body.classList.toggle("is-component", route.type === "component");
-    if (route.type !== "component" && previewFs) {
+    if ((route.type !== "component" || codeMode) && previewFs) {
       previewFs = false;
       document.body.classList.remove("pv-is-fs");
     }
@@ -2047,16 +2047,20 @@ ${flatNames().join(" · ")}</pre></div>
         const fsClose = $("#pvFsClose");
         const handle = $("#pvResizeHandle");
 
+        const zoom = window.PreviewZoom.bind(frame);
         const setFs = (on) => {
           previewFs = !!on;
           frame?.classList.toggle("is-fullscreen", previewFs);
           document.body.classList.toggle("pv-is-fs", previewFs);
+          zoom.reset();
           setTimeout(() => window.dispatchEvent(new Event("resize")), 40);
         };
         const onFsKey = (e) => { if (e.key === "Escape" && previewFs) setFs(false); };
         document.addEventListener("keydown", onFsKey);
         fsBtn?.addEventListener("click", () => setFs(!previewFs));
         fsClose?.addEventListener("click", () => setFs(false));
+        // a re-render while fullscreen (e.g. back/forward) must restore the body class that hides the header
+        if (previewFs) setFs(true);
 
         $$("#viewTabs [data-vp]").forEach((btn) => btn.addEventListener("click", () => {
           previewViewport = btn.dataset.vp;
@@ -2117,6 +2121,7 @@ ${flatNames().join(" · ")}</pre></div>
         });
 
         demoCleanup = () => {
+          zoom.destroy();
           document.removeEventListener("keydown", onFsKey);
           window.removeEventListener("pointermove", onResizeMove);
           window.removeEventListener("pointerup", onResizeEnd);
