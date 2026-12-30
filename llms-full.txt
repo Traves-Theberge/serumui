@@ -241,7 +241,7 @@ pub fn plain_grid<Msg>( mut v: ui.View<Msg>, key: str, headers: [str], rows: Vec
 ```
 
 #### `data_grid` (`D`) — `src/components/data_grid.blood`
-Controlled typed grid with responsive wide/narrow layout, search, per-column filters, stable sorting, pagination, selection, basic editing, column/row resize with keyboard paths, reorder/visibility, and CSV export.
+Controlled typed grid with responsive wide/narrow layout, search, compound typed filters, stable sorting, pagination, selection, basic editing, column/row resize with keyboard paths, reorder/visibility, and CSV export.
 
 Install: `python3 registry/add.py --registry https://serumui.pages.dev --out ./src data_grid`
 ```blood

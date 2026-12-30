@@ -110,6 +110,7 @@ test("documents the reduced native signature and defaults", () => {
     "pub width: f32 = 148.0",
     "pub min_width: f32 = 72.0",
     "pub sortable: bool = true",
+    "pub filter_kind: DataGridFilterKind = .Text",
     "pub editable: bool = false",
     "pub format: DataGridFormat = .Auto",
     "pub page_size: u64 = 25u64",
@@ -138,6 +139,32 @@ test("filters, sorts, and searches without mutating source rows", () => {
   assert.deepEqual(Array.from(filtered, (row) => row.id), ["r3", "r6"]);
   assert.deepEqual(Array.from(sorted, (row) => row.id), ["r6", "r3", "r1", "r5", "r2", "r4"]);
   assert.deepEqual(Array.from(behavior.rows, (row) => row.id), sourceIds);
+});
+
+test("composes typed filter operators, ranges, and joins", () => {
+  const behavior = demos.behavior;
+  const readyAndHigh = behavior.filterRows(behavior.rows, [
+    { column: "status", operator: "equals", value: "Ready", value2: "" },
+    { column: "score", operator: "gte", value: "90", value2: "" }
+  ], "and");
+  const readyOrLow = behavior.filterRows(behavior.rows, [
+    { column: "status", operator: "equals", value: "Ready", value2: "" },
+    { column: "count", operator: "lt", value: "10", value2: "" }
+  ], "or");
+  const between = behavior.filterRows(behavior.rows, [
+    { column: "count", operator: "between", value: "10", value2: "20" }
+  ], "and");
+
+  assert.deepEqual(Array.from(readyAndHigh, (row) => row.id), ["r1", "r6"]);
+  assert.deepEqual(Array.from(readyOrLow, (row) => row.id), ["r1", "r2", "r3", "r4", "r6"]);
+  assert.deepEqual(Array.from(between, (row) => row.id), ["r1", "r5"]);
+  assert.equal(behavior.filterInputKind("number", "between"), "range");
+  assert.deepEqual(behavior.normalizeFilterDraft({ logic: "or", conditions: [
+    { column: "count", operator: "gt", value: 12 },
+    { column: "score", operator: "lt", value: 90 },
+    { column: "name", operator: "equals", value: "ignored" }
+  ] }).conditions.length, 2);
+  assert.match(demos.exampleHtml("filters"), /Typed compound filters|data-dgd-stage="filters"/);
 });
 
 test("neutralizes formulas and quotes CSV values", () => {

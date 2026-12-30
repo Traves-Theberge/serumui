@@ -1781,6 +1781,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
           ["min_width", "f32", "72.0; enforced by Resize."],
           ["sortable", "bool", "true"],
           ["filterable", "bool", "true"],
+          ["filter_kind", "DataGridFilterKind", ".Text; .Number, .Date, .Set, or .Boolean selects the typed controls."],
           ["editable", "bool", "false"],
           ["resizable", "bool", "true"],
           ["movable", "bool", "true"],
@@ -1796,7 +1797,8 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
         const state = [
           ["sort_column / sort", "u64 / DataGridSort", "0 / .None; stable single-column sort."],
           ["query", "str", "\"\"; global text query."],
-          ["filters", "Vec<str>", "One contains filter per source column."],
+          ["filters / filter_specs", "Vec<str> / Vec<DataGridFilterSpec>", "Legacy per-column text plus typed operator, range, and set conditions."],
+          ["filter_join / panel", "DataGridFilterJoin / DataGridPanel", ".All / .None; combine conditions and control the filter panel."],
           ["page / page_size", "u64 / u64", "0 / 25; zero size normalizes to 25."],
           ["selected", "Vec<str>", "[]; stable selected row IDs."],
           ["order / widths / hidden", "Vec<u64> / Vec<f32> / Vec<bool>", "Caller-owned source order, width, and visibility."],
@@ -1810,11 +1812,15 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
           ["DataGridValue", "Text / Integer / Number / Boolean / Date / Empty", "Typed stored values; Date accepts YYYY-MM-DD input."],
           ["DataGridSort", "None / Asc / Desc", "Cycles per source column."],
           ["DataGridEditor", "Auto / Text / Number / Boolean / Date / Select", "Basic validated editor choice."],
+          ["DataGridFilterOp / Kind / Join", "Operator / typed input / All or Any", "Text, numeric, date, boolean, range, and set filtering."],
           ["DataGridFormat", "Auto / Plain / Currency / Percent / Boolean", "Presentation formatting for typed cells."]
         ];
         const actions = [
           ["Sort", "Cycle a stable single-column sort."],
-          ["Query / Filter / ClearFilters", "Update global search and per-column contains filters."],
+          ["Query / Filter / ClearFilters", "Update global search, legacy per-column filters, and clear active conditions."],
+          ["SetFilter / AddFilter / RemoveFilter", "Apply and compose type-aware conditions."],
+          ["SetRangeFilter / SetFilterValues", "Apply numeric/date ranges or include/exclude sets."],
+          ["SetFilterJoin / OpenPanel / ClosePanel", "Choose AND/OR behavior and open or close the typed filter panel."],
           ["Page / PageSize", "Update pagination; the reducer clamps the page."],
           ["Select / SelectPage / ClearSelection", "Mutate stable-ID selection."],
           ["Focus", "Move the roving row/column focus target."],

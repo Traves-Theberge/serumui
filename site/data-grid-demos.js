@@ -28,8 +28,8 @@
     {
       id: "filters",
       title: "Column filters",
-      summary: "Combine simple contains filters without a separate filter panel.",
-      source: 'state.grid = data_grid_apply(state.grid,\n    .Filter { column: 1u64, text: "Ready" }, rows, columns)'
+      summary: "Combine up to two typed conditions with text, range, date, boolean, and set operators.",
+      source: 'state.grid = data_grid_apply(state.grid,\n    .SetRangeFilter { column: 2u64, op: .InRange, from: "10", to: "25" }, rows, columns)'
     },
     {
       id: "sort",
@@ -81,8 +81,8 @@
       "Search reads the text representation of every typed value; the host owns case and locale policy."
     ],
     filters: [
-      "DataGridAction.Filter updates one contains filter indexed by the source column.",
-      "Filters compose conjunctively and ClearFilters also clears the global query."
+      "SetFilter, SetRangeFilter, SetFilterValues, and ClearColumnFilter update typed caller-owned conditions.",
+      "AddFilter composes up to two conditions; SetFilterJoin selects AND or OR, while ClearFilters also clears search."
     ],
     sort: [
       "DataGridAction.Sort cycles a single source column through None, Asc and Desc.",
@@ -117,7 +117,7 @@
 
   var reference = {
     search: [["query", "str = \"\"", "Global text query."], ["Query { text }", "DataGridAction", "Replace search and reset the page."]],
-    filters: [["filters", "Vec<str> = []", "One contains filter per source column."], ["Filter / ClearFilters", "DataGridAction", "Update one filter or clear all filters."]],
+    filters: [["filter_specs", "Vec<DataGridFilterSpec> = []", "Typed condition, range, and set state per source column."], ["filter_join", "DataGridFilterJoin = All", "Combine active conditions with AND or OR."], ["SetFilter / SetRangeFilter / SetFilterValues", "DataGridAction", "Apply typed, range, or set filters."], ["AddFilter / RemoveFilter / ClearFilters", "DataGridAction", "Compose conditions and clear active filters."]],
     sort: [["sort_column / sort", "u64 / DataGridSort", "Source column and None, Asc, or Desc."], ["Sort { column }", "DataGridAction", "Cycle the selected column."]],
     paging: [["page / page_size", "u64 / u64 = 0 / 25", "Zero-based page and rows per page."], ["Page / PageSize", "DataGridAction", "Move or resize the page."]],
     selection: [["selected", "Vec<str> = []", "Stable selected row IDs."], ["Select / SelectPage", "DataGridAction", "Toggle a row or the visible page."]],
@@ -152,7 +152,84 @@
     });
   }
 
-  function filterRows(data, filters) {
+  function matchesFilter(row, condition) {
+    var value = row[condition.column];
+    var expected = condition.value;
+    if (condition.operator === "is-empty") return value === null || value === undefined || String(value) === "";
+    if (condition.operator === "is-true" || condition.operator === "is-false") {
+      return Boolean(value) === (condition.operator === "is-true");
+    }
+    if (condition.operator === "gt" || condition.operator === "gte" || condition.operator === "lt" || condition.operator === "lte") {
+      var numeric = Number(value);
+      var target = Number(expected);
+      if (!Number.isFinite(numeric) || !Number.isFinite(target)) return false;
+      if (condition.operator === "gt") return numeric > target;
+      if (condition.operator === "gte") return numeric >= target;
+      if (condition.operator === "lt") return numeric < target;
+      return numeric <= target;
+    }
+    if (condition.operator === "before" || condition.operator === "after") {
+      var actualDate = Date.parse(String(value));
+      var expectedDate = Date.parse(String(expected));
+      if (!Number.isFinite(actualDate) || !Number.isFinite(expectedDate)) return false;
+      return condition.operator === "before" ? actualDate < expectedDate : actualDate > expectedDate;
+    }
+    if (condition.operator === "between" || condition.operator === "not-between") {
+      var actualRange = Number(value);
+      var low = Number(expected);
+      var high = Number(condition.value2);
+      if (!Number.isFinite(actualRange) || !Number.isFinite(low) || !Number.isFinite(high)) return false;
+      var inside = actualRange >= low && actualRange <= high;
+      return condition.operator === "between" ? inside : !inside;
+    }
+    var actual = String(value == null ? "" : value).toLowerCase();
+    var wanted = String(expected == null ? "" : expected).toLowerCase();
+    if (condition.operator === "equals") return actual === wanted;
+    if (condition.operator === "not-equals") return actual !== wanted;
+    if (condition.operator === "starts") return actual.indexOf(wanted) === 0;
+    if (condition.operator === "ends") return actual.slice(-wanted.length) === wanted;
+    return actual.indexOf(wanted) >= 0;
+  }
+
+  function filterInputKind(type, operator) {
+    if (operator === "is-empty" || operator === "is-true" || operator === "is-false") return "none";
+    if (operator === "between" || operator === "not-between") return "range";
+    if (type === "set" || type === "boolean") return "select";
+    if (type === "date") return "date";
+    if (type === "number") return "number";
+    return "text";
+  }
+
+  function filterOperators(type) {
+    if (type === "number") return [["equals", "Equals"], ["not-equals", "Not equals"], ["gt", "Greater than"], ["gte", "At least"], ["lt", "Less than"], ["lte", "At most"], ["between", "Between"], ["not-between", "Not between"], ["is-empty", "Is empty"]];
+    if (type === "date") return [["equals", "Equals"], ["before", "Before"], ["after", "After"], ["is-empty", "Is empty"]];
+    if (type === "boolean") return [["is-true", "Is true"], ["is-false", "Is false"], ["is-empty", "Is empty"]];
+    if (type === "set") return [["equals", "Is"], ["not-equals", "Is not"], ["contains", "Contains value"], ["is-empty", "Is empty"]];
+    return [["contains", "Contains"], ["not-equals", "Does not equal"], ["equals", "Equals"], ["starts", "Starts with"], ["ends", "Ends with"], ["is-empty", "Is empty"]];
+  }
+
+  function normalizeFilterDraft(draft) {
+    return {
+      logic: draft && draft.logic === "or" ? "or" : "and",
+      conditions: ((draft && draft.conditions) || []).slice(0, 2).map(function (condition) {
+        return {
+          column: condition.column,
+          operator: condition.operator,
+          value: condition.value == null ? "" : condition.value,
+          value2: condition.value2 == null ? "" : condition.value2
+        };
+      })
+    };
+  }
+
+  function filterRows(data, filters, logic) {
+    if (Array.isArray(filters)) {
+      if (!filters.length) return data.slice();
+      return data.filter(function (row) {
+        var checks = filters.map(function (condition) { return matchesFilter(row, condition); });
+        return logic === "or" ? checks.some(Boolean) : checks.every(Boolean);
+      });
+    }
     return data.filter(function (row) {
       return Object.keys(filters).every(function (column) {
         var wanted = String(filters[column] || "").toLowerCase();
@@ -322,8 +399,8 @@
       "Provide complete usage and state/event wiring for the shipped basic DataGrid surface.",
       "Exact relevant signature: " + fullSignature,
       "Parameters, types and defaults:",
-      "- DataGridColumn: id, label, width=148, min_width=72, sortable/filterable/editable/resizable/movable booleans, format, editor, options.",
-      "- DataGridState: sort, query, per-column filters, page, page_size=25, selected, order, widths, hidden, selection, focus, edit state, row_height=36.",
+      "- DataGridColumn: id, label, width=148, min_width=72, sortable/filterable/filter_kind/editable/resizable/movable, format, editor, options.",
+      "- DataGridState: sort, query, typed filter_specs/filter_join, legacy per-column filters, page, page_size=25, selected, order, widths, hidden, selection, focus, edit state, row_height=36.",
       "Accessibility and edge cases: preserve stable IDs, row selectability, valid typed edits, page clamping, and keyboard focus.",
       "Use data_grid_apply for actions and data_grid_edit_value before committing source data."
     ].join("\n");
@@ -336,6 +413,8 @@
       data: rows.map(function (row) { return Object.assign({}, row); }),
       query: "",
       filters: {},
+      filterConditions: [],
+      filterJoin: "and",
       sort: null,
       page: 0,
       pageSize: 3,
@@ -357,7 +436,7 @@
 
   function visibleRows(state) {
     var searched = quickFilterRows(state.data, state.query);
-    var filtered = filterRows(searched, state.filters);
+    var filtered = filterRows(filterRows(searched, state.filters), state.filterConditions, state.filterJoin);
     return sortRows(filtered, state.sort);
   }
 
@@ -382,8 +461,220 @@
       : "btn " + visual + " sm dgd-button ";
     var element = node("button", base + (className || "dgd-button"), text);
     element.type = "button";
-    element.addEventListener("click", onClick);
+    if (onClick) element.addEventListener("click", onClick);
     return element;
+  }
+
+  var activeFilterPopover = null;
+
+  function selectField(labelText, values, selected) {
+    var wrap = node("label", "dgd-field dgd-popover-field");
+    wrap.appendChild(node("span", "", labelText));
+    var control = node("select", "dgd-select");
+    values.forEach(function (value) {
+      var option = node("option", "", value[1] || value[0] || value);
+      option.value = value[0] || value;
+      if (String(option.value) === String(selected)) option.selected = true;
+      control.appendChild(option);
+    });
+    wrap.appendChild(control);
+    return { wrap: wrap, control: control };
+  }
+
+  function openPopover(anchor, content, options) {
+    if (activeFilterPopover) activeFilterPopover(false);
+    var popup = node("div", "dgd-popover " + ((options && options.className) || ""));
+    popup.setAttribute("role", "dialog");
+    popup.tabIndex = -1;
+    popup.appendChild(content);
+    document.body.appendChild(popup);
+    var observer = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
+    if (observer) observer.observe(popup);
+    anchor.setAttribute("aria-expanded", "true");
+    anchor.classList.add("is-open");
+    var closed = false;
+    function place() {
+      var edge = 8;
+      var trigger = anchor.getBoundingClientRect();
+      var box = popup.getBoundingClientRect();
+      var left = Math.min(
+        Math.max(edge, trigger.left),
+        Math.max(edge, document.documentElement.clientWidth - box.width - edge)
+      );
+      var roomBelow = document.documentElement.clientHeight - trigger.bottom - edge;
+      popup.style.left = left + "px";
+      popup.style.top = (roomBelow >= box.height
+        ? trigger.bottom + 6
+        : Math.max(edge, trigger.top - box.height - 6)) + "px";
+      popup.style.maxHeight = Math.max(120, document.documentElement.clientHeight - edge * 2) + "px";
+      popup.classList.add("is-ready");
+    }
+    function close(returnFocus) {
+      if (closed) return;
+      closed = true;
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", keydown);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+      if (observer) observer.disconnect();
+      popup.remove();
+      anchor.setAttribute("aria-expanded", "false");
+      anchor.classList.remove("is-open");
+      if (returnFocus && anchor.isConnected) anchor.focus();
+      if (activeFilterPopover === close) activeFilterPopover = null;
+    }
+    function outside(event) {
+      if (!popup.contains(event.target) && !anchor.contains(event.target)) close(false);
+    }
+    function keydown(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+      } else if (event.key === "Tab") {
+        var controls = Array.prototype.slice.call(popup.querySelectorAll("button:not(:disabled),input:not(:disabled),select:not(:disabled)"));
+        if (!controls.length) return;
+        var current = controls.indexOf(document.activeElement);
+        var next = event.shiftKey
+          ? current <= 0 ? controls.length - 1 : current - 1
+          : (current + 1) % controls.length;
+        event.preventDefault();
+        controls[next].focus();
+      }
+    }
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", keydown);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    activeFilterPopover = close;
+    place();
+    window.requestAnimationFrame(function () {
+      place();
+      var first = popup.querySelector("input,select,button");
+      if (first) first.focus();
+    });
+    return close;
+  }
+
+  function setFilterTriggerState(trigger, state, label) {
+    var active = state.filterConditions.length > 0;
+    trigger.classList.toggle("is-active", active);
+    trigger.setAttribute("aria-pressed", active ? "true" : "false");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-label", (active ? "Edit active filters for " : "Filter ") + label);
+  }
+
+  function openTypedFilterPopover(anchor, applied, onApply, say) {
+    var definitions = [
+      ["name", "Name", "text", []],
+      ["status", "Status", "set", ["Ready", "Review", "Blocked"]],
+      ["count", "Count", "number", []],
+      ["score", "Score", "number", []],
+      ["team", "Team", "set", ["Field", "Studio"]],
+      ["active", "Active", "boolean", []],
+      ["updated", "Updated", "date", []]
+    ];
+    var draft = normalizeFilterDraft(applied);
+    var content = node("div", "dgd-filter-popover");
+    var logic = selectField("Combine", [["and", "AND"], ["or", "OR"]], draft.logic);
+    var list = node("div", "dgd-filter-conditions");
+    function draw() {
+      list.replaceChildren();
+      draft.conditions.forEach(function (condition, index) {
+        var definition = definitions.filter(function (item) { return item[0] === condition.column; })[0] || definitions[0];
+        var line = node("fieldset", "dgd-filter-condition");
+        line.appendChild(node("legend", "", "Condition " + (index + 1)));
+        var column = selectField("Column", definitions.map(function (item) { return [item[0], item[1]]; }), condition.column);
+        var operator = selectField("Operator", filterOperators(definition[2]), condition.operator);
+        var inputs = node("div", "dgd-filter-inputs");
+        var kind = filterInputKind(definition[2], condition.operator);
+        if (kind === "none") {
+          inputs.appendChild(node("span", "dgd-hint", "No value required"));
+        } else if (kind === "select") {
+          var select = node("select", "dgd-select");
+          var choices = definition[2] === "boolean" ? ["true", "false"] : definition[3];
+          choices.forEach(function (choice) {
+            var option = node("option", "", choice);
+            option.value = choice;
+            option.selected = String(condition.value) === choice;
+            select.appendChild(option);
+          });
+          select.addEventListener("change", function () { condition.value = select.value; });
+          inputs.appendChild(select);
+        } else {
+          var value = node("input", "dgd-input");
+          value.type = kind;
+          value.value = condition.value;
+          value.setAttribute("aria-label", "Value for condition " + (index + 1));
+          value.addEventListener("input", function () { condition.value = value.value; });
+          inputs.appendChild(value);
+          if (kind === "range") {
+            value.type = "number";
+            var upper = node("input", "dgd-input");
+            upper.type = "number";
+            upper.value = condition.value2 || "";
+            upper.setAttribute("aria-label", "Upper value for condition " + (index + 1));
+            upper.addEventListener("input", function () { condition.value2 = upper.value; });
+            inputs.appendChild(upper);
+          }
+        }
+        column.control.addEventListener("change", function () {
+          condition.column = column.control.value;
+          var next = definitions.filter(function (item) { return item[0] === condition.column; })[0];
+          condition.operator = filterOperators(next[2])[0][0];
+          condition.value = next[2] === "set" ? next[3][0] : "";
+          condition.value2 = "";
+          draw();
+        });
+        operator.control.addEventListener("change", function () {
+          condition.operator = operator.control.value;
+          draw();
+        });
+        line.append(column.wrap, operator.wrap, inputs);
+        list.appendChild(line);
+      });
+    }
+    draw();
+    var add = button("Add condition", "", function () {
+      if (draft.conditions.length >= 2) return;
+      draft.conditions.push({ column: "count", operator: "gt", value: "0", value2: "" });
+      add.disabled = draft.conditions.length >= 2;
+      draw();
+    });
+    add.disabled = draft.conditions.length >= 2;
+    var reset = button("Reset", "", function () {
+      draft = normalizeFilterDraft(applied);
+      logic.control.value = draft.logic;
+      add.disabled = draft.conditions.length >= 2;
+      draw();
+      say("Filter draft reset to applied state.");
+    });
+    var clear = button("Clear", "", function () {
+      draft = { logic: "and", conditions: [] };
+      logic.control.value = "and";
+      add.disabled = false;
+      draw();
+      say("Filter draft cleared; Apply commits the clear.");
+    });
+    var cancel = button("Cancel", "", function () {
+      close(true);
+      say("Filter changes cancelled.");
+    });
+    var apply = button("Apply", "is-primary", function () {
+      draft.logic = logic.control.value;
+      onApply(normalizeFilterDraft(draft));
+      close(true);
+    });
+    var actions = node("div", "dgd-popover-actions");
+    actions.append(reset, clear, cancel, apply, add);
+    content.append(node("div", "dgd-popover-title", "Typed compound filters"), logic.wrap, list, actions);
+    content.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && event.target.tagName !== "BUTTON") {
+        event.preventDefault();
+        apply.click();
+      }
+    });
+    var close = openPopover(anchor, content, { className: "dgd-filter-layer dgd-wide-layer" });
   }
 
   function columnMinimumWidth(id, full) {
@@ -596,9 +887,31 @@
     }
     var count = node("span", "dgd-count", visible.length + " rows · " + state.selected.size + " selected");
     if (!full) toolbar.appendChild(count);
+    if (mode === "filters") {
+      var compoundFilter = button(
+        state.filterConditions.length ? "Filters (" + state.filterConditions.length + ")" : "Filters",
+        "dgd-button",
+        function () {
+          openTypedFilterPopover(compoundFilter, {
+            logic: state.filterJoin,
+            conditions: state.filterConditions
+          }, function (next) {
+            state.filterConditions = next.conditions;
+            state.filterJoin = next.logic;
+            state.page = 0;
+            renderGrid(stage, state, mode, say);
+            say(next.conditions.length + " typed conditions applied with " + next.logic.toUpperCase() + ".");
+          }, say);
+        }
+      );
+      setFilterTriggerState(compoundFilter, state, "columns");
+      toolbarRight.appendChild(compoundFilter);
+    }
     toolbarRight.appendChild(button("Clear filters", "dgd-button", function () {
       state.query = "";
       state.filters = {};
+      state.filterConditions = [];
+      state.filterJoin = "and";
       state.page = 0;
       renderGrid(stage, state, mode, say);
       say("Filters cleared");
@@ -701,16 +1014,19 @@
       head.appendChild(menuButton);
       if (full && id === "status") {
         var filterButton = button("", "dgd-icon-button", function () {
-          var statuses = ["", "Ready", "Review", "Blocked"];
-          var current = statuses.indexOf(state.filters.status || "");
-          state.filters.status = statuses[(current + 1) % statuses.length];
-          state.page = 0;
-          renderGrid(stage, state, mode, say);
-          say(state.filters.status ? state.filters.status + " status filter applied" : "All statuses shown");
+          openTypedFilterPopover(filterButton, {
+            logic: state.filterJoin,
+            conditions: state.filterConditions
+          }, function (next) {
+            state.filterConditions = next.conditions;
+            state.filterJoin = next.logic;
+            state.page = 0;
+            renderGrid(stage, state, mode, say);
+            say(next.conditions.length + " typed conditions applied with " + next.logic.toUpperCase() + ".");
+          }, say);
         });
         filterButton.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16l-6.5 7v5l-3 2v-7Z"/></svg>';
-        filterButton.setAttribute("aria-label", "Filter Status");
-        filterButton.classList.toggle("is-active", Boolean(state.filters.status));
+        setFilterTriggerState(filterButton, state, "Status");
         head.appendChild(filterButton);
       }
       th.appendChild(head);
@@ -961,6 +1277,9 @@
     var stage = root.querySelector('[data-dgd-stage="' + id + '"]');
     if (!stage) return function () {};
     var state = makeState(id === "full-example");
+    if (id === "filters") {
+      state.filterConditions = [{ column: "status", operator: "equals", value: "Ready", value2: "" }];
+    }
     var section = stage.closest(".dgd-section") || root;
     var live = section.querySelector(".dgd-live");
     function say(message) { if (live) live.textContent = message; }
@@ -1063,6 +1382,10 @@
       csvValue: csvValue,
       quickFilterRows: quickFilterRows,
       filterRows: filterRows,
+      matchesFilter: matchesFilter,
+      filterOperators: filterOperators,
+      filterInputKind: filterInputKind,
+      normalizeFilterDraft: normalizeFilterDraft,
       sortRows: sortRows,
       parseEdit: parseEdit
     }
