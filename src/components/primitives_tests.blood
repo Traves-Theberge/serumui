@@ -70,6 +70,9 @@ test "confirm button arms then confirms" {
         move cmds
     })
     assert s.stage == 1
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, |_s: PrimTestState, mut v: ui.View<PrimTestMsg>| {
+        confirm_button(mut v, "del", "Delete", true, p, .Arm, .Confirm)
+    })
     w.input_with(mut s, .Activate { id: id }, |_s: PrimTestState, mut v: ui.View<PrimTestMsg>| {
         confirm_button(mut v, "del", "Delete", true, p, .Arm, .Confirm)
     }, |mut s: PrimTestState, move msg: PrimTestMsg, move cmds: ui.Cmds<PrimTestMsg>| -> ui.Cmds<PrimTestMsg> {
