@@ -571,6 +571,11 @@
     trigger.setAttribute("aria-label", (active ? "Edit active filters for " : "Filter ") + label);
   }
 
+  function filterAppliedMessage(next) {
+    if (next.conditions.length === 1) return "1 filter applied.";
+    return next.conditions.length + " filters applied with " + next.logic.toUpperCase() + ".";
+  }
+
   function openTypedFilterPopover(anchor, applied, onApply, say) {
     var definitions = [
       ["name", "Name", "text", []],
@@ -955,7 +960,7 @@
             state.filterJoin = next.logic;
             state.page = 0;
             renderGrid(stage, state, mode, say);
-            say(next.conditions.length + " typed conditions applied with " + next.logic.toUpperCase() + ".");
+            say(filterAppliedMessage(next));
           }, say);
         }
       );
@@ -1077,7 +1082,7 @@
             state.filterJoin = next.logic;
             state.page = 0;
             renderGrid(stage, state, mode, say);
-            say(next.conditions.length + " typed conditions applied with " + next.logic.toUpperCase() + ".");
+            say(filterAppliedMessage(next));
           }, say);
         });
         filterButton.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16l-6.5 7v5l-3 2v-7Z"/></svg>';
@@ -1443,6 +1448,7 @@
       filterOperators: filterOperators,
       filterInputKind: filterInputKind,
       normalizeFilterDraft: normalizeFilterDraft,
+      filterAppliedMessage: filterAppliedMessage,
       sortRows: sortRows,
       parseEdit: parseEdit
     }

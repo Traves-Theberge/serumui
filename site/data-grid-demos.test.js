@@ -164,6 +164,8 @@ test("composes typed filter operators, ranges, and joins", () => {
   assert.deepEqual(Array.from(inSet, (row) => row.id), ["r2", "r4", "r5"]);
   assert.equal(behavior.filterInputKind("number", "between"), "range");
   assert.equal(behavior.filterInputKind("set", "in-set"), "checklist");
+  assert.equal(behavior.filterAppliedMessage({ logic: "and", conditions: [{ column: "status" }] }), "1 filter applied.");
+  assert.equal(behavior.filterAppliedMessage({ logic: "or", conditions: [{}, {}] }), "2 filters applied with OR.");
   assert.deepEqual(behavior.normalizeFilterDraft({ logic: "or", conditions: [
     { column: "count", operator: "gt", value: 12 },
     { column: "score", operator: "lt", value: 90 },
