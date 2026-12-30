@@ -63,6 +63,83 @@
     }).map(function (entry) { return entry.row; });
   }
 
+  function cloneGridValue(value) {
+    if (Object.prototype.toString.call(value) === "[object Set]") return { __dgdSet: Array.from(value) };
+    if (Array.isArray(value)) return value.map(cloneGridValue);
+    if (value && typeof value === "object") {
+      return Object.keys(value).reduce(function (copy, key) {
+        copy[key] = cloneGridValue(value[key]);
+        return copy;
+      }, {});
+    }
+    return value;
+  }
+
+  function restoreGridValue(value) {
+    if (value && Object.prototype.hasOwnProperty.call(value, "__dgdSet")) return new Set(value.__dgdSet);
+    if (Array.isArray(value)) return value.map(restoreGridValue);
+    if (value && typeof value === "object") {
+      return Object.keys(value).reduce(function (copy, key) {
+        copy[key] = restoreGridValue(value[key]);
+        return copy;
+      }, {});
+    }
+    return value;
+  }
+
+  function gridSnapshot(snapshot) {
+    return JSON.stringify(cloneGridValue(snapshot));
+  }
+
+  function restoreGridSnapshot(serialized) {
+    return restoreGridValue(JSON.parse(serialized));
+  }
+
+  function applyRowTransaction(source, transaction) {
+    var data = source.map(function (row) { return Object.assign({}, row); });
+    if (transaction.type === "add") return data.concat(Object.assign({}, transaction.row));
+    if (transaction.type === "update") {
+      return data.map(function (row) {
+        return row.id === transaction.id ? Object.assign({}, row, transaction.changes) : row;
+      });
+    }
+    if (transaction.type === "remove") return data.filter(function (row) { return row.id !== transaction.id; });
+    return data;
+  }
+
+  function createGridHistory(initial, limit) {
+    var past = [];
+    var current = gridSnapshot(initial);
+    var future = [];
+    var max = limit || 50;
+    return {
+      commit: function (snapshot) {
+        var serialized = gridSnapshot(snapshot);
+        if (serialized === current) return false;
+        past.push(current);
+        if (past.length > max) past.shift();
+        current = serialized;
+        future.length = 0;
+        return true;
+      },
+      undo: function () {
+        if (!past.length) return null;
+        future.push(current);
+        current = past.pop();
+        return restoreGridSnapshot(current);
+      },
+      redo: function () {
+        if (!future.length) return null;
+        past.push(current);
+        current = future.pop();
+        return restoreGridSnapshot(current);
+      },
+      canUndo: function () { return past.length > 0; },
+      canRedo: function () { return future.length > 0; },
+      size: function () { return { undo: past.length, redo: future.length }; }
+    };
+  }
+
   var demos = [
     {
       id: "typed",
@@ -1580,43 +1657,91 @@
   }
 
   function bindToolbar(card, stage, say, cleanups) {
-    var selected = new Set();
+    var localRows = rows.map(function (row) { return Object.assign({}, row); });
+    var state = { selected: new Set(), filter: "All", sort: "none", order: ["Name", "Status", "Count"] };
+    var saved = "";
     var status = node("span", "dgd-count", "No rows selected");
     var output = node("textarea", "dgd-output");
     output.readOnly = true;
     output.setAttribute("aria-label", "Toolbar export output");
+    var history = createGridHistory({ rows: localRows, state: state });
+    var undoButton;
+    var redoButton;
+    function capture() {
+      history.commit({ rows: localRows, state: state });
+      render();
+    }
+    function restore(snapshot, message) {
+      if (!snapshot) return;
+      localRows = snapshot.rows;
+      state = snapshot.state;
+      render();
+      say(message + "; history " + history.size().undo + " undo / " + history.size().redo + " redo.");
+    }
     var refresh = button("↻ Refresh", "", function () {
       refresh.disabled = true;
       status.textContent = "Refreshing…";
       say("Refreshing rows; selection and controls are disabled during the request.");
       window.setTimeout(function () {
         refresh.disabled = false;
-        status.textContent = selected.size + " rows selected";
+        status.textContent = state.selected.size + " rows selected";
         render();
-        say("Refresh complete; " + selected.size + " selections preserved.");
+        say("Refresh complete; " + state.selected.size + " selections preserved and snapshot still valid.");
       }, 300);
     });
+    undoButton = button("Undo", "", function () { restore(history.undo(), "Undid controlled grid change"); });
+    redoButton = button("Redo", "", function () { restore(history.redo(), "Redid controlled grid change"); });
     controls(stage, [
       refresh,
-      button("Select all", "", function () { selected = new Set(rows.map(function (row) { return row.id; })); render(); say(status.textContent); }),
-      button("Clear selection", "", function () { selected.clear(); render(); say("Selection cleared."); }),
+      undoButton,
+      redoButton,
+      button("Select all", "", function () { state.selected = new Set(localRows.map(function (row) { return row.id; })); capture(); say(status.textContent); }),
+      button("Clear selection", "", function () { state.selected.clear(); capture(); say("Selection cleared."); }),
+      button("Ready only", "", function () { state.filter = state.filter === "Ready" ? "All" : "Ready"; capture(); say("Filter " + state.filter + "."); }),
+      button("Sort count", "", function () { state.sort = state.sort === "count-asc" ? "count-desc" : "count-asc"; capture(); say("Sort " + state.sort + "."); }),
+      button("Move Count left", "", function () { var index = state.order.indexOf("Count"); state.order.splice(index, 1); state.order.splice(Math.max(0, index - 1), 0, "Count"); capture(); say("Layout " + state.order.join(", ") + "."); }),
+      button("Add row", "is-primary", function () {
+        var number = localRows.filter(function (row) { return row.id.indexOf("tx-") === 0; }).length + 1;
+        localRows = applyRowTransaction(localRows, { type: "add", row: { id: "tx-" + number, name: "Nova " + number, status: "Ready", count: number, score: 50, active: true, team: "Field", updated: "2026-12-29" } });
+        capture(); say("Added controlled transaction tx-" + number + ".");
+      }),
+      button("Update selected", "", function () {
+        var target = Array.from(state.selected)[0] || localRows[0] && localRows[0].id;
+        if (!target) { say("No row available to update."); return; }
+        localRows = applyRowTransaction(localRows, { type: "update", id: target, changes: { status: "Review", count: localRows.find(function (row) { return row.id === target; }).count + 1 } });
+        capture(); say("Updated " + target + ".");
+      }),
+      button("Remove selected", "", function () {
+        var target = Array.from(state.selected)[0];
+        if (!target) { say("Select a row before removing it."); return; }
+        localRows = applyRowTransaction(localRows, { type: "remove", id: target });
+        state.selected.delete(target);
+        capture(); say("Removed " + target + ".");
+      }),
+      button("Save state", "", function () { saved = gridSnapshot({ rows: localRows, state: state }); output.value = saved; say("Full grid state snapshot saved."); }),
+      button("Restore state", "", function () { if (!saved) { say("Save a snapshot before restoring."); return; } var snapshot = restoreGridSnapshot(saved); localRows = snapshot.rows; state = snapshot.state; capture(); say("Full grid state snapshot restored."); }),
       button("↓ Export", "", function () {
-        var values = rows.filter(function (row) { return !selected.size || selected.has(row.id); });
+        var values = localRows.filter(function (row) { return !state.selected.size || state.selected.has(row.id); });
         output.value = values.map(function (row) { return row.name + "," + row.status + "," + row.count; }).join("\n");
-        say("Exported " + values.length + " " + (selected.size ? "selected" : "visible") + " rows.");
+        say("Exported " + values.length + " " + (state.selected.size ? "selected" : "visible") + " rows.");
       }),
       status
     ]);
     var result = node("div");
     function render() {
-      status.textContent = selected.size ? selected.size + " rows selected" : "No rows selected";
-      result.replaceChildren(table(["", "Name", "Status", "Count"], rows.slice(0, 3).map(function (row) {
+      var visible = localRows.filter(function (row) { return state.filter === "All" || row.status === state.filter; });
+      if (state.sort.indexOf("count") === 0) visible = sortRows(visible, [{ column: "count", direction: state.sort === "count-asc" ? "asc" : "desc" }]);
+      status.textContent = (state.selected.size ? state.selected.size + " rows selected" : "No rows selected") + " · history " + history.size().undo + "/" + history.size().redo;
+      undoButton.disabled = !history.canUndo();
+      redoButton.disabled = !history.canRedo();
+      result.replaceChildren(table([""].concat(state.order), visible.map(function (row) {
         var check = node("input", "dgd-check");
         check.type = "checkbox";
-        check.checked = selected.has(row.id);
+        check.checked = state.selected.has(row.id);
         check.setAttribute("aria-label", "Select " + row.name);
-        listen(cleanups, check, "change", function () { check.checked ? selected.add(row.id) : selected.delete(row.id); render(); });
-        return [check, row.name, row.status, row.count];
+        listen(cleanups, check, "change", function () { check.checked ? state.selected.add(row.id) : state.selected.delete(row.id); capture(); });
+        var values = { Name: row.name, Status: row.status, Count: row.count };
+        return [check].concat(state.order.map(function (column) { return values[column]; }));
       })));
     }
     stage.append(result, output);
@@ -1627,9 +1752,21 @@
     var version = 1;
     var loading = false;
     var requestId = 0;
-    var selection = new Set(["r2"]);
+    var localRows = rows.map(function (row) { return Object.assign({}, row); });
+    var state = { selection: new Set(["r2"]), page: 0, sort: "none" };
+    var saved = "";
     var timer = null;
     var result = node("div");
+    var history = createGridHistory({ rows: localRows, state: state, version: version });
+    function capture() { history.commit({ rows: localRows, state: state, version: version }); render(); }
+    function restore(snapshot, message) {
+      if (!snapshot) return;
+      localRows = snapshot.rows;
+      state = snapshot.state;
+      version = snapshot.version;
+      render();
+      say(message + " at revision " + version + ".");
+    }
     var refresh = button("Refresh asynchronously", "is-primary", function () {
       if (loading) return;
       var current = ++requestId;
@@ -1641,8 +1778,8 @@
         version += 1;
         loading = false;
         refresh.disabled = false;
-        render();
-        say("Refresh v" + version + " complete; r2 selection and page state preserved.");
+        capture();
+        say("Refresh v" + version + " complete; selection and page state preserved.");
         timer = null;
       }, 650);
     });
@@ -1655,12 +1792,37 @@
       say("Stale response discarded; v" + version + " remains authoritative.");
     });
     var render = function () {
-      result.replaceChildren(table(["Name", "Revision"], rows.slice(0, 2).map(function (row) {
-        return [(selection.has(row.id) ? "● " : "○ ") + row.name, "v" + version];
+      result.replaceChildren(table(["Name", "Revision"], localRows.map(function (row) {
+        return [(state.selection.has(row.id) ? "● " : "○ ") + row.name, "v" + version];
       })));
+      undo.disabled = !history.canUndo();
+      redo.disabled = !history.canRedo();
     };
+    var undo = button("Undo", "", function () { restore(history.undo(), "Undid async controlled state"); });
+    var redo = button("Redo", "", function () { restore(history.redo(), "Redid async controlled state"); });
+    var save = button("Save snapshot", "", function () { saved = gridSnapshot({ rows: localRows, state: state, version: version }); say("Async full grid snapshot saved."); });
+    var restoreSaved = button("Restore snapshot", "", function () {
+      if (!saved) { say("No async snapshot is available."); return; }
+      restore(restoreGridSnapshot(saved), "Saved async grid state restored");
+      capture();
+    });
     cleanups.push(function () { if (timer !== null) window.clearTimeout(timer); });
-    controls(stage, [refresh, fail, node("span", "dgd-count", "Page 1 · r2 selected")]);
+    controls(stage, [
+      refresh, fail, undo, redo, save, restoreSaved,
+      button("Add transaction", "", function () {
+        var id = "async-" + (localRows.length + 1);
+        localRows = applyRowTransaction(localRows, { type: "add", row: Object.assign({}, rows[0], { id: id, name: "Async " + (localRows.length + 1) }) });
+        capture(); say("Added " + id + " transaction before refresh.");
+      }),
+      button("Remove last", "", function () {
+        if (!localRows.length) return;
+        var id = localRows[localRows.length - 1].id;
+        localRows = applyRowTransaction(localRows, { type: "remove", id: id });
+        state.selection.delete(id);
+        capture(); say("Removed " + id + " transaction.");
+      }),
+      node("span", "dgd-count", "Controlled page · r2 selected")
+    ]);
     stage.appendChild(result);
     render();
   }
@@ -1733,9 +1895,29 @@
       editValue: "",
       error: "",
       refreshing: false,
-      revision: 1
+      revision: 1,
+      pinnedName: true
     };
     var localRows = rows.map(function (row) { return Object.assign({}, row); });
+    var savedSnapshot = "";
+    var history = createGridHistory({ rows: localRows, state: state });
+    var snapshotOutput = node("textarea", "dgd-output dgd-state-output");
+    snapshotOutput.readOnly = true;
+    snapshotOutput.setAttribute("aria-label", "Full example grid state snapshot");
+    function capture(message) {
+      history.commit({ rows: localRows, state: state });
+      render();
+      if (message) say(message + "; history " + history.size().undo + " undo / " + history.size().redo + " redo.");
+    }
+    function restoreSnapshot(snapshot, message) {
+      if (!snapshot) return;
+      localRows = snapshot.rows;
+      state = snapshot.state;
+      search.value = state.query;
+      statusSelect.value = state.status;
+      render();
+      say(message + ".");
+    }
     var refreshTimer = null;
     var search = node("input", "dgd-input dgd-flagship-search");
     search.type = "search";
@@ -1758,8 +1940,7 @@
         state.refreshing = false;
         refresh.disabled = false;
         refreshTimer = null;
-        render();
-        say("Revision " + state.revision + " loaded; query, page and " + state.selected.size + " selections were preserved.");
+        capture("Revision " + state.revision + " loaded; query, page and " + state.selected.size + " selections were preserved");
       }, 650);
       say("Refreshing source records; current grid state is retained.");
     });
@@ -1777,6 +1958,44 @@
       link.click();
       window.setTimeout(function () { URL.revokeObjectURL(url); }, 0);
       say("Exported " + visible.length + " visible rows as CSV.");
+    });
+    var undoButton = button("Undo", "", function () { restoreSnapshot(history.undo(), "Undid grid change"); });
+    var redoButton = button("Redo", "", function () { restoreSnapshot(history.redo(), "Redid grid change"); });
+    var saveButton = button("Save state", "", function () {
+      savedSnapshot = gridSnapshot({ rows: localRows, state: state });
+      snapshotOutput.value = savedSnapshot;
+      say("Saved full grid state snapshot with " + localRows.length + " rows.");
+    });
+    var restoreButton = button("Restore state", "", function () {
+      if (!savedSnapshot) { say("Save a full state snapshot first."); return; }
+      restoreSnapshot(restoreGridSnapshot(savedSnapshot), "Restored full grid state snapshot");
+      capture();
+    });
+    var addButton = button("Add row", "is-primary", function () {
+      var number = localRows.length + 1;
+      var id = "tx-" + number;
+      localRows = applyRowTransaction(localRows, { type: "add", row: { id: id, name: "Nova " + number, status: "Ready", count: number, score: 75, active: true, team: "Field", updated: "2026-12-29" } });
+      capture("Added " + id + " controlled transaction");
+    });
+    var updateButton = button("Update selection", "", function () {
+      var ids = Array.from(state.selected);
+      if (!ids.length) { say("Select a row before updating."); return; }
+      localRows = ids.reduce(function (data, id) {
+        var current = data.find(function (row) { return row.id === id; });
+        return current ? applyRowTransaction(data, { type: "update", id: id, changes: { status: "Review", count: current.count + 1 } }) : data;
+      }, localRows);
+      capture("Updated " + ids.length + " selected rows");
+    });
+    var removeButton = button("Remove selection", "", function () {
+      var ids = Array.from(state.selected);
+      if (!ids.length) { say("Select a row before removing."); return; }
+      localRows = ids.reduce(function (data, id) { return applyRowTransaction(data, { type: "remove", id: id }); }, localRows);
+      state.selected.clear();
+      capture("Removed " + ids.length + " selected rows");
+    });
+    var pinButton = button("Toggle identity pin", "", function () {
+      state.pinnedName = !state.pinnedName;
+      capture("Identity column " + (state.pinnedName ? "pinned left" : "unpinned"));
     });
 
     function filteredRows() {
@@ -1823,9 +2042,10 @@
           say(error.textContent);
           return;
         }
+        var before = row.count;
         row.count = Number(text);
         close(false);
-        render();
+        capture(row.name + " count updated from " + before + " to " + row.count);
         var next = tableRoot.querySelector('[data-dgd-edit-row="' + row.id + '"]');
         if (next) next.focus();
         say(row.name + " count saved as " + row.count + ".");
@@ -1839,11 +2059,18 @@
     }
 
     function rowMenu(row, anchor) {
-      menuAt(anchor, ["Select row", "Edit count", "Pin column"], function (item) {
+      menuAt(anchor, ["Select row", "Deselect row", "Edit count", "Pin column", "Remove row"], function (item) {
         if (item === "Select row") state.selected.add(row.id);
+        if (item === "Deselect row") state.selected.delete(row.id);
         if (item === "Edit count") editCount(anchor, row);
-        else render();
-        say(item + " on " + row.name + ".");
+        else if (item === "Remove row") {
+          localRows = applyRowTransaction(localRows, { type: "remove", id: row.id });
+          state.selected.delete(row.id);
+          capture("Removed " + row.name);
+        } else if (item === "Pin column") {
+          state.pinnedName = !state.pinnedName;
+          capture("Identity pin " + (state.pinnedName ? "enabled" : "disabled"));
+        } else capture(item + " on " + row.name);
       }, cleanups);
     }
 
@@ -1863,8 +2090,7 @@
       listen(cleanups, selectAll, "change", function () {
         var all = visible.every(function (row) { return state.selected.has(row.id); });
         visible.forEach(function (row) { all ? state.selected.delete(row.id) : state.selected.add(row.id); });
-        render();
-        say(state.selected.size + " records selected.");
+        capture(state.selected.size + " records selected");
       });
       var selectTh = node("th", "dgd-select-col");
       selectTh.appendChild(checkTarget(selectAll));
@@ -1876,7 +2102,7 @@
         ["score", "Health"],
         ["team", "Owner"]
       ].forEach(function (column) {
-        var th = node("th", column[0] === "name" ? "is-pin-left" : "");
+        var th = node("th", column[0] === "name" && state.pinnedName ? "is-pin-left" : "");
         var label = column[1];
         if (column[0] === "name" || column[0] === "count") {
           var sortButton = button(label + (state.sort.indexOf(column[0]) === 0 ? (state.sort.indexOf("desc") >= 0 ? " ↓" : " ↑") : " ↕"), "dgd-th-button", function () {
@@ -1884,8 +2110,7 @@
             else if (state.sort === column[0] + "-desc") state.sort = "none";
             else state.sort = column[0] + "-asc";
             state.page = 0;
-            render();
-            say(state.sort === "none" ? "Original order restored." : "Sorted by " + label + (state.sort.indexOf("desc") >= 0 ? ", descending." : ", ascending."));
+            capture(state.sort === "none" ? "Original order restored." : "Sorted by " + label + (state.sort.indexOf("desc") >= 0 ? ", descending." : ", ascending."));
           });
           th.appendChild(sortButton);
         } else if (column[0] === "status") {
@@ -1903,10 +2128,9 @@
               state.statusOp = next.operator;
               state.page = 0;
               statusSelect.value = state.status;
-              render();
+              capture(next.value === "All" ? "Status filter cleared." : "Status " + next.operator + " " + next.value);
               var nextTrigger = tableRoot.querySelector('th .dgd-icon-button[aria-label*="Status"]');
               if (nextTrigger) nextTrigger.focus();
-              say(next.value === "All" ? "Status filter cleared." : "Status " + next.operator + " " + next.value + ".");
             }, cleanups);
           });
           th.appendChild(headerLabel(label, filterButton));
@@ -1928,12 +2152,11 @@
         check.setAttribute("aria-label", "Select " + row.name);
         listen(cleanups, check, "change", function () {
           check.checked ? state.selected.add(row.id) : state.selected.delete(row.id);
-          render();
-          say(row.name + (check.checked ? " selected." : " deselected."));
+          capture(row.name + (check.checked ? " selected." : " deselected."));
         });
         checkCell.appendChild(checkTarget(check));
         tr.appendChild(checkCell);
-        tr.appendChild(node("td", "is-pin-left dgd-record-name", row.name));
+        tr.appendChild(node("td", (state.pinnedName ? "is-pin-left " : "") + "dgd-record-name", row.name));
         var badge = node("span", "dgd-badge is-" + row.status.toLowerCase(), row.status);
         var statusCell = node("td");
         statusCell.appendChild(badge);
@@ -1966,8 +2189,7 @@
           if (event.key === " " && event.target === tr) {
             event.preventDefault();
             state.selected.has(row.id) ? state.selected.delete(row.id) : state.selected.add(row.id);
-            render();
-            say(row.name + " selection toggled.");
+            capture(row.name + " selection toggled");
           } else if (event.key === "ArrowDown" && rowIndex + 1 < visible.length) {
             event.preventDefault();
             var rowsInTable = grid.querySelectorAll("tbody tr");
@@ -1995,10 +2217,10 @@
       var total = filteredRows().length;
       var pages = Math.max(1, Math.ceil(total / state.pageSize));
       footer.replaceChildren();
-      footer.appendChild(node("span", "dgd-count", total + " records · " + state.selected.size + " selected · v" + state.revision));
+      footer.appendChild(node("span", "dgd-count", total + " records · " + state.selected.size + " selected · v" + state.revision + " · history " + history.size().undo + "/" + history.size().redo));
       var paging = node("div", "dgd-pager");
-      var previous = button("←", "", function () { state.page -= 1; render(); say("Page " + (state.page + 1) + "."); });
-      var next = button("→", "", function () { state.page += 1; render(); say("Page " + (state.page + 1) + "."); });
+      var previous = button("←", "", function () { state.page -= 1; capture("Page " + (state.page + 1)); });
+      var next = button("→", "", function () { state.page += 1; capture("Page " + (state.page + 1)); });
       previous.disabled = state.page === 0;
       next.disabled = state.page >= pages - 1;
       previous.setAttribute("aria-label", "Previous page");
@@ -2010,7 +2232,7 @@
         option.selected = size === state.pageSize;
         pageSize.appendChild(option);
       });
-      listen(cleanups, pageSize, "change", function () { state.pageSize = Number(pageSize.value); state.page = 0; render(); say(pageSize.value + " rows per page."); });
+      listen(cleanups, pageSize, "change", function () { state.pageSize = Number(pageSize.value); state.page = 0; capture(pageSize.value + " rows per page"); });
       paging.append(previous, node("span", "dgd-count", (state.page + 1) + " / " + pages), next, pageSize);
       footer.appendChild(paging);
     }
@@ -2020,15 +2242,18 @@
       renderFooter();
       refresh.disabled = state.refreshing;
       refresh.textContent = state.refreshing ? "Refreshing…" : "↻ Refresh";
+      undoButton.disabled = !history.canUndo();
+      redoButton.disabled = !history.canRedo();
     }
 
     var toolsLeft = node("div", "dgd-flagship-tools-left");
     toolsLeft.append(search, statusLabel);
     var toolsRight = node("div", "dgd-flagship-tools-right");
-    toolsRight.append(refresh, exportButton);
+    toolsRight.append(refresh, undoButton, redoButton, saveButton, restoreButton, addButton, updateButton, removeButton, pinButton, exportButton);
     tools.append(toolsLeft, toolsRight);
-    listen(cleanups, search, "input", function () { state.query = search.value; state.page = 0; render(); say(filteredRows().length + " matching records."); });
-    listen(cleanups, statusSelect, "change", function () { state.status = statusSelect.value; state.statusOp = "equals"; state.page = 0; render(); say(state.status + " status: " + filteredRows().length + " records."); });
+    card.querySelector(".dgd-flagship-footer").after(snapshotOutput);
+    listen(cleanups, search, "input", function () { state.query = search.value; state.page = 0; capture(filteredRows().length + " matching records"); });
+    listen(cleanups, statusSelect, "change", function () { state.status = statusSelect.value; state.statusOp = "equals"; state.page = 0; capture(state.status + " status: " + filteredRows().length + " records"); });
     cleanups.push(function () { if (refreshTimer !== null) window.clearTimeout(refreshTimer); });
     render();
     say("Ready with 5 records. Search, select, sort, edit and export are available.");
@@ -2218,7 +2443,11 @@
       rows: rows,
       filterRows: filterRows,
       sortRows: sortRows,
-      csvValue: csvValue
+      csvValue: csvValue,
+      applyRowTransaction: applyRowTransaction,
+      createGridHistory: createGridHistory,
+      gridSnapshot: gridSnapshot,
+      restoreGridSnapshot: restoreGridSnapshot
     }
   };
 }());

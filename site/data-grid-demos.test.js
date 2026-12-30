@@ -210,3 +210,100 @@ test("hardens existing interaction surfaces with observable states", () => {
   assert.match(source, /All columns restored/);
   assert.match(source, /equivalent text/);
 });
+
+test("applies immutable controlled add, update and remove transactions", () => {
+  const behavior = demos.behavior;
+  const original = Array.from(behavior.rows);
+  const added = behavior.applyRowTransaction(original, {
+    type: "add",
+    row: { id: "tx-1", name: "Nova" }
+  });
+  const updated = behavior.applyRowTransaction(added, {
+    type: "update",
+    id: "r1",
+    changes: { count: 30, status: "Review" }
+  });
+  const removed = behavior.applyRowTransaction(updated, { type: "remove", id: "r2" });
+
+  assert.equal(original.length, 5);
+  assert.equal(added.length, 6);
+  assert.equal(updated.find((row) => row.id === "r1").count, 30);
+  assert.equal(original.find((row) => row.id === "r1").count, 18);
+  assert.equal(removed.some((row) => row.id === "r2"), false);
+});
+
+test("undo and redo preserve filter sort selection layout and transactions", () => {
+  const behavior = demos.behavior;
+  const initial = {
+    rows: Array.from(behavior.rows),
+    state: {
+      filters: [{ column: "status", operator: "equals", value: "Ready" }],
+      sort: [{ column: "count", direction: "asc" }],
+      selected: new Set(["r1"]),
+      order: ["Name", "Status", "Count"]
+    }
+  };
+  const history = behavior.createGridHistory(initial);
+  const changed = {
+    rows: behavior.applyRowTransaction(initial.rows, {
+      type: "add",
+      row: { id: "tx-2", name: "Nova" }
+    }),
+    state: {
+      filters: [],
+      sort: [{ column: "score", direction: "desc" }],
+      selected: new Set(["r2", "tx-2"]),
+      order: ["Count", "Name", "Status"]
+    }
+  };
+
+  assert.equal(history.commit(changed), true);
+  const undone = history.undo();
+  assert.equal(undone.rows.length, 5);
+  assert.equal(Array.isArray(Array.from(undone.state.selected)), true);
+  assert.deepEqual(Array.from(undone.state.selected), ["r1"]);
+  assert.deepEqual(Array.from(undone.state.order), ["Name", "Status", "Count"]);
+  const redone = history.redo();
+  assert.equal(redone.rows.length, 6);
+  assert.deepEqual(Array.from(redone.state.selected), ["r2", "tx-2"]);
+  assert.deepEqual(Array.from(redone.state.order), ["Count", "Name", "Status"]);
+});
+
+test("clears redo on a new committed branch and bounds history", () => {
+  const history = demos.behavior.createGridHistory({ value: 0 }, 2);
+  history.commit({ value: 1 });
+  history.commit({ value: 2 });
+  history.commit({ value: 3 });
+  assert.deepEqual(JSON.parse(JSON.stringify(history.size())), { undo: 2, redo: 0 });
+  history.undo();
+  assert.equal(history.canRedo(), true);
+  history.commit({ value: 9 });
+  assert.equal(history.canRedo(), false);
+  assert.equal(history.undo().value, 2);
+});
+
+test("serializes and restores complete snapshots with set identity", () => {
+  const snapshot = {
+    rows: [{ id: "r1", count: 9 }],
+    state: { selected: new Set(["r1"]), filters: [], layout: { hidden: new Set(["team"]) } }
+  };
+  const encoded = demos.behavior.gridSnapshot(snapshot);
+  const restored = demos.behavior.restoreGridSnapshot(encoded);
+
+  assert.equal(restored.rows[0].count, 9);
+  assert.equal(Array.isArray(Array.from(restored.state.selected)), true);
+  assert.equal(restored.state.layout.hidden.has("team"), true);
+  assert.doesNotMatch(encoded, /undefined/);
+});
+
+test("exposes controlled state actions in async toolbar and full example", () => {
+  assert.match(source, /"Save snapshot"/);
+  assert.match(source, /"Restore snapshot"/);
+  assert.match(source, /"Save state"/);
+  assert.match(source, /"Restore state"/);
+  assert.match(source, /"Add transaction"/);
+  assert.match(source, /"Add row"/);
+  assert.match(source, /"Remove selection"/);
+  assert.match(source, /Full grid state snapshot saved/);
+  assert.match(source, /Full example grid state snapshot/);
+});
