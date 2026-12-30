@@ -50,6 +50,8 @@ SerumUI brings the copy-paste component ownership model to native Blood applicat
 - **Showcase:** [`serumui.pages.dev`](https://serumui.pages.dev) provides an interactive browser preview so you can inspect components and swap palettes before compiling.
 
 > **Compatibility:** SerumUI targets **Blood `v0.0.26`**. Blood is pre-1.0 software with breaking changes expected before 1.0, and Windows `pkg/ui` support remains experimental. Verify changes against headless scene tests (`blood test`), `ui.web`, and macOS/Linux CI.
+>
+> **Automatic upgrades:** a scheduled GitHub workflow checks for new Blood releases, updates `package.lock`, applies Blood's bundled `blood rewrite` migrations, syncs docs/registry/site, verifies with `blood check`/`blood test`, and opens (and merges when green) a PR — with an automated agent repair loop for breaking changes the rewrite rules miss. See [`docs/UPGRADING.md`](docs/UPGRADING.md) or run `python3 scripts/blood_upgrade.py --check` locally.
 
 ---
 
