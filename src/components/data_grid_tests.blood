@@ -7,6 +7,7 @@ priv fn grid_test_columns() -> Vec<DataGridColumn> {
             id: "status"
             label: "Status"
             width: 120.0
+            filter_kind: .Set
             editable: true
             editor: .Select
             options: ["Open", "Ready", "Blocked"]
@@ -15,6 +16,7 @@ priv fn grid_test_columns() -> Vec<DataGridColumn> {
             id: "score"
             label: "Score"
             width: 100.0
+            filter_kind: .Number
             format: .Currency
         }
     ]
@@ -246,6 +248,7 @@ test "data grid renders and emits sort and selection actions" {
     let _ = scene.step_with(state, mut shell, ui.OutlineText {}, grid_test_draw)
 
     let sort = ui.key("grid")
+        .child("content")
         .child("body")
         .child("table")
         .child("header")
@@ -256,6 +259,7 @@ test "data grid renders and emits sort and selection actions" {
     assert state.grid.sort is .Asc
 
     let row = ui.key("grid")
+        .child("content")
         .child("body")
         .child("table")
         .child("row-beta")
@@ -273,7 +277,7 @@ test "data and plain grids fill or compact at responsive widths" {
         let shell = ui.FakeShell {}
         let _ = scene.step_with(state, mut shell, ui.OutlineText {}, grid_test_draw)
         let last = scene.rect_of(
-            ui.key("grid").child("body").child("table").child("header").index(2u64),
+            ui.key("grid").child("content").child("body").child("table").child("header").index(2u64),
         ) ?? ui.Rect.zero()
         assert last.x + last.w <= width + 0.75
         assert last.w >= 72.0
@@ -286,4 +290,62 @@ test "data and plain grids fill or compact at responsive widths" {
         assert plain_last.x + plain_last.w <= width + 0.75
         assert plain_last.w >= 71.0
     }
+}
+
+test "data grid applies typed range, set, joined, and panel filters" {
+    let rows = grid_test_rows()
+    let columns = grid_test_columns()
+    let state = data_grid_state(columns)
+
+    state = data_grid_apply(
+        state,
+        .SetRangeFilter { column: 2u64, op: .InRange, from: "10", to: "20" },
+        rows,
+        columns,
+    )
+    assert state.filter_specs[2u64].text == "10"
+    assert state.filter_specs[2u64].text_to == "20"
+    let ranged = data_grid_visible_rows(rows, columns, state)
+    assert ranged.len() == 2u64
+    assert ranged[0u64].id == "beta"
+    assert ranged[1u64].id == "alpha"
+
+    state = data_grid_apply(
+        state,
+        .SetFilterValues { column: 1u64, values: ["Ready"], include: true },
+        rows,
+        columns,
+    )
+    assert state.filter_specs[1u64].op is .InSet
+    state = data_grid_apply(state, .SetFilterJoin { join: .All }, rows, columns)
+    let filtered = data_grid_visible_rows(rows, columns, state)
+    assert filtered.len() == 1u64
+    assert filtered[0u64].id == "beta"
+
+    state = data_grid_apply(
+        state,
+        .SetFilter { column: 0u64, op: .StartsWith, text: "Al" },
+        rows,
+        columns,
+    )
+    state = data_grid_apply(state, .SetFilterJoin { join: .Any }, rows, columns)
+    let any = data_grid_visible_rows(rows, columns, state)
+    assert any.len() == 2u64
+
+    state = data_grid_apply(state, .OpenPanel { panel: .Filters }, rows, columns)
+    assert state.panel is .Filters
+    state = data_grid_apply(state, .ClosePanel, rows, columns)
+    assert state.panel is .None
+    state = data_grid_apply(state, .ClearColumnFilter { column: 1u64 }, rows, columns)
+    assert state.filter_specs[1u64].values.len() == 0u64
+
+    let scene_state = GridTestState { grid: data_grid_state(columns) }
+    let scene = ui.Scene.open<GridTestMsg>(129, 900.0, 520.0)
+    scene.prefer(.Instant)
+    let shell = ui.FakeShell {}
+    let _ = scene.step_with(scene_state, mut shell, ui.OutlineText {}, grid_test_draw)
+    let open = ui.key("grid").child("content").child("toolbar").child("filters-panel")
+    scene.input_with(mut scene_state, .Activate { id: open }, grid_test_draw, grid_test_on)
+    assert scene_state.grid.panel is .Filters
+    let _ = scene.step_with(scene_state, mut shell, ui.OutlineText {}, grid_test_draw)
 }
