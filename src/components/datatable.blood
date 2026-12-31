@@ -32,12 +32,20 @@ pub fn data_table<Msg>(
     })
     let sel = if rows.len() == 0 { 0u64 } else { std.num.min(selected, rows.len() - 1u64) }
 
+    // Keep 132pt columns when they fit, share the width when each still gets 90pt,
+    // otherwise stack every row as "header: value" lines.
+    let cols = headers.len().to_f32()
+    let avail: f32 = if v.width() > 32.0 { v.width() - 32.0 } else { 0.0 }
+    let fits = avail == 0.0 || avail >= 27.0 + cols * 148.0
+    let stacked = !fits && avail < 27.0 + cols * 106.0
+    let cell_w: ui.Sizing = if fits { .Fixed { pt: 132.0 } } else { .Fill }
+
     v.col(key, ui.Box { style: shell_sid, w: .Fill, h: .Hug }) { mut v =>
-        if headers.len() > 0 {
-            v.row("header", ui.Box { style: head_sid, h: .Fixed { pt: 32.0 }, align: .Center, gap: 16.0 }) { mut v =>
+        if headers.len() > 0 && !stacked {
+            v.row("header", ui.Box { style: head_sid, h: .Hug, min_h: 32.0, align: .Center, gap: 16.0 }) { mut v =>
                 v.spacer("indent", .Fixed { pt: 3.0 }, .Fill)
                 for c in 0..headers.len() {
-                    v.text_box("h${c}", headers[c], .Fixed { pt: 132.0 }, .Fill, head_text_sid)
+                    v.text_box("h${c}", headers[c], cell_w, .Hug, head_text_sid)
                 }
             }
             v.rect("rule", ui.Box { w: .Fill, h: .Fixed { pt: 1.0 }, style: hair_sid })
@@ -56,25 +64,39 @@ pub fn data_table<Msg>(
                             hover_bg: .Some(p.selected)
                             pad: ui.Insets.xy(12.0, 8.0)
                         })
-                        v.row_ix(i, ui.Box { style: row_sid, h: .Fixed { pt: 34.0 }, align: .Center, gap: 16.0 }) { mut v =>
+                        v.row_ix(i, ui.Box { style: row_sid, h: .Hug, min_h: 34.0, align: .Center, gap: 16.0 }) { mut v =>
                             v.on_click(pick(i))
                             if is_sel {
                                 let bar_sid = v.style(ui.Style {
                                     bg: .Some(p.accent)
                                     radius: 1.0
                                 })
-                                v.rect("accent", ui.Box { style: bar_sid, w: .Fixed { pt: 3.0 }, h: .Fill })
+                                v.rect("accent", ui.Box { style: bar_sid, w: .Fixed { pt: 3.0 }, h: .Fixed { pt: 18.0 } })
                                 v.decorative()
                             } else {
-                                v.spacer("indent", .Fixed { pt: 3.0 }, .Fill)
+                                v.spacer("indent", .Fixed { pt: 3.0 }, .Hug)
                             }
-                            for c in 0..row.len() {
-                                let first = c == 0
-                                let cell_sid = v.style(ui.Style {
-                                    font: ui.Font.sized(12.0, if first { ui.FACE_SEMIBOLD } else { ui.FACE_REGULAR })
-                                    color: .Some(if first || is_sel { p.text } else { p.muted })
-                                })
-                                v.text_box("c${c}", row[c], .Fixed { pt: 132.0 }, .Fill, cell_sid)
+                            if stacked {
+                                v.col("fields", ui.Box { w: .Fill, h: .Hug, gap: 2.0 }) { mut v =>
+                                    for c in 0..row.len() {
+                                        let first = c == 0
+                                        let cell_sid = v.style(ui.Style {
+                                            font: ui.Font.sized(12.0, if first { ui.FACE_SEMIBOLD } else { ui.FACE_REGULAR })
+                                            color: .Some(if first || is_sel { p.text } else { p.muted })
+                                        })
+                                        let line: str = if first || c >= headers.len() { "${row[c]}" } else { "${headers[c]}: ${row[c]}" }
+                                        v.text("c${c}", line, cell_sid)
+                                    }
+                                }
+                            } else {
+                                for c in 0..row.len() {
+                                    let first = c == 0
+                                    let cell_sid = v.style(ui.Style {
+                                        font: ui.Font.sized(12.0, if first { ui.FACE_SEMIBOLD } else { ui.FACE_REGULAR })
+                                        color: .Some(if first || is_sel { p.text } else { p.muted })
+                                    })
+                                    v.text_box("c${c}", row[c], cell_w, .Hug, cell_sid)
+                                }
                             }
                         }
                         v.describe(if is_sel { ui.SELECTABLE | ui.SELECTED } else { ui.SELECTABLE }, "")
