@@ -1442,12 +1442,12 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       $("#spGen", d).addEventListener("click", draw); draw();
     } else if (slug === "magnetic_button") {
       const b = $("#magBtn", d);
-      b.addEventListener("mousemove", (e) => { const r = b.getBoundingClientRect(); const dx = (e.clientX - r.left - r.width / 2) * 0.14, dy = (e.clientY - r.top - r.height / 2) * 0.22; b.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(1.045)`; });
+      b.addEventListener("mousemove", (e) => { const r = b.getBoundingClientRect(), z = window.PreviewZoom.scale(b); const dx = (e.clientX - r.left - r.width / 2) / z * 0.14, dy = (e.clientY - r.top - r.height / 2) / z * 0.22; b.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(1.045)`; });
       b.addEventListener("mouseleave", () => b.style.transform = "");
       b.addEventListener("click", () => out("message emitted: .Start"));
     } else if (slug === "spotlight_card") {
       const c = $("#spotCard", d);
-      c.addEventListener("mousemove", (e) => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); c.classList.add("lit"); });
+      c.addEventListener("mousemove", (e) => { const r = c.getBoundingClientRect(), z = window.PreviewZoom.scale(c); c.style.setProperty("--mx", (e.clientX - r.left) / z + "px"); c.style.setProperty("--my", (e.clientY - r.top) / z + "px"); c.classList.add("lit"); });
       c.addEventListener("mouseleave", () => c.classList.remove("lit"));
     } else if (slug === "floating_dock") {
       const labels = ["Home", "Search", "Inbox", "Graph", "Settings"], sym = ["◆", "⌕", "▤", "◫", "⚙"];
@@ -1550,7 +1550,7 @@ fn render_dashboard(state: &State, mut v: ui.View<Msg>)
       let dragging = false, prog = 0;
       const knob = $("#slideKnob", d), fill = $("#slideFill", d), lbl = $("#slideLabel", d);
       const set = (v) => { prog = Math.max(0, Math.min(1, v)); knob.style.left = `calc(4px + ${prog} * (100% - 48px))`; fill.style.width = (prog * 100) + "%"; lbl.style.opacity = String(1 - prog * 0.7); };
-      const fromEvent = (e) => { const r = d.querySelector("#slideTrack").getBoundingClientRect(); set((e.clientX - r.left - 24) / (r.width - 48)); };
+      const fromEvent = (e) => { const track = d.querySelector("#slideTrack"), r = track.getBoundingClientRect(), z = window.PreviewZoom.scale(track); set((e.clientX - r.left - 24 * z) / (r.width - 48 * z)); };
       knob.addEventListener("pointerdown", (e) => { dragging = true; knob.setPointerCapture(e.pointerId); });
       knob.addEventListener("pointermove", (e) => { if (dragging) fromEvent(e); });
       knob.addEventListener("pointerup", () => { dragging = false; if (prog >= 0.9) { out("message emitted: .Publish · confirmed"); set(0); lbl.textContent = "Slide to publish"; } else set(0); });
@@ -1976,7 +1976,7 @@ ${flatNames().join(" · ")}</pre></div>
     const isHome = route.type === "home";
     document.body.classList.toggle("is-home", isHome);
     document.body.classList.toggle("is-component", route.type === "component");
-    if (route.type !== "component" && previewFs) {
+    if ((route.type !== "component" || codeMode) && previewFs) {
       previewFs = false;
       document.body.classList.remove("pv-is-fs");
     }
@@ -2047,16 +2047,20 @@ ${flatNames().join(" · ")}</pre></div>
         const fsClose = $("#pvFsClose");
         const handle = $("#pvResizeHandle");
 
+        const zoom = window.PreviewZoom.bind(frame);
         const setFs = (on) => {
           previewFs = !!on;
           frame?.classList.toggle("is-fullscreen", previewFs);
           document.body.classList.toggle("pv-is-fs", previewFs);
+          zoom.reset();
           setTimeout(() => window.dispatchEvent(new Event("resize")), 40);
         };
         const onFsKey = (e) => { if (e.key === "Escape" && previewFs) setFs(false); };
         document.addEventListener("keydown", onFsKey);
         fsBtn?.addEventListener("click", () => setFs(!previewFs));
         fsClose?.addEventListener("click", () => setFs(false));
+        // a re-render while fullscreen (e.g. back/forward) must restore the body class that hides the header
+        if (previewFs) setFs(true);
 
         $$("#viewTabs [data-vp]").forEach((btn) => btn.addEventListener("click", () => {
           previewViewport = btn.dataset.vp;
@@ -2117,6 +2121,7 @@ ${flatNames().join(" · ")}</pre></div>
         });
 
         demoCleanup = () => {
+          zoom.destroy();
           document.removeEventListener("keydown", onFsKey);
           window.removeEventListener("pointermove", onResizeMove);
           window.removeEventListener("pointerup", onResizeEnd);
