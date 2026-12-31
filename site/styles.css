@@ -2926,6 +2926,29 @@ body.pv-is-fs .shell { z-index: 200; padding-top: 0; }
 .pv-fs-close:hover { border-color: var(--accent); color: var(--accent); }
 body.pv-is-fs .pv-fs-close { display: inline-flex; }
 
+/* Fullscreen zoom controls (preview-zoom.js) */
+.pv-zoom { display: none; }
+.pv-frame.is-fullscreen .pv-zoom {
+  display: inline-flex;
+  position: absolute;
+  top: 28px;
+  left: 28px;
+  z-index: 230;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(10px);
+}
+.pv-zoom .pv-icon-btn { height: 26px; color: var(--text); }
+.pv-zoom .pv-zoom-level { width: 44px; font: 500 11.5px/1 var(--mono); }
+.pv-zoom .pv-icon-btn:disabled { opacity: .35; cursor: default; }
+/* one-finger pan stays native; pinch zooms the preview, not the page */
+.pv-frame.is-fullscreen { touch-action: pan-x pan-y; }
+.pv-frame.is-zoomed .preview-stage canvas { touch-action: pan-x pan-y !important; }
+/* a demo taller than the screen grows and scrolls from its top, instead of being squeezed or centred out of reach */
+.pv-frame.is-fullscreen .preview-box .preview-stage { justify-content: flex-start; }
+.pv-frame.is-fullscreen .preview-box .preview-stage > .stage-inner { flex: 1 0 auto; height: auto; justify-content: safe center; }
+/* and starts below the floating controls */
+.pv-frame.is-fullscreen .preview-box:not(.is-bleed) .preview-stage:not(:has(.v7-shader-box)) > .stage-inner:not(.ps-root) { align-items: safe center; padding-top: 52px; }
+
 /* Code panel spacing under pill toolbar */
 .pv-code-wrap { margin-top: 0; border-radius: 14px; }
 

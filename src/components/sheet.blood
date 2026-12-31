@@ -10,11 +10,11 @@ pub fn sheet<Msg>(
     let stack_sid = v.style(ui.Style {
         overlay: true
         blocks_input: true
+        animate: true
     })
     let scrim_sid = v.style(ui.Style {
         bg: .Some(p.bg.with_alpha(0.74))
         overlay: true
-        animate: true
     })
     let panel_sid = v.style(ui.Style {
         bg: .Some(p.raised)
