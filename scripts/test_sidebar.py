@@ -44,12 +44,15 @@ def test_filtering_keeps_saved_position(page, url):
         set_filter(page, text)
         assert stored(page) == {"top": 800, "filter": text}, stored(page)
     set_filter(page, "")
-    # Browsers differ on whether they keep the box in view here; either way, saved == shown.
+    # Clearing the filter must restore the original unfiltered position (800), not merely
+    # keep stored and shown equal to each other (a reset-to-0 regression would pass that).
+    page.wait_for_timeout(120)
     shown = top(page)
-    assert stored(page) == {"top": shown, "filter": ""}, (shown, stored(page))
+    assert shown == 800, shown
+    assert stored(page) == {"top": 800, "filter": ""}, (shown, stored(page))
     page.eval_on_selector('.nav-item[data-h="#/components/toast"] >> nth=-1', "b => b.click()")
     page.wait_for_timeout(100)
-    assert top(page) == shown, (shown, top(page))
+    assert top(page) == 800, (800, top(page))
 
 
 def test_reload_while_filtered(page, url):
@@ -60,7 +63,9 @@ def test_reload_while_filtered(page, url):
     page.wait_for_timeout(100)
     assert top(page) == 0 and stored(page) == {"top": 800, "filter": "a"}, (top(page), stored(page))
     set_filter(page, "")
-    assert stored(page) == {"top": top(page), "filter": ""}, (top(page), stored(page))
+    page.wait_for_timeout(120)
+    assert top(page) == 800, top(page)
+    assert stored(page) == {"top": 800, "filter": ""}, (top(page), stored(page))
 
 
 def test_junk_storage_does_not_stop_init(page, url):
